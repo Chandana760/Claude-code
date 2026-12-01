@@ -429,7 +429,7 @@ def apply_classroom_set():
 
     # 5. Room dressing: bookshelf, ivy, pink neon strips
     shelf_m = _mat("M_Shelf_Wood", (0.16, 0.08, 0.04), rough=0.7)
-    SX, SY = 1.20, 1.00                     # just behind Maya, right of the board (reference)
+    SX, SY = 1.62, 1.00                     # well right of the board: only behind Maya, never peeking past the board
     parts = [_box((SX, SY, z), (0.70, 0.30, 0.03)) for z in (0.85, 1.25, 1.65, 2.05)]
     parts += [_box((SX - 0.36, SY, 1.10), (0.03, 0.30, 2.20)), _box((SX + 0.36, SY, 1.10), (0.03, 0.30, 2.20)),
               _box((SX, SY + 0.14, 1.10), (0.70, 0.02, 2.20))]
