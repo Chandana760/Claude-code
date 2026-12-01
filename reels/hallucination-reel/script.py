@@ -7,17 +7,17 @@ SCRIPT = [
   ('M', "[cutting in, flat] No. Simpler.", 'wide', 'flat', 0.04),                                                               # 2
   ('C', "[trying again, careful, quick] It's when the output isn't grounded in facts and instead it", 'board', 'tilt', 0.35, 2.56),   # cut mid-word: "grounded in fac—"                      # 3
   ('M', "[deadpan] I'm five.", 'wide', 'flat', 0.04),                                                                           # 4
-  ('C', "[hopeful, small] Can I say wrong?", 'claude', 'tilt', 0.4),                                                            # 5
+  ('C', "[hesitant, unsure, asking quietly] Can I say... wrong?", 'claude', 'tilt', 0.4),                                                            # 5
   ('M', "[snapping, emphatic] No!", 'maya', 'flat', 0.3),                                                                                   # 6
-  ('C', "[brightly] Okay!", 'claude', 'bounce', 0.35),                                                                          # 7
+  ('C', "[warm, upbeat] Okay!", 'claude', 'bounce', 0.35),                                                                          # 7
   ('C', "[storytelling] Imagine I ask a little kid how many legs a spider has.", 'wide', 'tilt', 0.25),                       # 8
   ('C', "[playful] He doesn't know, so instead of saying, \"I don't know,\"", 'claude', 'squint', 0.25),                      # 9
   ('C', "[casually, matter-of-fact] He says, [short pause] \"Six.\"", 'board', 'tilt', 0.15),                                          # 10
-  ('M', "[laughs] Haha! It's actually eight.", 'maya', 'wink', 0.4),                                                            # 11
+  ('M', "[chuckles once] Haha. [dry, amused] It's actually eight.", 'maya', 'wink', 0.4),                                                            # 11
   ('C', "[excited, bouncy] Exactly! He made it UP. And said it like it's true!", 'claude', 'bounce', 0.35),                            # 12
   ('C', "[clear, teaching] When AI does that, it's called a hallucination.", 'board', 'tilt', 0.3),                           # 13
   ('M', "[pleasantly surprised, impressed] Okay! That's good.", 'maya', 'thinking', 0.45),                                                    # 14
-  ('C', "[warm, animated] I can give an answer that sounds MOST likely... even when I don't know.", 'claude', 'look-away', 0.4), # 15
+  ('C', "[low, quiet, honest] I can give an answer that sounds most likely, [pause] even when I don't know.", 'claude', 'look-away', 0.4), # 15
   ('M', "[raising an eyebrow, teasing] Like when I asked you for a Google headline under 30 characters and you gave me 36?", 'maya', 'surprised', 0.4),  # 16
   ('C', "[sheepish] That's a fair example.", 'claude', 'look-away', 0.4),                                                       # 17
   ('M', "[curious] So how do I know when you're guessing?", 'maya', 'thinking', 0.4),                                          # 18
@@ -27,7 +27,7 @@ SCRIPT = [
   ('M', "[eye-roll, sarcastic sing-song] That's reassuring.", 'maya', 'flat', 0.45),                                                           # 22
   ('C', "[cheerfully] I try.", 'claude', 'bounce', 0.4),                                                                        # 23
 ]
-CAPTIONS = {15: "I can give an answer that sounds most likely, even when I don't know.", 6: "No.", 12: "Exactly. He made it up and said it like it's true.", 14: "Okay. That's good.", 20: "So I can't just take your word for it?", 22: "That's reassuring.", 1: "Easy. It's when a language model generates plausible soun—", 3: "It's when the output isn't grounded in fac—"}
+CAPTIONS = {5: "Can I say wrong?", 11: "Haha. It's actually eight.", 15: "I can give an answer that sounds most likely, even when I don't know.", 6: "No.", 12: "Exactly. He made it up and said it like it's true.", 14: "Okay. That's good.", 20: "So I can't just take your word for it?", 22: "That's reassuring.", 1: "Easy. It's when a language model generates plausible soun—", 3: "It's when the output isn't grounded in fac—"}
 STABILITY = {0: 0.0, 12: 0.0, 15: 0.0, 2: 0.0, 4: 0.0, 6: 0.0, 10: 0.0, 11: 0.0, 14: 0.0, 16: 0.0, 20: 0.0, 22: 0.0, 23: 0.0}
 
 # Whiteboard plan (blender: classroom_board in animate.py). The title is up from the start.
