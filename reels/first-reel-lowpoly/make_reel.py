@@ -53,7 +53,10 @@ for i, l in enumerate(lines):
         d.text((W / 2, y0 + 17 + lh * k + lh / 2), r, font=FONT, fill="white", anchor="mm")
     path = os.path.join(cap_dir, f"{i:02d}.png")
     img.save(path)
-    caps.append((path, l["t"] - 0.05, l["t"] + l["d"] + 0.2))
+    end = l["t"] + l["d"] + 0.2
+    if i + 1 < len(lines):                                   # one caption at a time: never overlaps the next line's
+        end = min(end, lines[i + 1]["t"] - 0.07)
+    caps.append((path, l["t"] - 0.05, end))
 
 seq = tempfile.mkdtemp()
 frames = sorted(glob.glob(os.path.join(FRAMES, "f*.jpg")))

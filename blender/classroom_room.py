@@ -327,10 +327,11 @@ def apply_classroom_set():
                                          (BOARD.x - 0.23 + k * 0.09, BOARD.y - 0.035, BOARD.z - bh / 2 - 0.020), 0.009, seg=6)],
               _mat(f"M_Marker_{k}", hx(c), rough=0.4), room)
     legs_m = _mat("M_Easel", (0.10, 0.10, 0.12), rough=0.5)
-    _mesh("Board_Easel", [_cyl((BOARD.x - 0.42, BOARD.y + 0.06, 0.0), (BOARD.x - 0.38, BOARD.y + 0.04, BOARD.z + 0.30), 0.014),
-                          _cyl((BOARD.x + 0.42, BOARD.y + 0.06, 0.0), (BOARD.x + 0.38, BOARD.y + 0.04, BOARD.z + 0.30), 0.014),
-                          _cyl((BOARD.x, BOARD.y + 0.50, 0.0), (BOARD.x, BOARD.y + 0.05, BOARD.z + 0.30), 0.012)],
-          legs_m, room)
+    stand_m = _mat("M_Board_Stand", hx("#9AA1AE"), rough=0.35)         # light metal stand: two upright legs (reference)
+    bot = BOARD.z - BOARD_H / 2
+    _mesh("Board_Easel", [_box((BOARD.x + sx * BOARD_W * 0.40, BOARD.y + 0.03, bot / 2), (0.032, 0.032, bot), bevel=0.004) for sx in (-1, 1)] +
+                         [_box((BOARD.x + sx * BOARD_W * 0.40, BOARD.y + 0.03, 0.015), (0.06, 0.34, 0.03), bevel=0.006) for sx in (-1, 1)],
+          stand_m, room)
     test_png = os.path.join(os.environ.get("BOARD_DIR") or os.path.dirname(bpy.data.filepath) or ".", "board_blank.png")
     img_path = board_texture(test_png, title="")
     bm_mat = bpy.data.materials.new("M_Board_Face")
@@ -467,6 +468,8 @@ def apply_classroom_set():
                 w = mw @ v.co
                 if w.z > 2.74:
                     v.co = inv @ Vector((w.x, w.y, 2.74))
+                elif 0.85 < w.z < 1.08:                       # window runs down to the desk: city behind it, no brown wall
+                    v.co = inv @ Vector((w.x, w.y, w.z - 0.55))
     grid_m = _mat("M_Window_Grid", hx("#15131C"), rough=0.6)
     _mesh("Window_Grid_Up", [_box((x, 1.30, 3.45), (0.06, 0.06, 1.45)) for x in (-1.12, 0.0, 1.12)] +
                             [_box((0.0, 1.30, 2.74), (2.30, 0.06, 0.06)), _box((0.0, 1.30, 3.55), (2.30, 0.06, 0.05))],
@@ -525,7 +528,7 @@ def apply_classroom_set():
         cd.sensor_fit = bpy.data.objects["Cam_Wide"].data.sensor_fit
     # reference framing: front-on, board big and high, Claude bottom-left pointing up, Maya bottom-right
     _aim_cam("Cam_Wide", (0.08, -5.0, 1.85), (0.05, 0.30, 1.60), 60, 8.0)     # far + long lens: big board high, sky above, both in frame
-    _aim_cam("Cam_Board", (-0.22, -3.7, 1.50), (-0.20, 0.30, 1.38), 52, 8.0)   # board big, Claude + books whole under it, Maya at the edge
+    _aim_cam("Cam_Board", (-0.10, -3.7, 1.50), (-0.08, 0.30, 1.38), 47, 8.0)   # board big, Claude + books whole under it, Maya at the edge
     _aim_cam("Cam_Mascot", claude + Vector((0.33, -1.06, 0.10)), claude + Vector((0.02, 0.0, 0.07)), 44, 2.2,
              focus=bpy.data.objects.get("Mascot_FocusTarget"))                 # Claude centred, books below, stick up-right
     _aim_cam("Cam_Human", (-0.02, -2.30, 1.20), (-0.06, -0.04, 1.22), 29, 6.0,
