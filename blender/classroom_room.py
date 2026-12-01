@@ -137,7 +137,7 @@ PODIUM = Vector((-0.62, -0.04, 0.77))           # Claude's step podium, nearer M
 BOARD = Vector((-0.10, 0.55, 1.62))             # whiteboard centre (on its easel)
 BOARD_W, BOARD_H = 1.10, 0.78
 MAYA = Vector((0.50, -0.04, 0.0))                # her chair
-MAYA_YAW = -92                                  # turned toward the board / Claude
+MAYA_YAW = -78                                  # turned toward the board / Claude
 FONT_HAND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "PatrickHand-Regular.ttf")
 
 
@@ -289,13 +289,13 @@ def apply_classroom_set():
     top = PODIUM.z + PH + 0.008
     mroot = bpy.data.objects["Mascot_Root"]
     mroot.location = (PODIUM.x, PODIUM.y, top)
-    mroot.rotation_euler = (0, 0, R(-8))
+    mroot.rotation_euler = (0, 0, R(28))                 # turned toward Maya, like the reference
     bounce = bpy.data.objects.get("Mascot_Bounce") or mroot
     bpy.context.view_layer.update()
     # pointer pivots at his right side; animate.py swings it to whatever is being written
-    ptr_m = _mat("M_Pointer", hx("#EFE4CC"), rough=0.5)
-    ptr = _mesh("Claude_Pointer", [_cyl((0, 0, 0), (0, 0, 0.78), 0.0075, seg=6),
-                                   _cyl((0, 0, 0.78), (0, 0, 0.80), 0.010, seg=6)], ptr_m, room)
+    ptr_m = _mat("M_Pointer", hx("#FFF4DE"), rough=0.4, emit=0.6)     # bright stick that reads in the wide (reference)
+    ptr = _mesh("Claude_Pointer", [_cyl((0, 0, 0), (0, 0, 0.84), 0.011, seg=8),
+                                   _cyl((0, 0, 0.84), (0, 0, 0.86), 0.014, seg=8)], ptr_m, room)
     pivot_world = mroot.matrix_world @ Vector((0.11, -0.05, 0.10))   # held right at his side
     ptr.parent = bounce
     ptr.matrix_parent_inverse = bounce.matrix_world.inverted()
@@ -413,7 +413,7 @@ def apply_classroom_set():
                 v.co += Vector((0.0, -0.022, 0.03))
         _mesh("Human_JacketBody", [jacket_body], cloth, chars, parent=root)   # faceted low-poly, like the rest of her
     build_chair(root, chars)
-    sc["head_pose_offset"] = (R(-8), 0.0, R(30))        # chin up a touch, eyes on the board (cancels the desk-set turn)
+    sc["head_pose_offset"] = (R(-8), 0.0, R(48))        # chin up a touch, eyes on the board (cancels the desk-set turn)
 
     # 5. Room dressing: bookshelf, ivy, pink neon strips
     shelf_m = _mat("M_Shelf_Wood", (0.16, 0.08, 0.04), rough=0.7)
@@ -500,10 +500,10 @@ def apply_classroom_set():
         cd.sensor_fit = bpy.data.objects["Cam_Wide"].data.sensor_fit
     # reference framing: front-on, board big and high, Claude bottom-left pointing up, Maya bottom-right
     _aim_cam("Cam_Wide", (-0.12, -3.40, 1.00), (-0.12, 0.55, 1.36), 48, 5.6)
-    _aim_cam("Cam_Board", (-0.14, -3.00, 0.95), (-0.14, 0.55, 1.42), 50, 5.6)              # tighter on the board
+    _aim_cam("Cam_Board", (-0.17, -3.00, 0.95), (-0.17, 0.55, 1.42), 44, 5.6)              # tighter on the board
     _aim_cam("Cam_Mascot", claude + Vector((0.04, -0.91, -0.15)), claude + Vector((0.0, 0.0, -0.04)), 38, 1.8,
              focus=bpy.data.objects.get("Mascot_FocusTarget"))
-    _aim_cam("Cam_Human", head + Vector((-0.55, -1.00, -0.08)), head + Vector((0.0, 0.0, -0.17)), 32, 1.8,
+    _aim_cam("Cam_Human", head + Vector((-0.22, -1.10, -0.08)), head + Vector((0.0, 0.0, -0.17)), 32, 1.8,
              focus=bpy.data.objects.get("Human_FocusTarget"))
 
 
