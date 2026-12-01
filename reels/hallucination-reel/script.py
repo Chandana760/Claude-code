@@ -3,9 +3,9 @@ Shots follow reels/CLASSROOM_SHOTS.md: wide | board | claude | maya.
 who, text with ElevenLabs v3 tags, shot, acting, pause before (s)."""
 SCRIPT = [
   ('M', "[curious, casual] Claude, explain hallucination like I'm five.", 'wide', 'thinking', 0.15),                            # 0
-  ('C', "[eager, professorial, quick] Easy. It's when a language model generates plausible sounding answers that are", 'board', 'bounce', 0.35, 3.33),   # cut right after "plausible sounding"     # 1
+  ('C', "[eager, professorial, quick] Easy. It's when a language model generates plausible sounding answers that are", 'board', 'bounce', 0.35, 3.17),   # cut mid-word: "plausible soun—"     # 1
   ('M', "[cutting in, flat] No. Simpler.", 'wide', 'flat', 0.04),                                                               # 2
-  ('C', "[trying again, careful, quick] It's when the output isn't grounded in facts and instead it", 'board', 'tilt', 0.35, 2.99),   # cut right after "grounded in facts"                      # 3
+  ('C', "[trying again, careful, quick] It's when the output isn't grounded in facts and instead it", 'board', 'tilt', 0.35, 2.56),   # cut mid-word: "grounded in fac—"                      # 3
   ('M', "[deadpan] I'm five.", 'wide', 'flat', 0.04),                                                                           # 4
   ('C', "[hopeful, small] Can I say wrong?", 'claude', 'tilt', 0.4),                                                            # 5
   ('M', "[firmly] No.", 'maya', 'flat', 0.3),                                                                                   # 6
@@ -27,7 +27,7 @@ SCRIPT = [
   ('M', "[dry, sarcastic] That's reassuring.", 'maya', 'flat', 0.45),                                                           # 22
   ('C', "[cheerfully] I try.", 'claude', 'bounce', 0.4),                                                                        # 23
 ]
-CAPTIONS = {1: "Easy. It's when a language model generates plausible sounding—", 3: "It's when the output isn't grounded in facts—"}
+CAPTIONS = {1: "Easy. It's when a language model generates plausible soun—", 3: "It's when the output isn't grounded in fac—"}
 STABILITY = {0: 0.0, 2: 0.0, 4: 0.0, 6: 0.0, 10: 0.0, 11: 0.0, 14: 0.0, 16: 0.0, 20: 0.0, 22: 0.0, 23: 0.0}
 
 # Whiteboard plan (blender: classroom_board in animate.py). The title is up from the start.
