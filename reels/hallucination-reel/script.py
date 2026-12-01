@@ -3,10 +3,10 @@ Shots follow reels/CLASSROOM_SHOTS.md: wide | board | claude | maya.
 who, text with ElevenLabs v3 tags, shot, acting, pause before (s)."""
 SCRIPT = [
   ('M', "[curious, casual] Claude, explain hallucination like I'm five.", 'wide', 'thinking', 0.15),                            # 0
-  ('C', "[eager, professorial] Easy. It's when a language model generates plausible-sounding—", 'board', 'bounce', 0.35),     # 1
-  ('M', "[cutting in, flat] No. Simpler.", 'wide', 'flat', 0.15),                                                               # 2
-  ('C', "[trying again, careful] It's when the output isn't grounded in facts—", 'board', 'tilt', 0.35),                      # 3
-  ('M', "[deadpan] I'm five.", 'wide', 'flat', 0.15),                                                                           # 4
+  ('C', "[eager, professorial, quick] Easy. It's when a language model generates plausible sounding answers that are", 'board', 'bounce', 0.35, 3.33),   # cut right after "plausible sounding"     # 1
+  ('M', "[cutting in, flat] No. Simpler.", 'wide', 'flat', 0.04),                                                               # 2
+  ('C', "[trying again, careful, quick] It's when the output isn't grounded in facts and instead it", 'board', 'tilt', 0.35, 2.99),   # cut right after "grounded in facts"                      # 3
+  ('M', "[deadpan] I'm five.", 'wide', 'flat', 0.04),                                                                           # 4
   ('C', "[hopeful, small] Can I say wrong?", 'claude', 'tilt', 0.4),                                                            # 5
   ('M', "[firmly] No.", 'maya', 'flat', 0.3),                                                                                   # 6
   ('C', "[brightly] Okay!", 'claude', 'bounce', 0.35),                                                                          # 7
