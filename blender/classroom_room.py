@@ -344,7 +344,8 @@ def apply_classroom_set():
     bm_mat.use_nodes = True
     nt = bm_mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-    bsdf.inputs["Roughness"].default_value = 0.6
+    bsdf.inputs["Roughness"].default_value = 0.5                 # soft sheen; low specular keeps the marker black
+    bsdf.inputs["Specular IOR Level" if "Specular IOR Level" in bsdf.inputs else "Specular"].default_value = 0.15
     tex = nt.nodes.new("ShaderNodeTexImage")
     tex.name = "BoardImage"
     tex.image = bpy.data.images.load(img_path, check_existing=False)
@@ -353,7 +354,7 @@ def apply_classroom_set():
         if n in bsdf.inputs:
             nt.links.new(tex.outputs["Color"], bsdf.inputs[n])
             break
-    bsdf.inputs["Emission Strength"].default_value = 0.8          # self-lit: crisp white board, black marker (no warm tint)
+    bsdf.inputs["Emission Strength"].default_value = 0.5          # a little self-light; the spotlight gives the glow
     me = bpy.data.meshes.new("Board_Face")
     bmx = bmesh.new()
     uv = bmx.loops.layers.uv.new()
@@ -522,6 +523,11 @@ def apply_classroom_set():
     lc = lights or room
     _area("Neon_PinkSpill_L", lc, (-1.10, 0.95, 1.9), (-0.4, 0.0, 1.2), hx("#FF4FB0"), 25, 0.4)
     _area("Neon_PinkSpill_R", lc, (1.10, 0.95, 1.9), (0.8, 0.0, 1.2), hx("#FF4FB0"), 22, 0.4)
+    sd = bpy.data.lights.get("Board_Spot") or bpy.data.lights.new("Board_Spot", "SPOT")   # soft pool of light on the board (reference)
+    sd.color, sd.energy, sd.spot_size, sd.spot_blend, sd.shadow_soft_size = (0.93, 0.96, 1.0), 1000, math.radians(62), 1.0, 0.25
+    so = bpy.data.objects.new("Board_Spot", sd); lc.objects.link(so)
+    so.location = (BOARD.x, BOARD.y - 1.30, BOARD.z + 0.55)
+    so.rotation_euler = (Vector((BOARD.x, BOARD.y, BOARD.z + 0.08)) - so.location).to_track_quat("-Z", "Y").to_euler()
     _area("Board_Fill", lc, (-0.10, -0.80, 2.30), tuple(BOARD), (1.0, 1.0, 1.0), 40, 1.0)   # neutral: white board, cool grey frame
     _area("Room_Fill", lc, (0.6, -2.0, 1.2), (0.3, 0.2, 0.6), (0.85, 0.80, 1.0), 30, 2.0)
     k = bpy.data.objects.get("Key_MayaWarm")
