@@ -319,7 +319,7 @@ def apply_classroom_set():
     # 3. Whiteboard on an easel, marker tray with markers; animate.py writes on it line by line
     frame_m = _mat("M_Board_Frame", hx("#A7B1C2"), rough=0.3, emit=0.15)   # thick grey metal frame (reference)
     bw, bh = BOARD_W, BOARD_H
-    F = 0.045                                                            # frame bar width, standing proud of the board face
+    F = 0.022                                                            # frame bar width, standing proud of the board face
     _mesh("Board_Frame", [_box((BOARD.x, BOARD.y + 0.012, BOARD.z), (bw + 2 * F, 0.03, bh + 2 * F), bevel=0.006),
                           _box((BOARD.x, BOARD.y - 0.012, BOARD.z + bh / 2 + F / 2 - 0.004), (bw + 2 * F, 0.03, F), bevel=0.006),
                           _box((BOARD.x, BOARD.y - 0.012, BOARD.z - bh / 2 - F / 2 + 0.004), (bw + 2 * F, 0.03, F), bevel=0.006),
@@ -476,12 +476,21 @@ def apply_classroom_set():
                     v.co = inv @ Vector((w.x, w.y, 2.74))
                 elif 0.85 < w.z < 1.08:                       # window runs down to the desk: city behind it, no brown wall
                     v.co = inv @ Vector((w.x, w.y, w.z - 0.55))
-    grid_m = _mat("M_Window_Grid", hx("#15131C"), rough=0.6)
-    for name, col in (("M_WindowFrame", "#0A0A0F"), ("M_Wall", "#0E0E18")):   # black window bars, dark cool wall: nothing reads brown
-        m = bpy.data.materials.get(name)
-        if m and m.use_nodes and m.node_tree.nodes.get("Principled BSDF"):
-            m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*hx(col), 1.0) if len(hx(col)) == 3 else hx(col)
-    _mesh("Window_Grid_Up", [_box((x, 1.30, 3.45), (0.06, 0.06, 1.45)) for x in (-1.12, 0.0, 1.12)] +
+    def _flat_dark(m, col):                                   # unlit dark navy: warm room light can't turn it brown
+        b = m.node_tree.nodes.get("Principled BSDF") if m and m.use_nodes else None
+        if b:
+            b.inputs["Base Color"].default_value = (0, 0, 0, 1)
+            b.inputs["Specular IOR Level" if "Specular IOR Level" in b.inputs else "Specular"].default_value = 0.0
+            for n in ("Emission Color", "Emission"):
+                if n in b.inputs:
+                    b.inputs[n].default_value = (*hx(col), 1)
+                    break
+            b.inputs["Emission Strength"].default_value = 1.0
+    grid_m = _mat("M_Window_Grid", hx("#101425"), rough=1.0)
+    _flat_dark(grid_m, "#101425")
+    _flat_dark(bpy.data.materials.get("M_WindowFrame"), "#101425")
+    _flat_dark(bpy.data.materials.get("M_Wall"), "#0B0D18")
+    _mesh("Window_Grid_Up", [_box((x, 1.30, 3.45), (0.04, 0.04, 1.45)) for x in (-1.12, 0.0, 1.12)] +
                             [_box((0.0, 1.30, 2.74), (2.30, 0.06, 0.06)), _box((0.0, 1.30, 3.55), (2.30, 0.06, 0.05))],
           grid_m, room)
 
