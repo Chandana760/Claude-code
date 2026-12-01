@@ -422,6 +422,14 @@ def classroom_board():
                 elif it["kind"] == "box":
                     strokes = [("ln", (cx - r, cy - r * 0.8, cx + r, cy - r * 0.8)), ("ln", (cx - r * 0.85, cy - r * 0.8, cx - r * 0.85, cy + r)),
                                ("ln", (cx + r * 0.85, cy - r * 0.8, cx + r * 0.85, cy + r)), ("ln", (cx - r * 0.85, cy + r, cx + r * 0.85, cy + r))]
+                elif it["kind"] == "spider":                # doodle spider: round body, head on top, 4 bent legs a side
+                    strokes = [("ell", (cx - r * 0.42, cy - r * 0.38, cx + r * 0.42, cy + r * 0.46)),
+                               ("ell", (cx - r * 0.24, cy - r * 0.84, cx + r * 0.24, cy - r * 0.38))]
+                    for k in range(4):
+                        for sgn in (-1, 1):
+                            strokes.append(("poly", (cx + sgn * r * 0.38, cy + (-0.24 + 0.20 * k) * r,
+                                                     cx + sgn * r * 0.85, cy + (-0.78 + 0.36 * k) * r,
+                                                     cx + sgn * r * 1.18, cy + (-0.30 + 0.48 * k) * r)))
                 elif it["kind"] == "circle":
                     strokes = [("ell", (cx - r, cy - r, cx + r, cy + r))]
                 else:                                       # check mark
@@ -431,7 +439,7 @@ def classroom_board():
                     if kind == "ell":
                         d.ellipse(xy, outline=col, width=w)
                     else:
-                        d.line(xy, fill=col, width=w)
+                        d.line(xy, fill=col, width=w, joint="curve")
             elif it["op"] == "arrow":
                 (x0, y0), (x1, y1) = it["p0"], it["p1"]
                 ex, ey = x0 + (x1 - x0) * p, y0 + (y1 - y0) * p

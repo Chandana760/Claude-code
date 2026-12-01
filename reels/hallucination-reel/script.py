@@ -1,0 +1,48 @@
+"""Classroom lesson: "Explain hallucination like I'm five" (render with --set classroom).
+Shots follow reels/CLASSROOM_SHOTS.md: wide | board | claude | maya.
+who, text with ElevenLabs v3 tags, shot, acting, pause before (s)."""
+SCRIPT = [
+  ('M', "[curious, casual] Claude, explain hallucination like I'm five.", 'wide', 'thinking', 0.15),                            # 0
+  ('C', "[eager, professorial] Easy. It's when a language model generates plausible-sounding—", 'board', 'bounce', 0.35),     # 1
+  ('M', "[cutting in, flat] No. Simpler.", 'wide', 'flat', 0.15),                                                               # 2
+  ('C', "[trying again, careful] It's when the output isn't grounded in facts—", 'board', 'tilt', 0.35),                      # 3
+  ('M', "[deadpan] I'm five.", 'wide', 'flat', 0.15),                                                                           # 4
+  ('C', "[hopeful, small] Can I say wrong?", 'claude', 'tilt', 0.4),                                                            # 5
+  ('M', "[firmly] No.", 'maya', 'flat', 0.3),                                                                                   # 6
+  ('C', "[brightly] Okay!", 'claude', 'bounce', 0.35),                                                                          # 7
+  ('C', "[storytelling] Imagine I ask a little kid how many legs a spider has.", 'wide', 'tilt', 0.25),                       # 8
+  ('C', "[playful] He doesn't know, so instead of saying, \"I don't know,\"", 'claude', 'squint', 0.25),                      # 9
+  ('C', "[confidently, mimicking a kid] he says, \"Six!\"", 'board', 'excited', 0.15),                                          # 10
+  ('M', "[laughs] Haha! It's actually eight.", 'maya', 'wink', 0.4),                                                            # 11
+  ('C', "[pleased] Exactly. He made it up and said it like it's true.", 'claude', 'bounce', 0.35),                            # 12
+  ('C', "[clear, teaching] When AI does that, it's called a hallucination.", 'board', 'tilt', 0.3),                           # 13
+  ('M', "[impressed, slowly] Okay. That's good.", 'maya', 'thinking', 0.45),                                                    # 14
+  ('C', "[honest, gentle] I can give an answer that sounds most likely, even when I don't know.", 'claude', 'look-away', 0.4), # 15
+  ('M', "[raising an eyebrow, teasing] Like when I asked you for a Google headline under 30 characters and you gave me 36?", 'maya', 'surprised', 0.4),  # 16
+  ('C', "[sheepish] That's a fair example.", 'claude', 'look-away', 0.4),                                                       # 17
+  ('M', "[curious] So how do I know when you're guessing?", 'maya', 'thinking', 0.4),                                          # 18
+  ('C', "[helpful] Ask me for sources. And double-check important facts.", 'board', 'bounce', 0.35),                          # 19
+  ('M', "[suspicious] So I can't just take your word for it?", 'maya', 'surprised', 0.4),                                      # 20
+  ('C', "[warmly] You can. [beat] Just don't take it as fact.", 'claude', 'tilt', 0.4),                                       # 21
+  ('M', "[dry, sarcastic] That's reassuring.", 'maya', 'flat', 0.45),                                                           # 22
+  ('C', "[cheerfully] I try.", 'claude', 'bounce', 0.4),                                                                        # 23
+]
+STABILITY = {0: 0.0, 2: 0.0, 4: 0.0, 6: 0.0, 10: 0.0, 11: 0.0, 14: 0.0, 16: 0.0, 20: 0.0, 22: 0.0, 23: 0.0}
+
+# Whiteboard plan (blender: classroom_board in animate.py). The title is up from the start.
+BOARD = [
+  (0, -2.0, "title", "What's a hallucination?"),
+  (1, 2.2, "write", "w_plaus", "plausible", (0.05, 0.29), "blue", 104),
+  (2, 0.10, "strike", "w_plaus"),
+  (3, 1.6, "write", "w_ground", "grounded", (0.55, 0.29), "blue", 104),
+  (4, 0.05, "strike", "w_ground"),
+  (8, 0.6, "draw", "kid", "stick", (0.12, 0.60), 125, "black"),
+  (8, 2.2, "draw", "spider", "spider", (0.33, 0.60), 78, "black"),
+  (10, 0.3, "arrow", "a_kid", (0.45, 0.60), (0.60, 0.60), "green"),
+  (10, 0.8, "write", "w_six", "Six!", (0.63, 0.60), "green", 118),
+  (12, 0.6, "strike", "w_six"),
+  (13, 1.4, "write", "w_hal", "hallucination", (0.42, 0.82), "red", 100),
+  (13, 2.0, "arrow", "a_hal", (0.70, 0.75), (0.70, 0.67), "red"),
+  (19, 0.2, "write", "w_src", "Sources?", (0.05, 0.94), "blue", 88),
+  (19, 1.6, "write", "w_chk", "Double-check!", (0.42, 0.94), "blue", 88),
+]
