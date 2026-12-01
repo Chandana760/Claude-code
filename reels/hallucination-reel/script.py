@@ -12,7 +12,7 @@ SCRIPT = [
   ('C', "[brightly] Okay!", 'claude', 'bounce', 0.35),                                                                          # 7
   ('C', "[storytelling] Imagine I ask a little kid how many legs a spider has.", 'wide', 'tilt', 0.25),                       # 8
   ('C', "[playful] He doesn't know, so instead of saying, \"I don't know,\"", 'claude', 'squint', 0.25),                      # 9
-  ('C', "[confidently, mimicking a kid] he says, \"Six!\"", 'board', 'excited', 0.15),                                          # 10
+  ('C', "[casually, matter-of-fact] He says, [short pause] \"Six.\"", 'board', 'tilt', 0.15),                                          # 10
   ('M', "[laughs] Haha! It's actually eight.", 'maya', 'wink', 0.4),                                                            # 11
   ('C', "[excited, bouncy] Exactly! He made it UP. And said it like it's true!", 'claude', 'bounce', 0.35),                            # 12
   ('C', "[clear, teaching] When AI does that, it's called a hallucination.", 'board', 'tilt', 0.3),                           # 13
@@ -22,7 +22,7 @@ SCRIPT = [
   ('C', "[sheepish] That's a fair example.", 'claude', 'look-away', 0.4),                                                       # 17
   ('M', "[curious] So how do I know when you're guessing?", 'maya', 'thinking', 0.4),                                          # 18
   ('C', "[helpful] Ask me for sources. And double-check important facts.", 'board', 'bounce', 0.35),                          # 19
-  ('M', "[mock-outraged, rising] So I can't just take your word for it?!", 'maya', 'surprised', 0.4),                                      # 20
+  ('M', "[deadpan, unimpressed] So I can't just take your word for it?", 'maya', 'flat', 0.4),                                      # 20
   ('C', "[warmly] You can. [beat] Just don't take it as fact.", 'claude', 'tilt', 0.4),                                       # 21
   ('M', "[eye-roll, sarcastic sing-song] That's reassuring.", 'maya', 'flat', 0.45),                                                           # 22
   ('C', "[cheerfully] I try.", 'claude', 'bounce', 0.4),                                                                        # 23

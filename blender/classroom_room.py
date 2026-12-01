@@ -133,7 +133,7 @@ def board_texture(path, title="", lines=()):
 
 # Layout (metres)
 DESK_X = -0.48                                  # desk slides left; Maya's chair sits at the right
-PODIUM = Vector((-0.84, -0.04, 0.77))           # Claude's little wooden step podium on the desk
+PODIUM = Vector((-0.62, -0.04, 0.77))           # Claude's step podium, nearer Maya so the wide holds board + both (reference)
 BOARD = Vector((-0.10, 0.55, 1.62))             # whiteboard centre (on its easel)
 BOARD_W, BOARD_H = 1.10, 0.78
 MAYA = Vector((0.50, -0.04, 0.0))                # her chair
@@ -273,8 +273,8 @@ def apply_classroom_set():
             for (dx, dy), c in (((0.012, 0.0), "#F2C14E"), ((-0.011, 0.01), "#E24B5B"), ((0.0, -0.013), "#3D7DD8"))]
     for k, (b, c) in enumerate(pens):
         _mesh(f"Pen_{k}", [b], _mat(f"M_Pen_{k}", hx(c), rough=0.5), room)
-    _mesh("Notebook", [_box((-0.36, -0.14, 0.785), (0.22, 0.16, 0.03), bevel=0.004, rot=(0, 0, 6)),
-                       _box((-0.355, -0.14, 0.81), (0.20, 0.15, 0.02), bevel=0.004, rot=(0, 0, -4))],
+    _mesh("Notebook", [_box((-0.22, -0.18, 0.785), (0.22, 0.16, 0.03), bevel=0.004, rot=(0, 0, 6)),
+                       _box((-0.215, -0.18, 0.81), (0.20, 0.15, 0.02), bevel=0.004, rot=(0, 0, -4))],
           _mat("M_Notebook", hx("#7FB7A4"), rough=0.7), room)
 
     # 2. Claude on a small wooden step podium, with his teaching pointer
@@ -498,11 +498,12 @@ def apply_classroom_set():
         cb = bpy.data.objects.new("Cam_Board", cd)
         (bpy.data.collections.get("Cameras") or sc.collection).objects.link(cb)
         cd.sensor_fit = bpy.data.objects["Cam_Wide"].data.sensor_fit
-    _aim_cam("Cam_Wide", (0.72, -2.05, 1.00), (0.0, 0.35, 1.26), 22, 4.0)                  # low wide: board high
-    _aim_cam("Cam_Board", (0.22, -1.20, 1.16), (-0.12, 0.50, 1.48), 24, 4.0)               # board + Claude pointing
-    _aim_cam("Cam_Mascot", claude + Vector((0.30, -0.85, -0.04)), claude + Vector((0.08, 0.0, 0.12)), 36, 1.8,
+    # reference framing: front-on, board big and high, Claude bottom-left pointing up, Maya bottom-right
+    _aim_cam("Cam_Wide", (-0.12, -3.40, 1.00), (-0.12, 0.55, 1.36), 48, 5.6)
+    _aim_cam("Cam_Board", (-0.14, -3.00, 0.95), (-0.14, 0.55, 1.42), 50, 5.6)              # tighter on the board
+    _aim_cam("Cam_Mascot", claude + Vector((0.04, -0.91, -0.15)), claude + Vector((0.0, 0.0, -0.04)), 38, 1.8,
              focus=bpy.data.objects.get("Mascot_FocusTarget"))
-    _aim_cam("Cam_Human", head + Vector((-1.00, -0.85, -0.12)), head + Vector((0.0, 0.0, -0.14)), 40, 1.8,
+    _aim_cam("Cam_Human", head + Vector((-0.55, -1.00, -0.08)), head + Vector((0.0, 0.0, -0.17)), 32, 1.8,
              focus=bpy.data.objects.get("Human_FocusTarget"))
 
 
