@@ -317,7 +317,7 @@ def style_for_episode():
 
 
 # ---------------------------------------------------------------- classroom board
-MARKER = {"blue": (47, 95, 208), "red": (216, 58, 58), "green": (46, 158, 91), "black": (34, 34, 34)}
+MARKER = {"blue": (47, 95, 208), "red": (216, 58, 58), "green": (46, 158, 91), "black": (12, 12, 16)}
 
 
 POINTER_Q = {}
@@ -390,12 +390,12 @@ def classroom_board():
         return (0, 0, 0, 0)
 
     def render(path, wipe_band=None):
-        img = Image.new("RGB", (W, H), (246, 246, 242))
+        img = Image.new("RGB", (W, H), (250, 250, 250))
         d = ImageDraw.Draw(img)
         for iid in order:
             it = items[iid]
             p = it["p"]
-            col = MARKER.get(it.get("col", "black"), (34, 34, 34))
+            col = MARKER.get(it.get("col", "black"), MARKER["black"])
             if it["op"] in ("write", "title"):
                 f = font(it["size"])
                 layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -410,7 +410,7 @@ def classroom_board():
                 if it["op"] == "title":
                     ux = 120 + (W - 240) * min(1.0, max(0.0, p * 1.4 - 0.4))
                     if ux > 120:
-                        d.line((120, y1 + 18, ux, y1 + 18), fill=(34, 34, 34), width=10)
+                        d.line((120, y1 + 18, ux, y1 + 18), fill=MARKER["black"], width=12)
             elif it["op"] == "draw":
                 cx, cy = it["xy"]; r = it["size"]; w = 11
                 if it["kind"] == "stick":
@@ -453,7 +453,7 @@ def classroom_board():
                 ym = (y0 + y1) / 2
                 d.line((x0 - 8, ym, x0 - 8 + (x1 - x0 + 16) * it["strike"], ym), fill=MARKER["red"], width=12)
         if wipe_band is not None:                           # eraser sweeping across
-            d.rectangle((0, 0, int(W * wipe_band), H), fill=(246, 246, 242))
+            d.rectangle((0, 0, int(W * wipe_band), H), fill=(250, 250, 250))
         img.save(path)
 
     out = os.path.join(EP_DIR, "board")

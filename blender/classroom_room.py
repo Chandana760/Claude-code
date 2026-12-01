@@ -319,7 +319,7 @@ def apply_classroom_set():
     # 3. Whiteboard on an easel, marker tray with markers; animate.py writes on it line by line
     frame_m = _mat("M_Board_Frame", hx("#A7B1C2"), rough=0.3, emit=0.15)   # thick grey metal frame (reference)
     bw, bh = BOARD_W, BOARD_H
-    F = 0.022                                                            # frame bar width, standing proud of the board face
+    F = 0.032                                                            # frame bar width, standing proud of the board face
     _mesh("Board_Frame", [_box((BOARD.x, BOARD.y + 0.012, BOARD.z), (bw + 2 * F, 0.03, bh + 2 * F), bevel=0.006),
                           _box((BOARD.x, BOARD.y - 0.012, BOARD.z + bh / 2 + F / 2 - 0.004), (bw + 2 * F, 0.03, F), bevel=0.006),
                           _box((BOARD.x, BOARD.y - 0.012, BOARD.z - bh / 2 - F / 2 + 0.004), (bw + 2 * F, 0.03, F), bevel=0.006),
@@ -344,7 +344,7 @@ def apply_classroom_set():
     bm_mat.use_nodes = True
     nt = bm_mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-    bsdf.inputs["Roughness"].default_value = 0.35
+    bsdf.inputs["Roughness"].default_value = 0.6
     tex = nt.nodes.new("ShaderNodeTexImage")
     tex.name = "BoardImage"
     tex.image = bpy.data.images.load(img_path, check_existing=False)
@@ -353,7 +353,7 @@ def apply_classroom_set():
         if n in bsdf.inputs:
             nt.links.new(tex.outputs["Color"], bsdf.inputs[n])
             break
-    bsdf.inputs["Emission Strength"].default_value = 0.35
+    bsdf.inputs["Emission Strength"].default_value = 0.8          # self-lit: crisp white board, black marker (no warm tint)
     me = bpy.data.meshes.new("Board_Face")
     bmx = bmesh.new()
     uv = bmx.loops.layers.uv.new()
