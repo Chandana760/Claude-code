@@ -136,8 +136,8 @@ DESK_X = -0.48                                  # desk slides left; Maya's chair
 PODIUM = Vector((-0.62, -0.04, 0.77))           # Claude's step podium, nearer Maya so the wide holds board + both (reference)
 BOARD = Vector((-0.10, 0.55, 1.86))             # whiteboard centre (on its easel)
 BOARD_W, BOARD_H = 1.24, 0.86
-MAYA = Vector((0.50, -0.04, 0.0))                # her chair
-MAYA_YAW = -40                                  # turned toward the board / Claude
+MAYA = Vector((0.54, -0.02, -0.075))                # her chair
+MAYA_YAW = -62                                  # turned toward the board / Claude
 FONT_HAND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "PatrickHand-Regular.ttf")
 
 
@@ -255,7 +255,8 @@ def apply_classroom_set():
     desk.location.z = 0.02                                   # a touch higher: her crossed arms rest on it
     top_ob = bpy.data.objects.get("Desk_Top")
     if top_ob:
-        top_ob.scale.x = 0.80                                  # shorter desk: she sits right at its end
+        top_ob.scale.x = 0.88                                  # desk end reaches her: crossed arms rest on it (reference)
+        top_ob.location.x += 0.055
         top_ob.scale.y = 1.60                                  # deeper toward camera: desk top fills the bottom of the wide (reference)
         top_ob.location.y -= 0.21
     apron = bpy.data.objects.get("Desk_Apron")
@@ -288,18 +289,12 @@ def apply_classroom_set():
     # Claude's own stand (not the reference's plain blocks): real hardcovers - boards, spine and cream
     # page block - stacked a little askew, with a closed laptop on top for him to stand on
     pages_m = _mat("M_Book_Pages", hx("#F3E9D2"), rough=0.85)
-    books = (("#2C3E66", 0.25, 0.18, 0.058, 4), ("#E0674F", 0.23, 0.17, 0.050, -6),       # slim hardcovers, just wider
-             ("#2F8C8A", 0.24, 0.17, 0.056, 3), ("#C9A6E8", 0.21, 0.16, 0.048, -3))        # than Claude, a little askew
+    books = (("#7A4E33", 0.25, 0.20, 0.068, 3), ("#E3B93A", 0.24, 0.19, 0.072, -4),     # bottom -> top: brown, yellow,
+             ("#6C3EA0", 0.25, 0.19, 0.066, 5), ("#3E9A5C", 0.24, 0.19, 0.074, -2))       # purple, green (reference stack)
     z = PODIUM.z
     for k, (col, bx, by, bz, rz) in enumerate(books):
-        cx, c = PODIUM.x + 0.008 * ((-1) ** k), 0.007                    # c: board thickness
-        cov = _mat(f"M_Book_{k}", hx(col), rough=0.6)
-        _mesh(f"Claude_Book_{k}", [_box((cx, PODIUM.y, z + c / 2), (bx, by, c), bevel=0.002, rot=(0, 0, rz)),
-                                   _box((cx, PODIUM.y, z + bz - c / 2), (bx, by, c), bevel=0.002, rot=(0, 0, rz)),
-                                   _box((cx - bx / 2 + c / 2, PODIUM.y, z + bz / 2), (c * 1.6, by, bz), bevel=0.003, rot=(0, 0, rz))],
-              cov, room)
-        _mesh(f"Claude_BookPages_{k}", [_box((cx + 0.003, PODIUM.y, z + bz / 2), (bx - 0.014, by - 0.008, bz - 2 * c), rot=(0, 0, rz))],
-              pages_m, room)
+        _mesh(f"Claude_Book_{k}", [_box((PODIUM.x + 0.008 * ((-1) ** k), PODIUM.y, z + bz / 2), (bx, by, bz), bevel=0.012, rot=(0, 0, rz))],
+              _mat(f"M_Book_{k}", hx(col), rough=0.75), room)
         z += bz
     PH = z - PODIUM.z
     top = PODIUM.z + PH
@@ -429,7 +424,7 @@ def apply_classroom_set():
                 v.co += Vector((0.0, -0.022, 0.03))
         _mesh("Human_JacketBody", [jacket_body], cloth, chars, parent=root)   # faceted low-poly, like the rest of her
     build_chair(root, chars)
-    sc["head_pose_offset"] = (R(-4), 0.0, R(-14))        # chin up a touch, eyes on the board (cancels the desk-set turn)
+    sc["head_pose_offset"] = (R(-6), 0.0, R(10))        # chin up a touch, eyes on the board (cancels the desk-set turn)
 
     # 5. Room dressing: bookshelf, ivy, pink neon strips
     shelf_m = _mat("M_Shelf_Wood", (0.16, 0.08, 0.04), rough=0.7)
@@ -530,11 +525,11 @@ def apply_classroom_set():
         cd.sensor_fit = bpy.data.objects["Cam_Wide"].data.sensor_fit
     # reference framing: front-on, board big and high, Claude bottom-left pointing up, Maya bottom-right
     _aim_cam("Cam_Wide", (0.08, -5.0, 1.85), (0.05, 0.30, 1.60), 60, 8.0)     # far + long lens: big board high, sky above, both in frame
-    _aim_cam("Cam_Board", (-0.15, -3.6, 1.62), (-0.12, 0.30, 1.55), 58, 8.0)   # board fills the frame, Claude under it, Maya at the edge
+    _aim_cam("Cam_Board", (-0.22, -3.7, 1.50), (-0.20, 0.30, 1.38), 52, 8.0)   # board big, Claude + books whole under it, Maya at the edge
     _aim_cam("Cam_Mascot", claude + Vector((0.33, -1.06, 0.10)), claude + Vector((0.02, 0.0, 0.07)), 44, 2.2,
              focus=bpy.data.objects.get("Mascot_FocusTarget"))                 # Claude centred, books below, stick up-right
-    _aim_cam("Cam_Human", head + Vector((-0.30, -1.30, -0.30)), head + Vector((-0.06, 0.0, -0.06)), 30, 2.2,
-             focus=bpy.data.objects.get("Human_FocusTarget"))                  # front-left, a touch low: 3/4 face looking at Claude
+    _aim_cam("Cam_Human", (-0.02, -2.30, 1.20), (-0.06, -0.04, 1.22), 29, 6.0,
+             focus=bpy.data.objects.get("Human_FocusTarget"))                  # two-shot (reference): Maya near on the right looking at Claude on his books
 
 
 apply_classroom_set()
