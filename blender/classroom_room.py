@@ -317,13 +317,18 @@ def apply_classroom_set():
     sc["pointer_pivot"] = tuple(pivot_world)
 
     # 3. Whiteboard on an easel, marker tray with markers; animate.py writes on it line by line
-    frame_m = _mat("M_Board_Frame", (0.62, 0.63, 0.66), rough=0.35)
+    frame_m = _mat("M_Board_Frame", hx("#5C6371"), rough=0.35)   # thick grey metal frame (reference)
     bw, bh = BOARD_W, BOARD_H
-    _mesh("Board_Frame", [_box((BOARD.x, BOARD.y + 0.012, BOARD.z), (bw + 0.05, 0.03, bh + 0.05), bevel=0.006),
-                          _box((BOARD.x, BOARD.y - 0.025, BOARD.z - bh / 2 - 0.035), (bw * 0.75, 0.07, 0.015))],
+    F = 0.045                                                            # frame bar width, standing proud of the board face
+    _mesh("Board_Frame", [_box((BOARD.x, BOARD.y + 0.012, BOARD.z), (bw + 2 * F, 0.03, bh + 2 * F), bevel=0.006),
+                          _box((BOARD.x, BOARD.y - 0.012, BOARD.z + bh / 2 + F / 2 - 0.004), (bw + 2 * F, 0.03, F), bevel=0.006),
+                          _box((BOARD.x, BOARD.y - 0.012, BOARD.z - bh / 2 - F / 2 + 0.004), (bw + 2 * F, 0.03, F), bevel=0.006),
+                          _box((BOARD.x - bw / 2 - F / 2 + 0.004, BOARD.y - 0.012, BOARD.z), (F, 0.03, bh + 2 * F), bevel=0.006),
+                          _box((BOARD.x + bw / 2 + F / 2 - 0.004, BOARD.y - 0.012, BOARD.z), (F, 0.03, bh + 2 * F), bevel=0.006),
+                          _box((BOARD.x, BOARD.y - 0.045, BOARD.z - bh / 2 - F - 0.008), (bw * 0.75, 0.08, 0.016))],   # marker tray
           frame_m, room)
     for k, c in enumerate(("#2F5FD0", "#D83A3A", "#2E9E5B", "#222222")):
-        _mesh(f"Board_Marker_{k}", [_cyl((BOARD.x - 0.30 + k * 0.09, BOARD.y - 0.035, BOARD.z - bh / 2 - 0.020),
+        _mesh(f"Board_Marker_{k}", [_cyl((BOARD.x - 0.30 + k * 0.09, BOARD.y - 0.055, BOARD.z - bh / 2 - 0.020),
                                          (BOARD.x - 0.23 + k * 0.09, BOARD.y - 0.035, BOARD.z - bh / 2 - 0.020), 0.009, seg=6)],
               _mat(f"M_Marker_{k}", hx(c), rough=0.4), room)
     legs_m = _mat("M_Easel", (0.10, 0.10, 0.12), rough=0.5)
