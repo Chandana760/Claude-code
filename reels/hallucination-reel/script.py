@@ -27,14 +27,15 @@ SCRIPT = [
   ('M', "[dry, sarcastic] That's reassuring.", 'maya', 'flat', 0.45),                                                           # 22
   ('C', "[cheerfully] I try.", 'claude', 'bounce', 0.4),                                                                        # 23
 ]
+CAPTIONS = {1: "Easy. It's when a language model generates plausible sounding—", 3: "It's when the output isn't grounded in facts—"}
 STABILITY = {0: 0.0, 2: 0.0, 4: 0.0, 6: 0.0, 10: 0.0, 11: 0.0, 14: 0.0, 16: 0.0, 20: 0.0, 22: 0.0, 23: 0.0}
 
 # Whiteboard plan (blender: classroom_board in animate.py). The title is up from the start.
 BOARD = [
   (0, -2.0, "title", "What's a hallucination?"),
-  (1, 2.2, "write", "w_plaus", "plausible", (0.05, 0.29), "blue", 104),
+  (1, 2.0, "write", "w_plaus", "plausible sounding", (0.06, 0.265), "blue", 90),
   (2, 0.10, "strike", "w_plaus"),
-  (3, 1.6, "write", "w_ground", "grounded", (0.55, 0.29), "blue", 104),
+  (3, 1.5, "write", "w_ground", "grounded in facts", (0.06, 0.405), "blue", 90),
   (4, 0.05, "strike", "w_ground"),
   (8, 0.6, "draw", "kid", "stick", (0.12, 0.60), 125, "black"),
   (8, 2.2, "draw", "spider", "spider", (0.33, 0.60), 78, "black"),
