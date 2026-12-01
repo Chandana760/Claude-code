@@ -256,11 +256,13 @@ def apply_classroom_set():
     top_ob = bpy.data.objects.get("Desk_Top")
     if top_ob:
         top_ob.scale.x = 0.80                                  # shorter desk: she sits right at its end
+        top_ob.scale.y = 1.60                                  # deeper toward camera: desk top fills the bottom of the wide (reference)
+        top_ob.location.y -= 0.21
     old_legs = bpy.data.objects.get("Desk_Legs")
     if old_legs:
         legs_mat = old_legs.data.materials[0]
         bpy.data.objects.remove(old_legs, do_unlink=True)
-        _mesh("Desk_Legs", [_box((DESK_X + (0.34 if sx > 0 else -0.56), sy * 0.27, 0.375), (0.05, 0.05, 0.75)) for sx in (1, -1) for sy in (1, -1)],
+        _mesh("Desk_Legs", [_box((DESK_X + (0.34 if sx > 0 else -0.56), (0.27 if sy > 0 else -0.70), 0.375), (0.05, 0.05, 0.75)) for sx in (1, -1) for sy in (1, -1)],
               legs_mat, room)
     mug = bpy.data.objects.get("Mug")
     if mug:
@@ -499,8 +501,8 @@ def apply_classroom_set():
         (bpy.data.collections.get("Cameras") or sc.collection).objects.link(cb)
         cd.sensor_fit = bpy.data.objects["Cam_Wide"].data.sensor_fit
     # reference framing: front-on, board big and high, Claude bottom-left pointing up, Maya bottom-right
-    _aim_cam("Cam_Wide", (-0.12, -3.40, 1.00), (-0.12, 0.55, 1.36), 48, 5.6)
-    _aim_cam("Cam_Board", (-0.17, -3.00, 0.95), (-0.17, 0.55, 1.42), 44, 5.6)              # tighter on the board
+    _aim_cam("Cam_Wide", (-0.05, -1.95, 1.48), (-0.18, 0.50, 1.12), 26, 5.6)   # eye level, looking down onto the desk
+    _aim_cam("Cam_Board", (-0.24, -1.90, 1.36), (-0.22, 0.55, 1.30), 34, 5.6)   # tighter: board big, Claude bottom-left
     _aim_cam("Cam_Mascot", claude + Vector((0.04, -0.91, -0.15)), claude + Vector((0.0, 0.0, -0.04)), 38, 1.8,
              focus=bpy.data.objects.get("Mascot_FocusTarget"))
     _aim_cam("Cam_Human", head + Vector((-0.22, -1.10, -0.08)), head + Vector((0.0, 0.0, -0.17)), 32, 1.8,
