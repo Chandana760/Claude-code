@@ -317,7 +317,7 @@ def apply_classroom_set():
     sc["pointer_pivot"] = tuple(pivot_world)
 
     # 3. Whiteboard on an easel, marker tray with markers; animate.py writes on it line by line
-    frame_m = _mat("M_Board_Frame", hx("#5C6371"), rough=0.35)   # thick grey metal frame (reference)
+    frame_m = _mat("M_Board_Frame", hx("#A7B1C2"), rough=0.3, emit=0.15)   # thick grey metal frame (reference)
     bw, bh = BOARD_W, BOARD_H
     F = 0.045                                                            # frame bar width, standing proud of the board face
     _mesh("Board_Frame", [_box((BOARD.x, BOARD.y + 0.012, BOARD.z), (bw + 2 * F, 0.03, bh + 2 * F), bevel=0.006),
@@ -332,10 +332,11 @@ def apply_classroom_set():
                                          (BOARD.x - 0.23 + k * 0.09, BOARD.y - 0.035, BOARD.z - bh / 2 - 0.020), 0.009, seg=6)],
               _mat(f"M_Marker_{k}", hx(c), rough=0.4), room)
     legs_m = _mat("M_Easel", (0.10, 0.10, 0.12), rough=0.5)
-    stand_m = _mat("M_Board_Stand", hx("#9AA1AE"), rough=0.35)         # light metal stand: two upright legs (reference)
+    stand_m = _mat("M_Board_Stand", hx("#A7B1C2"), rough=0.3, emit=0.15)         # light metal stand: two upright legs (reference)
     bot = BOARD.z - BOARD_H / 2
-    _mesh("Board_Easel", [_box((BOARD.x + sx * BOARD_W * 0.40, BOARD.y + 0.03, bot / 2), (0.032, 0.032, bot), bevel=0.004) for sx in (-1, 1)] +
-                         [_box((BOARD.x + sx * BOARD_W * 0.40, BOARD.y + 0.03, 0.015), (0.06, 0.34, 0.03), bevel=0.006) for sx in (-1, 1)],
+    LX = BOARD_W / 2 + 0.0                                                 # legs drop straight from the frame's bottom corners
+    _mesh("Board_Easel", [_box((BOARD.x + sx * LX, BOARD.y + 0.0, bot / 2), (0.04, 0.04, bot), bevel=0.005) for sx in (-1, 1)] +
+                         [_box((BOARD.x + sx * LX, BOARD.y + 0.0, 0.015), (0.07, 0.40, 0.03), bevel=0.006) for sx in (-1, 1)],
           stand_m, room)
     test_png = os.path.join(os.environ.get("BOARD_DIR") or os.path.dirname(bpy.data.filepath) or ".", "board_blank.png")
     img_path = board_texture(test_png, title="")
@@ -476,6 +477,10 @@ def apply_classroom_set():
                 elif 0.85 < w.z < 1.08:                       # window runs down to the desk: city behind it, no brown wall
                     v.co = inv @ Vector((w.x, w.y, w.z - 0.55))
     grid_m = _mat("M_Window_Grid", hx("#15131C"), rough=0.6)
+    for name, col in (("M_WindowFrame", "#0A0A0F"), ("M_Wall", "#0E0E18")):   # black window bars, dark cool wall: nothing reads brown
+        m = bpy.data.materials.get(name)
+        if m and m.use_nodes and m.node_tree.nodes.get("Principled BSDF"):
+            m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*hx(col), 1.0) if len(hx(col)) == 3 else hx(col)
     _mesh("Window_Grid_Up", [_box((x, 1.30, 3.45), (0.06, 0.06, 1.45)) for x in (-1.12, 0.0, 1.12)] +
                             [_box((0.0, 1.30, 2.74), (2.30, 0.06, 0.06)), _box((0.0, 1.30, 3.55), (2.30, 0.06, 0.05))],
           grid_m, room)
@@ -508,7 +513,7 @@ def apply_classroom_set():
     lc = lights or room
     _area("Neon_PinkSpill_L", lc, (-1.10, 0.95, 1.9), (-0.4, 0.0, 1.2), hx("#FF4FB0"), 25, 0.4)
     _area("Neon_PinkSpill_R", lc, (1.10, 0.95, 1.9), (0.8, 0.0, 1.2), hx("#FF4FB0"), 22, 0.4)
-    _area("Board_Fill", lc, (-0.10, -0.80, 2.30), tuple(BOARD), (1.0, 0.92, 0.82), 40, 1.0)
+    _area("Board_Fill", lc, (-0.10, -0.80, 2.30), tuple(BOARD), (1.0, 1.0, 1.0), 40, 1.0)   # neutral: white board, cool grey frame
     _area("Room_Fill", lc, (0.6, -2.0, 1.2), (0.3, 0.2, 0.6), (0.85, 0.80, 1.0), 30, 2.0)
     k = bpy.data.objects.get("Key_MayaWarm")
     head = MAYA + Vector((0, 0, 1.36))
