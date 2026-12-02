@@ -152,7 +152,7 @@ def analyze_voice():
     mid = (freqs >= 900) & (freqs < 2500)
     high = (freqs >= 2500) & (freqs < 7500)
 
-    out = {"M": {}, "C": {}}
+    out = {w: {} for w in {"M", "C"} | {l["who"] for l in LINES}}
     for l in LINES:
         f0 = int(l["t"] * FPS)
         f1 = int((l["t"] + l["d"]) * FPS) + 2
@@ -566,7 +566,7 @@ def classroom_board():
 
 
 # ---------------------------------------------------------------- animation
-SHOT_CAM = {"maya": "Cam_Human", "claude": "Cam_Mascot", "wide": "Cam_Wide", "board": "Cam_Board", "screen": "Cam_Screen"}
+SHOT_CAM = {"maya": "Cam_Human", "claude": "Cam_Mascot", "wide": "Cam_Wide", "board": "Cam_Board", "screen": "Cam_Screen", "navi": "Cam_Navi", "wide2": "Cam_Wide2"}
 
 
 def animate():
@@ -588,6 +588,7 @@ def animate():
         desk_extras.extra_cams(emod)                 # e.g. Cam_Screen
         desk_extras.screen_sequence(emod, EP_DIR, LINES, LAST_FRAME, FPS)
         desk_extras.rain(emod, EP_DIR, LAST_FRAME)
+        desk_extras.navi(emod, LINES, LAST_FRAME, FPS)
 
     # Camera cuts + slow push-in (lens +5% across each shot)
     sc.timeline_markers.clear()

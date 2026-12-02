@@ -156,6 +156,8 @@ def screen_sequence(mod, ep_dir, lines, last_frame, fps):
                 cur, t0 = st, tt
         if cur == "site":
             key = ("site",)
+        elif cur[0] == "account":
+            key = tuple(cur)
         elif cur[0] == "terminal":
             p = min(1.0, max(0.0, (t - t0) / cur[1]))
             key = ("terminal", round(p * 40) / 40)
@@ -164,6 +166,8 @@ def screen_sequence(mod, ep_dir, lines, last_frame, fps):
         if key not in cache:
             if key[0] == "site":
                 im = draw_site()
+            elif key[0] == "account":
+                im = draw_account(*key[1:])
             elif key[0] == "terminal":
                 im = draw_terminal(key[1])
             else:
@@ -324,6 +328,291 @@ def reference_monitor():
     _box("RefMon_Base", mon, (0, 0.03, 0.009), (0.30, 0.20, 0.018), body, 0.006)
 
 
+# ------------------------------------------------------------------ account-settings screens
+BLUE, RED, INK, GREY = (37, 99, 235), (214, 48, 49), (24, 26, 32), (110, 114, 124)
+NAVI_ORANGE = (236, 120, 70)
+
+
+def draw_account(page, highlight, modal, clock):
+    """Light account-settings UI (reference): sidebar, header, red countdown pill + avatar top right,
+    Navi's small orange dot bottom right; `highlight` gets Navi's orange outline + tip."""
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (W, H), (250, 250, 252))
+    d = ImageDraw.Draw(im)
+    F = lambda sz, b=False: _font(SANS_B if b else SANS, sz)
+    boxes = {}
+    # header
+    d.rectangle((0, 0, W, 70), fill=(255, 255, 255))
+    d.line((0, 70, W, 70), fill=(228, 230, 236), width=2)
+    d.text((34, 22), "Account", font=F(26, True), fill=INK)
+    d.text((150, 24), "settings", font=F(24), fill=GREY)
+    pill = (W - 420, 18, W - 82, 52)
+    d.rounded_rectangle(pill, 17, fill=(253, 234, 234))
+    d.ellipse((pill[0] + 14, 28, pill[0] + 28, 42), outline=RED, width=3)
+    d.text((pill[0] + 38, 35), f"{clock}  ·  charges 12:00 AM", font=F(20, True), fill=RED, anchor="lm")
+    av = (W - 66, 14, W - 24, 56)
+    d.ellipse(av, fill=(124, 92, 220))
+    d.text(((av[0] + av[2]) / 2, 35), "M", font=F(22, True), fill="white", anchor="mm")
+    boxes["avatar"] = (av[0] - 6, av[1] - 6, av[2] + 6, av[3] + 6)
+    # sidebar
+    items = ["Home", "Personal info", "Security", "Plans", "Payments", "Privacy"]
+    cur = {"home": 0, "menu": 0, "plans": 3, "subscription": 3}[page]
+    for k, it in enumerate(items):
+        y = 100 + k * 50
+        if k == cur:
+            d.rounded_rectangle((16, y - 8, 230, y + 34), 10, fill=(232, 238, 252))
+        d.text((34, y), it, font=F(22, k == cur), fill=BLUE if k == cur else (70, 74, 84))
+    d.line((250, 70, 250, H), fill=(232, 234, 240), width=2)
+    X = 290
+    if page in ("home", "menu"):
+        d.text((X, 104), "Welcome, Maya", font=F(44, True), fill=INK)
+        d.text((X, 162), "Manage your info, plans and security.", font=F(22), fill=GREY)
+        for k, (t1, t2) in enumerate((("Privacy check-up", "3 suggestions available"), ("Storage", "2.1 GB of 15 GB used"))):
+            y = 222 + k * 150
+            d.rounded_rectangle((X, y, X + 560, y + 124), 14, fill="white", outline=(226, 228, 236), width=2)
+            d.text((X + 26, y + 26), t1, font=F(26, True), fill=INK)
+            d.text((X + 26, y + 70), t2, font=F(20), fill=GREY)
+    elif page == "plans":
+        d.text((X, 104), "Plans", font=F(44, True), fill=INK)
+        y = 186
+        d.rounded_rectangle((X, y, X + 640, y + 250), 16, fill="white", outline=(226, 228, 236), width=2)
+        d.text((X + 28, y + 26), "Pro — free trial", font=F(30, True), fill=INK)
+        d.text((X + 28, y + 76), "Free until 12:00 AM tonight,", font=F(22), fill=GREY)
+        d.text((X + 28, y + 106), "then $19.99 / month", font=F(22), fill=GREY)
+        b = (X + 28, y + 160, X + 360, y + 216)
+        d.rounded_rectangle(b, 12, fill=BLUE)
+        d.text(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "Manage my subscription", font=F(22, True), fill="white", anchor="mm")
+        boxes["manage"] = (b[0] - 8, b[1] - 8, b[2] + 8, b[3] + 8)
+    elif page == "subscription":
+        d.text((X, 104), "Manage my subscription", font=F(40, True), fill=INK)
+        y = 180
+        d.rounded_rectangle((X, y, X + 700, y + 290), 16, fill="white", outline=(226, 228, 236), width=2)
+        for k, (a, b2) in enumerate((("Plan", "Pro — free trial"), ("Next charge", "$19.99 at 12:00 AM"), ("Payment", "Visa •••• 4242"))):
+            d.text((X + 28, y + 28 + k * 50), a, font=F(22), fill=GREY)
+            d.text((X + 250, y + 28 + k * 50), b2, font=F(22, True), fill=INK)
+        b = (X + 28, y + 196, X + 236, y + 252)
+        d.rounded_rectangle(b, 12, outline=(200, 204, 214), width=2, fill="white")
+        d.text(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "Change plan", font=F(22, True), fill=INK, anchor="mm")
+        c = (X + 260, y + 196, X + 530, y + 252)
+        d.rounded_rectangle(c, 12, outline=RED, width=2, fill=(255, 245, 245))
+        d.text(((c[0] + c[2]) / 2, (c[1] + c[3]) / 2), "Cancel subscription", font=F(22, True), fill=RED, anchor="mm")
+        boxes["cancel"] = (c[0] - 8, c[1] - 8, c[2] + 8, c[3] + 8)
+    if page == "menu":                                   # avatar dropdown
+        m = (W - 330, 64, W - 20, 404)
+        d.rounded_rectangle((m[0] + 4, m[1] + 6, m[2] + 4, m[3] + 6), 14, fill=(220, 222, 228))
+        d.rounded_rectangle(m, 14, fill="white", outline=(222, 224, 232), width=2)
+        d.text((m[0] + 24, m[1] + 22), "Maya", font=F(24, True), fill=INK)
+        d.text((m[0] + 24, m[1] + 56), "maya@studio.mail", font=F(18), fill=GREY)
+        for k, it in enumerate(("Your profile", "Plans", "Settings", "Sign out")):
+            y = m[1] + 104 + k * 56
+            d.text((m[0] + 24, y), it, font=F(24, it == "Plans"), fill=INK)
+            if it == "Plans":
+                boxes["plans"] = (m[0] + 10, y - 12, m[2] - 10, y + 40)
+    if modal:                                           # dim page + centred card
+        ov = Image.new("RGB", (W, H), (30, 32, 40))
+        im = Image.blend(im, ov, 0.45)
+        d = ImageDraw.Draw(im)
+        mw, mh = 520, 300
+        mx, my = (W - mw) // 2, (H - mh) // 2 + 20
+        d.rounded_rectangle((mx, my, mx + mw, my + mh), 18, fill="white")
+        cx = mx + mw // 2
+        if modal == "offer":
+            d.text((cx, my + 52), "Wait! Don't go", font=F(36, True), fill=INK, anchor="mm")
+            d.text((cx, my + 104), "Get 50% off for the next 3 months.", font=F(22), fill=GREY, anchor="mm")
+            b = (mx + 60, my + 148, mx + mw - 60, my + 206)
+            d.rounded_rectangle(b, 12, fill=BLUE)
+            d.text((cx, (b[1] + b[3]) / 2), "Keep my plan — 50% off", font=F(22, True), fill="white", anchor="mm")
+            d.text((cx, my + 250), "Cancel anyway", font=F(22, True), fill=(120, 124, 134), anchor="mm")
+            boxes["cancel_anyway"] = (cx - 110, my + 228, cx + 110, my + 272)
+        else:
+            d.ellipse((cx - 38, my + 34, cx + 38, my + 110), fill=(225, 246, 232))
+            d.line((cx - 18, my + 72, cx - 4, my + 88, cx + 22, my + 56), fill=(34, 160, 84), width=8)
+            d.text((cx, my + 162), "Your trial has been cancelled", font=F(30, True), fill=INK, anchor="mm")
+            d.text((cx, my + 208), "You won't be charged.", font=F(22), fill=GREY, anchor="mm")
+    if highlight in boxes:                              # Navi's guide outline + tip
+        b = boxes[highlight]
+        d.rounded_rectangle(b, 14, outline=NAVI_ORANGE, width=5)
+        tip = {"avatar": "Click your profile picture", "plans": "Open Plans", "manage": "Manage my subscription",
+               "cancel": "Cancel subscription", "cancel_anyway": "Cancel anyway"}[highlight]
+        tw = d.textlength(tip, font=F(20, True)) + 36
+        tx = min(max(b[0], 20), W - tw - 20)
+        ty = b[3] + 12 if b[3] + 60 < H else b[1] - 58
+        if highlight == "plans":                         # beside the dropdown, not over its items
+            tx, ty = b[0] - tw - 24, b[1] + 4
+        d.rounded_rectangle((tx, ty, tx + tw, ty + 44), 10, fill=NAVI_ORANGE)
+        d.text((tx + tw / 2, ty + 22), tip, font=F(20, True), fill="white", anchor="mm")
+    d.ellipse((W - 70, H - 70, W - 26, H - 26), fill=NAVI_ORANGE)   # Navi's widget dot
+    return im
+
+
+# ------------------------------------------------------------------ Navi (guide character)
+def _navi_mesh():
+    import bmesh
+    mats = {"body": _flat_mat("M_Navi", (0.62, 0.13, 0.035), rough=0.5, spec=0.35),
+            "eye": bpy.data.materials.new("M_NaviEye"), "arrow": _flat_mat("M_NaviArrow", (0.02, 0.02, 0.025), rough=0.5)}
+    e = mats["eye"]; e.use_nodes = True
+    nt = e.node_tree; nt.nodes.clear()
+    o = nt.nodes.new("ShaderNodeOutputMaterial"); em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (1, 0.97, 0.92, 1); em.inputs["Strength"].default_value = 6.0
+    nt.links.new(em.outputs[0], o.inputs["Surface"])
+    b = mats["body"]
+    bs = next(n for n in b.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    for k in ("Emission Color", "Emission"):
+        if k in bs.inputs:
+            bs.inputs[k].default_value = (1.0, 0.42, 0.2, 1)
+    if "Emission Strength" in bs.inputs:
+        bs.inputs["Emission Strength"].default_value = 0.08
+    root = bpy.data.objects.new("Navi_Root", None)
+    bpy.context.scene.collection.objects.link(root)
+    me = bpy.data.meshes.new("Navi_Body")
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=18, radius1=0.062, radius2=0.062, depth=0.026)
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=__import__("mathutils").Matrix.Rotation(math.pi / 2, 3, "X"))
+    bm.to_mesh(me); bm.free()
+    body = bpy.data.objects.new("Navi_Body", me)
+    bpy.context.scene.collection.objects.link(body)
+    body.parent = root
+    me.materials.append(b)
+    md = body.modifiers.new("Bevel", "BEVEL"); md.width, md.segments = 0.008, 3
+    body.data.polygons.foreach_set("use_smooth", [False] * len(body.data.polygons))
+    eyes = bpy.data.objects.new("Navi_Eyes", None)
+    bpy.context.scene.collection.objects.link(eyes)
+    eyes.parent = root
+    eyes.location = (0, -0.0135, 0.014)
+    for k, x in enumerate((-0.017, 0.017)):
+        _box(f"Navi_Eye{k}", eyes, (x, 0, 0), (0.011, 0.003, 0.026), e, 0.002)
+    am = bpy.data.meshes.new("Navi_Arrow")              # mouse-pointer arrow under the eyes
+    pts = [(0, 0), (0.0, -0.026), (0.007, -0.019), (0.012, -0.029), (0.016, -0.027), (0.011, -0.017), (0.020, -0.017)]
+    bm = bmesh.new()
+    vs = [bm.verts.new((x - 0.008, -0.0142, z - 0.006)) for x, z in pts]
+    bm.faces.new(vs)
+    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.0015)
+    bm.to_mesh(am); bm.free()
+    arrow = bpy.data.objects.new("Navi_Arrow", am)
+    bpy.context.scene.collection.objects.link(arrow)
+    arrow.parent = root
+    am.materials.append(mats["arrow"])
+    lt = bpy.data.lights.new("Navi_Glow", "POINT")
+    lt.energy, lt.color, lt.shadow_soft_size = 0.4, (1.0, 0.55, 0.3), 0.05
+    lo = bpy.data.objects.new("Navi_Glow", lt)
+    bpy.context.scene.collection.objects.link(lo)
+    lo.parent = root
+    lo.location = (0, 0.09, 0.02)               # behind: a warm halo on what is around it, not on its own face
+    return root, eyes, lt
+
+
+def navi(mod, lines, last_frame, fps):
+    """NAVI = True: the guide appears on her line-5 cue at the monitor's top-right corner (peeking in),
+    bobs and glows while it talks, then floats out beside her face for the ending (NAVI_SPOTS)."""
+    if not getattr(mod, "NAVI", False):
+        return
+    root, eyes, glow = _navi_mesh()
+    spots = getattr(mod, "NAVI_SPOTS", None)
+    scr = bpy.data.objects["Monitor_Screen"]
+    vs = [scr.matrix_world @ Vector(c) for c in scr.bound_box]
+    c = sum(vs, Vector()) / 8
+    ax = (scr.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized()
+    n = (scr.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()
+    half = max((v - c).dot(ax) for v in vs)
+    top = max(v.z for v in vs)
+    A = c + ax * (half + 0.02) + n * 0.03
+    A.z = top - 0.01
+    B = Vector(spots["float"]) if spots else Vector((0.80, 0.05, 1.36))
+    face_a = getattr(mod, "NAVI_FACE_A", (0.30, -0.40, 1.05))
+    face_b = getattr(mod, "NAVI_FACE_B", (0.45, 0.50, 1.36))
+    face_c = getattr(mod, "NAVI_FACE_C", None)
+    t_in = lines[getattr(mod, "NAVI_IN", 5)]["t"] - 0.15
+    t_move = lines[getattr(mod, "NAVI_MOVE", 13)]["t"] - 0.6
+    cam_line = getattr(mod, "NAVI_CAM_LINE", 14)
+    t_cam = lines[cam_line]["t"] - 0.3 if cam_line is not None else 1e9
+
+    def look(frm, to):
+        d = Vector(to) - frm
+        return d.to_track_quat("-Y", "Z").to_euler()
+
+    def ease(x):
+        x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
+
+    def env(t):
+        for l in lines:
+            if l["who"] == "N" and l["t"] <= t < l["t"] + l["d"]:
+                i = int((t - l["t"]) * fps)
+                return l["env"][i] if i < len(l["env"]) else 0.0
+        return 0.0
+    rnd = random.Random(11)
+    blinks, tb = [], t_in + 1.2
+    while tb < last_frame / fps:
+        blinks.append(tb); tb += rnd.uniform(2.8, 5.0)
+    for f in range(1, last_frame + 1):
+        t = (f - 1) / fps
+        w = ease((t - t_move) / 0.6)
+        p = A.lerp(B, w)
+        p = p + Vector((0, 0, 0.010 * math.sin(t * 2.4) + 0.025 * math.sin(math.pi * w)))
+        root.location = p
+        tgt = Vector(face_a).lerp(Vector(face_b), w)
+        if face_c and t >= t_cam:
+            tgt = Vector(face_c)
+        e = look(p, tgt)
+        e.z += math.radians(6) * math.sin(t * 1.7)
+        root.rotation_euler = e
+        pop = ease((t - t_in) / 0.25) if t < t_in + 0.4 else 1.0
+        e_ = env(t)
+        s = pop * (1 + 0.06 * e_) * float(getattr(mod, "NAVI_SCALE", 1.0))
+        root.scale = (s, s, s) if s > 0.001 else (0.001, 0.001, 0.001)
+        root.keyframe_insert("location", frame=f)
+        root.keyframe_insert("rotation_euler", frame=f)
+        root.keyframe_insert("scale", frame=f)
+        bl = 0.0
+        for b0 in blinks:
+            if b0 <= t < b0 + 0.16:
+                bl = 1 - abs(2 * (t - b0) / 0.16 - 1)
+        eyes.scale = (1, 1, 1 - 0.8 * bl)
+        eyes.keyframe_insert("scale", frame=f)
+        glow.energy = (0.4 + 0.8 * e_) * pop
+        glow.keyframe_insert("energy", frame=f)
+    for ob in (root, eyes):
+        for fc in getattr(ob.animation_data.action, "fcurves", []):
+            for kp in fc.keyframe_points:
+                kp.interpolation = "LINEAR"
+
+
+def desk_props(mod):
+    """Extra desk dressing (reference): a stack of books, an orange sticky note, notepad + pen."""
+    for name, (kind, loc, rz) in getattr(mod, "DESK_PROPS", {}).items():
+        holder = bpy.data.objects.new(name, None)
+        bpy.context.scene.collection.objects.link(holder)
+        holder.location, holder.rotation_euler.z = loc[:3], math.radians(rz)
+        if kind == "books":
+            cols = [(0.85, 0.55, 0.12), (0.18, 0.32, 0.55), (0.80, 0.30, 0.18), (0.25, 0.45, 0.35)]
+            z = 0
+            for k, col in enumerate(cols):
+                h = 0.028 + 0.006 * (k % 2)
+                _box(f"{name}_{k}", holder, (0.004 * (k % 3), 0.003 * k, z + h / 2), (0.20 - 0.012 * k, 0.14, h),
+                     _flat_mat(f"M_{name}_{k}", col, rough=0.6), 0.003)
+                z += h
+        elif kind == "bokeh":                              # glowing city windows past the glass -> soft discs
+            n, (x0, x1), (z0, z1) = loc[3], loc[4], loc[5]
+            rr = random.Random(3)
+            mats = []
+            for k, col in enumerate(((1.0, 0.72, 0.32), (0.40, 0.65, 1.0), (1.0, 0.85, 0.55))):
+                m = bpy.data.materials.new(f"M_Bokeh{k}"); m.use_nodes = True
+                nt = m.node_tree; nt.nodes.clear()
+                o = nt.nodes.new("ShaderNodeOutputMaterial"); em = nt.nodes.new("ShaderNodeEmission")
+                em.inputs["Color"].default_value = (*col, 1); em.inputs["Strength"].default_value = 14.0
+                nt.links.new(em.outputs[0], o.inputs["Surface"]); mats.append(m)
+            holder.location = (0, loc[1], 0)
+            for k in range(n):
+                sz = rr.uniform(0.025, 0.05)
+                _box(f"{name}_{k}", holder, (rr.uniform(x0, x1), rr.uniform(-0.1, 0.4), rr.uniform(z0, z1)), (sz, 0.01, sz * 1.3),
+                     mats[k % 3] if rr.random() > 0.25 else mats[1], 0)
+        elif kind == "sticky":
+            _box(f"{name}_0", holder, (0, 0, 0.002), (0.07, 0.07, 0.004), _flat_mat(f"M_{name}", (0.95, 0.42, 0.12), rough=0.7), 0)
+        elif kind == "notepad":
+            _box(f"{name}_0", holder, (0, 0, 0.003), (0.16, 0.22, 0.006), _flat_mat(f"M_{name}", (0.93, 0.92, 0.88), rough=0.8), 0.001)
+            pen = _box(f"{name}_pen", holder, (0.03, 0.0, 0.010), (0.010, 0.15, 0.010), _flat_mat(f"M_{name}_pen", (0.15, 0.45, 0.42), rough=0.4), 0.003)
+            pen.rotation_euler.z = math.radians(25)
+
+
 def desk_layout(mod):
     """DESK_LAYOUT = {object: ((x, y), rot_z_deg, scale)} re-dresses the desk for one episode;
     DESK_HIDE = [objects] clears props off it. Claude's focus target and rim light follow him."""
@@ -336,6 +625,8 @@ def desk_layout(mod):
                 if e and e.parent is None:
                     e.location += d
         ob.location += d
+        if name == "DeskLamp" and bpy.data.objects.get("Practical_DeskLamp"):
+            bpy.data.objects["Practical_DeskLamp"].location += d
         if rz is not None:
             ob.rotation_euler.z = math.radians(rz)
         if scl:
@@ -375,6 +666,13 @@ def desk_layout(mod):
             for n in m.node_tree.nodes:
                 if n.type == "BSDF_PRINCIPLED":
                     n.inputs["Base Color"].default_value = (*col, 1)
+    cg = getattr(mod, "CITY_GLOW", None)                             # brighter window lights -> big bokeh
+    if cg:
+        for m in bpy.data.materials:
+            if m.name.startswith("M_CityLight") and m.use_nodes:
+                b = m.node_tree.nodes.get("Principled BSDF")
+                if b:
+                    b.inputs["Emission Strength"].default_value *= cg
     for name in getattr(mod, "DESK_HIDE", []):
         root = bpy.data.objects.get(name)
         if not root:
@@ -403,6 +701,7 @@ def screen_cam(mod):
 def extra_cams(mod):
     sc = bpy.context.scene
     desk_layout(mod)
+    desk_props(mod)
     screen_cam(mod)
     if getattr(mod, "CHIN_STYLE", None):
         sc["chin_style"] = mod.CHIN_STYLE
