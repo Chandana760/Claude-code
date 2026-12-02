@@ -25,7 +25,7 @@ STABILITY = {}
 # clean desk like the reference: big monitor turned to camera, keyboard in front of her,
 # mug on the paper with the sticky note, Claude front-right by her hand; no lamp or plant
 DESK_LAYOUT = {
-  "Monitor":     ((-0.17, 0.06), 24, 1.12),     # on her right, clear of her elbow, facing her
+  "Monitor":     ((-0.15, 0.08), 58, 1.12),     # on her right, clear of her elbow, facing her
   "Keyboard":    ((0.38, -0.06), 0, None),      # straight in front of her
   "Mug":         ((0.15, -0.22), None, None),   # front-left, on the paper
   "StickyNotes": ((0.21, -0.27), None, None),
@@ -35,7 +35,7 @@ DESK_DROP = {}                                 # full stand + base on the desk (
 MONITOR_LIGHT = (32, (0.85, 0.92, 1.0), (0.42, 0.50, 1.40))   # cool screen light on her face
 LIGHT_COLORS = {"Rim_WindowPurple": (0.55, 0.65, 1.0)}           # rainy blue rim, less purple
 MONITOR_BEZEL = (1.06, 1.14, 0.035)            # x scale, z scale, extra chin (m)
-SITE_X = 470
+SITE_X = 360
 PROP_COLORS = {"M_MonitorPlastic": (0.012, 0.012, 0.016), "M_Keycaps": (0.05, 0.06, 0.09), "M_KeycapsAccent": (0.08, 0.09, 0.13), "M_KeyboardBase": (0.03, 0.035, 0.05)}
 DESK_HIDE = ["DeskLamp", "Plant"]
 EXPOSURE = -1.05
