@@ -25,11 +25,11 @@ STABILITY = {}
 # clean desk like the reference: big monitor turned to camera, keyboard in front of her,
 # mug on the paper with the sticky note, Claude front-right by her hand; no lamp or plant
 DESK_LAYOUT = {
-  "Monitor":     ((-0.15, 0.10), 42, 1.25),     # beside her elbow, turned toward her
-  "Keyboard":    ((0.40, -0.02), 0, None),      # straight in front of her
+  "Monitor":     ((-0.24, 0.24), 50, 1.25),     # on her right, clear of her elbow, facing her
+  "Keyboard":    ((0.38, -0.06), 0, None),      # straight in front of her
   "Mug":         ((0.15, -0.22), None, None),   # front-left, on the paper
   "StickyNotes": ((0.21, -0.27), None, None),
-  "Mascot_Root": ((0.67, -0.17), None, None),   # front-right, by her raised hand
+  "Mascot_Root": ((0.60, -0.18), None, None),   # front-right, by her raised hand
 }
 DESK_DROP = {"Monitor": 0.15}                 # lower: screen from desk level to her eyes
 MONITOR_LIGHT = (32, (0.85, 0.92, 1.0), (0.42, 0.50, 1.40))   # cool screen light on her face
@@ -64,9 +64,9 @@ FEEDBACK = [
 ]
 # shot cameras: (loc, target, lens, f-stop); Cam_Screen is new for this episode
 CAMS = {
-  "Cam_Wide":   ((0.40, -1.55, 1.24), (0.40, 0.30, 1.12), 32, 2.8),
+  "Cam_Wide":   ((0.31, -1.50, 1.24), (0.31, 0.30, 1.12), 32, 2.8),
   "Cam_Human":  ((0.36, -0.78, 1.33), (0.43, 0.50, 1.27), 36, 2.0),
-  "Cam_Mascot": ((0.69, -0.80, 0.91), (0.64, -0.11, 0.99), 38, 1.8),
+  "Cam_Mascot": ((0.62, -0.81, 0.91), (0.57, -0.12, 0.99), 38, 1.8),
 }
 EXTRA_CAMS = {
   "Cam_Screen": "auto",
