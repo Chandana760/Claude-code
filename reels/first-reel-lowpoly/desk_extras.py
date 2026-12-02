@@ -35,24 +35,23 @@ def _font(path, size, cache={}):
 
 # ------------------------------------------------------------------ screen images
 def draw_site():
-    """The client's site: bright, big left-aligned headline + button, so it reads even from the wide shot."""
+    """The client's site (reference look): dark header bar, red tag, headline left, small orange
+    button, grey chat bubble bottom right, lots of white space."""
     from PIL import Image, ImageDraw
-    im = Image.new("RGB", (W, H), (252, 251, 248))
+    im = Image.new("RGB", (W, H), (250, 250, 247))
     d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, W, 70), fill=(255, 255, 255))
-    d.rectangle((0, 70, W, 74), fill=(236, 233, 228))
-    d.text((44, 20), "bloom & co.", font=_font(SANS_B, 30), fill=(35, 55, 45))
+    d.rectangle((0, 0, W, 64), fill=(28, 30, 34))
+    d.rounded_rectangle((40, 22, 70, 42), 4, fill=(90, 200, 120))
     for k, t in enumerate(("Shop", "About", "Contact")):
-        d.text((640 + k * 120, 24), t, font=_font(SANS, 24), fill=(90, 90, 90))
-    d.rounded_rectangle((1000, 16, 1124, 56), 8, fill=(226, 60, 50))
-    d.text((1062, 36), "Cart", font=_font(SANS_B, 22), fill="white", anchor="mm")
-    d.text((420, 150), "Fresh flowers,", font=_font(SANS_B, 84), fill=(24, 30, 28))
-    d.text((420, 248), "delivered today.", font=_font(SANS_B, 84), fill=(24, 30, 28))
-    d.text((424, 360), "Hand-tied bouquets from local growers.", font=_font(SANS, 30), fill=(105, 105, 105))
-    d.rounded_rectangle((422, 430, 682, 502), 12, fill=(232, 76, 50))
-    d.text((552, 466), "Order now", font=_font(SANS_B, 30), fill="white", anchor="mm")
-    d.ellipse((1010, 520, 1100, 610), fill=(70, 80, 110))           # chat bubble
-    d.rectangle((0, 610, W, H), fill=(240, 237, 232))
+        d.text((150 + k * 110, 22), t, font=_font(SANS, 22), fill=(200, 200, 205))
+    d.rounded_rectangle((1040, 18, 1120, 46), 6, fill=(220, 50, 45))
+    x0 = int(bpy.context.scene.get("site_x", 150)) if bpy.context.scene else 150
+    d.text((x0, 150), "Fresh flowers,", font=_font(SANS_B, 66), fill=(26, 28, 30))
+    d.text((x0, 228), "delivered today.", font=_font(SANS_B, 66), fill=(26, 28, 30))
+    d.text((x0 + 2, 318), "Hand-tied bouquets from local growers.", font=_font(SANS, 26), fill=(120, 120, 120))
+    d.rounded_rectangle((x0, 380, x0 + 170, 432), 8, fill=(236, 110, 40))
+    d.text((x0 + 85, 406), "Order now", font=_font(SANS_B, 22), fill="white", anchor="mm")
+    d.ellipse((1030, 470, 1120, 590), fill=(160, 165, 180))
     return im
 
 
@@ -310,6 +309,13 @@ def desk_layout(mod):
     for name, col in getattr(mod, "LIGHT_COLORS", {}).items():
         if bpy.data.objects.get(name):
             bpy.data.objects[name].data.color = col
+    if getattr(mod, "MONITOR_BEZEL", None):                          # thick black bezel + chin (reference)
+        sx, sz, chin = mod.MONITOR_BEZEL
+        bz = bpy.data.objects["Monitor_Bezel"]
+        cz = sum(v.co.z for v in bz.data.vertices) / len(bz.data.vertices)
+        for v in bz.data.vertices:
+            v.co.x *= sx
+            v.co.z = cz + (v.co.z - cz) * sz - (chin if v.co.z < cz else 0.0)
     for mname, col in getattr(mod, "PROP_COLORS", {}).items():      # e.g. dark keycaps (reference)
         m = bpy.data.materials.get(mname)
         if m and m.use_nodes:
@@ -347,6 +353,8 @@ def extra_cams(mod):
     screen_cam(mod)
     if getattr(mod, "CHIN_STYLE", None):
         sc["chin_style"] = mod.CHIN_STYLE
+    if getattr(mod, "SITE_X", None) is not None:
+        sc["site_x"] = mod.SITE_X
     if getattr(mod, "SCREEN_GLOW", None):
         sc["screen_glow"] = mod.SCREEN_GLOW
     if getattr(mod, "CHIN_HOLD", False):
