@@ -43,7 +43,7 @@ SCREEN_GLOW = 8.0             # bright, glowing monitor (reference)
 CHIN_STYLE = "cheek"            # reference pose: forearm up on its elbow, fist against her cheek
 CHEEK_TARGET = (0.16, -0.26, 1.21)
 CHIN_HOLD = True                # hand stays up through Claude's replies
-MASCOT_ROT_Z = -4               # Claude faces the camera (her raised hand behind him in his close-up)
+MASCOT_ROT_Z = -19               # Claude faces his close-up camera (low, from the right: her arm fills the upper left)
 RAIN = True
 SKY_STOPS = [(0.40, (0.030, 0.040, 0.065)), (0.62, (0.022, 0.030, 0.052)), (0.86, (0.012, 0.016, 0.030))]
 CUT_EARLY = {5: 2.0}          # the screen shot opens while the tool is still running
@@ -68,7 +68,7 @@ FEEDBACK = [
 CAMS = {
   "Cam_Wide":   ((0.26, -1.52, 1.22), (0.26, 0.30, 1.11), 32, 2.8),
   "Cam_Human":  ((0.36, -0.78, 1.33), (0.43, 0.50, 1.27), 36, 2.0),
-  "Cam_Mascot": ((0.59, -0.82, 0.91), (0.54, -0.13, 0.99), 38, 1.8),
+  "Cam_Mascot": ((0.20, -1.15, 0.95), (0.565, -0.15, 0.92), 58, 1.4),
 }
 EXTRA_CAMS = {
   "Cam_Screen": "auto",
