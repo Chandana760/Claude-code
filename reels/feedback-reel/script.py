@@ -22,10 +22,21 @@ CAPTIONS = {1: "Oh, no. Can you just watch it and give me the bullet points?", 2
 STABILITY = {}
 
 # ---- set: standard desk, rainy night ----
+# clean desk like the reference: big monitor turned to camera, keyboard in front of her,
+# mug on the paper with the sticky note, Claude front-right by her hand; no lamp or plant
+DESK_LAYOUT = {
+  "Monitor":     ((-0.26, 0.02), 16, 1.28),
+  "Keyboard":    ((0.38, -0.04), 0, None),
+  "Mug":         ((0.06, -0.24), None, None),
+  "StickyNotes": ((0.12, -0.29), None, None),
+  "Mascot_Root": ((0.63, -0.21), None, None),
+}
+DESK_HIDE = ["DeskLamp", "Plant"]
+EXPOSURE = -1.05
 CHIN_STYLE = "cheek"            # reference pose: forearm up on its elbow, fist against her cheek
 CHEEK_TARGET = (0.16, -0.26, 1.21)
 CHIN_HOLD = True                # hand stays up through Claude's replies
-MASCOT_ROT_Z = -20              # Claude turned a little toward the close-up camera (her raised hand behind him)
+MASCOT_ROT_Z = -4               # Claude faces the camera (her raised hand behind him in his close-up)
 RAIN = True
 SKY_STOPS = [(0.40, (0.030, 0.040, 0.065)), (0.62, (0.022, 0.030, 0.052)), (0.86, (0.012, 0.016, 0.030))]
 CUT_EARLY = {5: 2.0}          # the screen shot opens while the tool is still running
@@ -48,10 +59,10 @@ FEEDBACK = [
 ]
 # shot cameras: (loc, target, lens, f-stop); Cam_Screen is new for this episode
 CAMS = {
-  "Cam_Wide":   ((0.10, -1.70, 1.30), (0.20, 0.30, 1.08), 32, 2.8),
+  "Cam_Wide":   ((0.27, -1.78, 1.30), (0.27, 0.30, 1.08), 32, 2.8),
   "Cam_Human":  ((0.36, -0.78, 1.33), (0.43, 0.50, 1.27), 36, 2.0),
-  "Cam_Mascot": ((-0.10, -0.80, 0.88), (0.18, -0.16, 0.97), 38, 1.8),
+  "Cam_Mascot": ((0.67, -0.83, 0.90), (0.62, -0.15, 0.98), 38, 1.8),
 }
 EXTRA_CAMS = {
-  "Cam_Screen": ((0.09, -0.99, 1.10), (-0.41, 0.08, 1.24), 41, 4.0, 1.18),
+  "Cam_Screen": "auto",
 }

@@ -273,8 +273,51 @@ def rain(mod, ep_dir, last_frame):
             kp.interpolation = "LINEAR"
 
 
+def desk_layout(mod):
+    """DESK_LAYOUT = {object: ((x, y), rot_z_deg, scale)} re-dresses the desk for one episode;
+    DESK_HIDE = [objects] clears props off it. Claude's focus target and rim light follow him."""
+    for name, (xy, rz, scl) in getattr(mod, "DESK_LAYOUT", {}).items():
+        ob = bpy.data.objects[name]
+        d = Vector((xy[0], xy[1], ob.location.z)) - ob.location
+        if name == "Mascot_Root":
+            for extra in ("Mascot_FocusTarget", "Rim_MascotWarm"):
+                e = bpy.data.objects.get(extra)
+                if e and e.parent is None:
+                    e.location += d
+        ob.location += d
+        if rz is not None:
+            ob.rotation_euler.z = math.radians(rz)
+        if scl:
+            ob.scale = (scl, scl, scl)
+    for name in getattr(mod, "DESK_HIDE", []):
+        root = bpy.data.objects.get(name)
+        if not root:
+            continue
+        for ob in [root] + list(root.children_recursive):
+            ob.hide_render = ob.hide_viewport = True
+    bpy.context.view_layer.update()
+
+
+def screen_cam(mod):
+    """Cam_Screen = "auto": square on to the monitor, screen filling the frame, keyboard edge below."""
+    spec = getattr(mod, "EXTRA_CAMS", {}).get("Cam_Screen")
+    if spec != "auto":
+        return
+    scr = bpy.data.objects["Monitor_Screen"]
+    vs = [scr.matrix_world @ Vector(c) for c in scr.bound_box]
+    c = sum(vs, Vector()) / 8
+    n = (scr.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()
+    width = max((a - b).length for a in vs for b in vs if abs(a.z - b.z) < 1e-4)
+    dist = width * 2.0
+    loc = c + n * dist + Vector((0, 0, -0.07))
+    tgt = c + Vector((0, 0, 0.065))
+    mod.EXTRA_CAMS["Cam_Screen"] = (tuple(loc), tuple(tgt), 41, 4.0, dist)
+
+
 def extra_cams(mod):
     sc = bpy.context.scene
+    desk_layout(mod)
+    screen_cam(mod)
     if getattr(mod, "CHIN_STYLE", None):
         sc["chin_style"] = mod.CHIN_STYLE
     if getattr(mod, "CHIN_HOLD", False):
