@@ -55,11 +55,11 @@ def draw_site():
     return im
 
 
-TERM_LINES = ["Transcript generated - 162 segments, 12m 04s",
-              "Feedback moments detected - 14",
-              "Screenshots extracted - 14",
-              "Visual analysis complete - 14 items",
-              "Building feedback list..."]
+TERM_LINES = ["Transcript generated \u2014 162 segments, 12m 04s",
+              "Feedback moments detected \u2014 14",
+              "Screenshots extracted \u2014 14",
+              "Visual analysis complete \u2014 14 items",
+              "Synthesizing final feedback..."]
 
 
 def draw_terminal(p):
@@ -71,11 +71,11 @@ def draw_terminal(p):
     for k, c in enumerate(((236, 95, 90), (240, 190, 70), (98, 200, 100))):
         d.ellipse((16 + k * 24, 11, 28 + k * 24, 23), fill=c)
     d.text((W / 2, 17), "terminal", font=_font(MONO, 16), fill=(150, 155, 170), anchor="mm")
-    cmd_pre, cmd_arg = "video2prompt analyze ", "client-feedback.mp4"
+    cmd_pre, cmd_arg = "video2prompt analyze ", "input/client-feedback.mp4"
     full = cmd_pre + cmd_arg
     n = int(len(full) * min(1.0, p / 0.3))
     typed = full[:n]
-    f = _font(MONO, 31)
+    f = _font(MONO, 36)
     d.text((40, 66), "$", font=f, fill=(120, 220, 140))
     d.text((80, 66), typed[:len(cmd_pre)], font=f, fill=(235, 235, 240))
     if n > len(cmd_pre):
@@ -88,14 +88,14 @@ def draw_terminal(p):
     q = (p - 0.3) / 0.7
     shown = min(len(TERM_LINES), int(q * len(TERM_LINES) * 1.05) + 1)
     for k in range(shown):
-        y = 150 + k * 62
+        y = 160 + k * 70
         last = k == len(TERM_LINES) - 1
         mark, col = ("~", (240, 200, 90)) if last else ("✓", (110, 220, 130))
-        d.text((40, y), mark, font=_font(MONO_B, 31), fill=col)
-        d.text((84, y), TERM_LINES[k], font=f, fill=(215, 218, 228))
+        d.text((40, y), mark, font=_font(MONO_B, 36), fill=col)
+        d.text((88, y), TERM_LINES[k], font=f, fill=(215, 218, 228))
     bar = min(1.0, q * 1.1)
-    d.rounded_rectangle((40, 490, 40 + 700, 502), 6, fill=(40, 46, 62))
-    d.rounded_rectangle((40, 490, 40 + int(700 * bar), 502), 6, fill=(110, 220, 130))
+    d.rounded_rectangle((40, 540, 40 + 700, 552), 6, fill=(40, 46, 62))
+    d.rounded_rectangle((40, 540, 40 + int(700 * bar), 552), 6, fill=(110, 220, 130))
     return im
 
 
@@ -274,6 +274,15 @@ def rain(mod, ep_dir, last_frame):
 
 
 def extra_cams(mod):
+    sc = bpy.context.scene
+    if getattr(mod, "CHIN_STYLE", None):
+        sc["chin_style"] = mod.CHIN_STYLE
+    if getattr(mod, "CHIN_HOLD", False):
+        sc["chin_hold"] = 1
+    if getattr(mod, "CHEEK_TARGET", None):
+        sc["cheek_target"] = mod.CHEEK_TARGET
+    if getattr(mod, "MASCOT_ROT_Z", None) is not None:          # episode turns Claude (pose only)
+        bpy.data.objects["Mascot_Root"].rotation_euler.z = math.radians(mod.MASCOT_ROT_Z)
     for name, (loc, tgt, lens, fstop, fdist) in getattr(mod, "EXTRA_CAMS", {}).items():
         cam = bpy.data.objects.get(name)
         if not cam:

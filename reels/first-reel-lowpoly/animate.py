@@ -257,8 +257,17 @@ def add_arm_poses():
         bm.free()
         return best[1]
 
-    fore = piece(body, (E + H) / 2, (H - E).normalized())
-    hand_v = piece(hands, H)
+    if bpy.context.scene.get("chin_style") == "cheek":
+        # cheek: the *lower* forearm stands up on its elbow, fist against the side of her face
+        # (reference pose); the top forearm stays lying across the desk
+        E, H = L0, L1
+        fore = piece(body, (L0 + L1) / 2, (L1 - L0).normalized())
+        hand_v = piece(hands, L1)
+        chin_target = Vector(bpy.context.scene.get("cheek_target", (0.16, -0.26, 1.21)))
+    else:
+        fore = piece(body, (E + H) / 2, (H - E).normalized())
+        hand_v = piece(hands, H)
+        chin_target = Vector((0.115, -0.27, 1.19))
 
     def pose(target):
         q = (H - E).rotation_difference(target - E)
@@ -268,7 +277,7 @@ def add_arm_poses():
         if not ob.data.shape_keys:
             ob.shape_key_add(name="Basis", from_mix=False)
         basis = [v.co.copy() for v in ob.data.vertices]
-        for name, target in (("Arm_Chin", Vector((0.115, -0.27, 1.19))),
+        for name, target in (("Arm_Chin", chin_target),
                              ("Arm_Raise", Vector((0.23, -0.50, 1.10)))):
             kb = ob.shape_key_add(name=name, from_mix=False)
             mv = pose(target)
@@ -759,6 +768,8 @@ def animate():
             if act == "chin" and last_m:
                 end = last_m["t"] + last_m["d"]
                 chin = fade_in * (1 - ease((t - end - 0.3) / 0.6)) if t > end + 0.3 else fade_in
+                if bpy.context.scene.get("chin_hold"):    # reference: the hand stays at her cheek until her next line
+                    chin = fade_in
             raise_ = 0.0
             if act == "gesture" and last_m:
                 end = last_m["t"] + last_m["d"]

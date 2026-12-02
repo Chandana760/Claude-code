@@ -8,12 +8,12 @@ SCRIPT = [
   ('M', "[dry] It's twelve minutes long. [beat, a little smug] But I found a tool for that.", 'maya', 'chin', 0.4),     # 2
   ('C', "[curious, perking up] A tool?", 'claude', 'tilt', 0.35),                                                         # 3
   ('M', "[matter-of-fact] Video to prompt. [calm] Hold still.", 'maya', 'flat', 0.35),                                     # 4
-  ('C', "[slowly, amazed] That's great. It picked up every request in order, with timestamps and his exact words.", 'screen', 'bounce', 1.3),  # 5
-  ('M', "[pleased] Excellent! We're not missing a single piece of feedback this time.", 'maya', 'flat', 0.35),            # 6
+  ('C', "[slowly, amazed] That's great. It picked up every request in order, with timestamps and his exact words.", 'screen', 'bounce', 2.2),  # 5
+  ('M', "[pleased] Excellent! We're not missing a single piece of feedback this time.", 'maya', 'chin', 0.35),            # 6
   ('C', "[reading, amused] At minute four, he says, \"This clicking box.\" He's pointing at the CTA button.", 'screen', 'tilt', 0.4),  # 7
   ('M', "[deadpan] That's what he calls it.", 'maya', 'chin', 0.35),                                                       # 8
   ('C', "[reading, slowing down] And at minute nine, he says, \"I'll send a quick video with the rest.\"", 'screen', 'squint', 0.4),  # 9
-  ('M', "[dread, quiet] Please tell me that's a joke.", 'maya', 'worried', 0.45),                                          # 10
+  ('M', "[dread, quiet] Please tell me that's a joke.", 'maya', 'chin', 0.45),                                          # 10
   ('C', "[small, sheepish, hesitant] ...There's a part two.", 'claude', 'look-away', 0.5),                                  # 11
   ('M', "[exasperated] I thought that was all of it!", 'wide', 'surprised', 0.35),                                         # 12
 ]
@@ -22,13 +22,17 @@ CAPTIONS = {1: "Oh, no. Can you just watch it and give me the bullet points?", 2
 STABILITY = {}
 
 # ---- set: standard desk, rainy night ----
+CHIN_STYLE = "cheek"            # reference pose: forearm up on its elbow, fist against her cheek
+CHEEK_TARGET = (0.16, -0.26, 1.21)
+CHIN_HOLD = True                # hand stays up through Claude's replies
+MASCOT_ROT_Z = -20              # Claude turned a little toward the close-up camera (her raised hand behind him)
 RAIN = True
 SKY_STOPS = [(0.40, (0.030, 0.040, 0.065)), (0.62, (0.022, 0.030, 0.052)), (0.86, (0.012, 0.016, 0.030))]
-CUT_EARLY = {5: 1.1}          # the screen shot opens while the tool is still running
+CUT_EARLY = {5: 2.0}          # the screen shot opens while the tool is still running
 SCREEN = [
   (0, 0.0, "site"),
-  (4, 1.45, ("terminal", 2.2)),
-  (5, 1.0, ("list", 0, -1)),
+  (4, 1.35, ("terminal", 1.9)),
+  (5, 1.1, ("list", 0, -1)),
   (7, 0.2, ("list", 4, 4)),
   (9, 0.4, ("list", 6, 7)),
 ]
@@ -46,8 +50,8 @@ FEEDBACK = [
 CAMS = {
   "Cam_Wide":   ((0.10, -1.70, 1.30), (0.20, 0.30, 1.08), 32, 2.8),
   "Cam_Human":  ((0.36, -0.78, 1.33), (0.43, 0.50, 1.27), 36, 2.0),
-  "Cam_Mascot": ((0.08, -0.82, 0.96), (0.15, -0.20, 0.92), 40, 1.6),
+  "Cam_Mascot": ((-0.10, -0.80, 0.88), (0.18, -0.16, 0.97), 38, 1.8),
 }
 EXTRA_CAMS = {
-  "Cam_Screen": ((0.09, -0.99, 1.04), (-0.41, 0.08, 1.25), 37, 4.0, 1.18),
+  "Cam_Screen": ((0.09, -0.99, 1.10), (-0.41, 0.08, 1.24), 41, 4.0, 1.18),
 }
