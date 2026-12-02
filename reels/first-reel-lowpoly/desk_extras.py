@@ -125,7 +125,7 @@ def draw_list(items, scroll, highlight):
         tw = d.textlength(head, font=fT)
         d.rounded_rectangle((60 + tw + 18, y, 60 + tw + 130, y + 38), 8, fill=(30, 34, 46))
         d.text((60 + tw + 74, y + 19), tm, font=fS, fill="white", anchor="mm")
-        d.text((60, y + 48), f"\u201c{quote}\u201d", font=fQ, fill=(95, 100, 115))
+        d.text((60, y + 48), f"\u201c{quote}\u201d", font=fQ, fill=(60, 64, 78))
         if note:
             d.text((60, y + 92), note, font=fN, fill=(30, 140, 85))
         y += h + 24
@@ -273,6 +273,57 @@ def rain(mod, ep_dir, last_frame):
             kp.interpolation = "LINEAR"
 
 
+def _box(name, parent, loc, size, material, bevel=0.006):
+    import bmesh
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts:
+        v.co = Vector((v.co.x * size[0] + loc[0], v.co.y * size[1] + loc[1], v.co.z * size[2] + loc[2]))
+    bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.parent = parent
+    me.materials.append(material)
+    if bevel:
+        md = ob.modifiers.new("Bevel", "BEVEL")
+        md.width, md.segments, md.limit_method = bevel, 2, "ANGLE"
+    return ob
+
+
+def _flat_mat(name, col, rough=0.35, spec=0.5):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    b.inputs["Base Color"].default_value = (*col, 1)
+    b.inputs["Roughness"].default_value = rough
+    for key in ("Specular IOR Level", "Specular"):
+        if key in b.inputs:
+            b.inputs[key].default_value = spec
+    return m
+
+
+def reference_monitor():
+    """Monitor modelled on the reference: slim black bezel, thicker chin with a grey strip,
+    deep back housing, short wide neck, flat rectangular base, softened edges.
+    Built in the Monitor empty's local space around the existing Monitor_Screen."""
+    mon = bpy.data.objects["Monitor"]
+    for n in ("Monitor_Bezel", "Monitor_Stand"):
+        ob = bpy.data.objects.get(n)
+        if ob:
+            ob.hide_render = ob.hide_viewport = True
+    body = _flat_mat("M_Mon_Body", (0.018, 0.019, 0.023), rough=0.32, spec=0.6)
+    back = _flat_mat("M_Mon_Back", (0.03, 0.032, 0.038), rough=0.45, spec=0.4)
+    strip = _flat_mat("M_Mon_Strip", (0.20, 0.21, 0.23), rough=0.3, spec=0.6)
+    # screen: x -0.29..0.29, z 0.26..0.59, front face at y -0.0195
+    _box("RefMon_Bezel", mon, (0, -0.004, 0.432), (0.608, 0.026, 0.348), body, 0.008)
+    _box("RefMon_Chin", mon, (0, -0.005, 0.236), (0.608, 0.030, 0.052), body, 0.008)
+    _box("RefMon_Strip", mon, (0, -0.0205, 0.232), (0.50, 0.002, 0.010), strip, 0)
+    _box("RefMon_Back", mon, (0, 0.034, 0.415), (0.46, 0.050, 0.26), back, 0.02)
+    _box("RefMon_Neck", mon, (0, 0.066, 0.17), (0.085, 0.030, 0.30), body, 0.01)
+    _box("RefMon_Base", mon, (0, 0.03, 0.009), (0.30, 0.20, 0.018), body, 0.006)
+
+
 def desk_layout(mod):
     """DESK_LAYOUT = {object: ((x, y), rot_z_deg, scale)} re-dresses the desk for one episode;
     DESK_HIDE = [objects] clears props off it. Claude's focus target and rim light follow him."""
@@ -289,6 +340,8 @@ def desk_layout(mod):
             ob.rotation_euler.z = math.radians(rz)
         if scl:
             ob.scale = (scl, scl, scl)
+    if getattr(mod, "MONITOR_MODEL", None) == "reference":
+        reference_monitor()
     for name, dz in getattr(mod, "DESK_DROP", {}).items():           # sink a prop's stand into the desk
         bpy.data.objects[name].location.z -= dz
     bpy.context.view_layer.update()
