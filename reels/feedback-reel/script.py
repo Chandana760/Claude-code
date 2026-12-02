@@ -25,14 +25,19 @@ STABILITY = {}
 # clean desk like the reference: big monitor turned to camera, keyboard in front of her,
 # mug on the paper with the sticky note, Claude front-right by her hand; no lamp or plant
 DESK_LAYOUT = {
-  "Monitor":     ((-0.26, 0.02), 16, 1.28),
-  "Keyboard":    ((0.38, -0.04), 0, None),
-  "Mug":         ((0.06, -0.24), None, None),
-  "StickyNotes": ((0.12, -0.29), None, None),
-  "Mascot_Root": ((0.63, -0.21), None, None),
+  "Monitor":     ((-0.15, 0.10), 42, 1.25),     # beside her elbow, turned toward her
+  "Keyboard":    ((0.40, -0.02), 0, None),      # straight in front of her
+  "Mug":         ((0.15, -0.22), None, None),   # front-left, on the paper
+  "StickyNotes": ((0.21, -0.27), None, None),
+  "Mascot_Root": ((0.67, -0.17), None, None),   # front-right, by her raised hand
 }
+DESK_DROP = {"Monitor": 0.15}                 # lower: screen from desk level to her eyes
+MONITOR_LIGHT = (32, (0.85, 0.92, 1.0), (0.42, 0.50, 1.40))   # cool screen light on her face
+LIGHT_COLORS = {"Rim_WindowPurple": (0.55, 0.65, 1.0)}           # rainy blue rim, less purple
+PROP_COLORS = {"M_Keycaps": (0.05, 0.06, 0.09), "M_KeycapsAccent": (0.08, 0.09, 0.13), "M_KeyboardBase": (0.03, 0.035, 0.05)}
 DESK_HIDE = ["DeskLamp", "Plant"]
 EXPOSURE = -1.05
+SCREEN_GLOW = 3.2             # bright, glowing monitor (reference)
 CHIN_STYLE = "cheek"            # reference pose: forearm up on its elbow, fist against her cheek
 CHEEK_TARGET = (0.16, -0.26, 1.21)
 CHIN_HOLD = True                # hand stays up through Claude's replies
@@ -59,9 +64,9 @@ FEEDBACK = [
 ]
 # shot cameras: (loc, target, lens, f-stop); Cam_Screen is new for this episode
 CAMS = {
-  "Cam_Wide":   ((0.27, -1.78, 1.30), (0.27, 0.30, 1.08), 32, 2.8),
+  "Cam_Wide":   ((0.40, -1.55, 1.24), (0.40, 0.30, 1.12), 32, 2.8),
   "Cam_Human":  ((0.36, -0.78, 1.33), (0.43, 0.50, 1.27), 36, 2.0),
-  "Cam_Mascot": ((0.67, -0.83, 0.90), (0.62, -0.15, 0.98), 38, 1.8),
+  "Cam_Mascot": ((0.69, -0.80, 0.91), (0.64, -0.11, 0.99), 38, 1.8),
 }
 EXTRA_CAMS = {
   "Cam_Screen": "auto",

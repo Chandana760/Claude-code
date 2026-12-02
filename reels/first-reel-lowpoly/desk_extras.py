@@ -35,23 +35,24 @@ def _font(path, size, cache={}):
 
 # ------------------------------------------------------------------ screen images
 def draw_site():
+    """The client's site: bright, big left-aligned headline + button, so it reads even from the wide shot."""
     from PIL import Image, ImageDraw
-    im = Image.new("RGB", (W, H), (246, 243, 238))
+    im = Image.new("RGB", (W, H), (252, 251, 248))
     d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, W, 64), fill=(255, 255, 255))
-    d.text((40, 20), "bloom & co.", font=_font(SANS_B, 26), fill=(40, 60, 50))
+    d.rectangle((0, 0, W, 70), fill=(255, 255, 255))
+    d.rectangle((0, 70, W, 74), fill=(236, 233, 228))
+    d.text((44, 20), "bloom & co.", font=_font(SANS_B, 30), fill=(35, 55, 45))
     for k, t in enumerate(("Shop", "About", "Contact")):
-        d.text((760 + k * 120, 22), t, font=_font(SANS, 20), fill=(90, 90, 90))
-    d.text((60, 150), "Fresh flowers,", font=_font(SANS_B, 58), fill=(30, 40, 35))
-    d.text((60, 220), "delivered today.", font=_font(SANS_B, 58), fill=(30, 40, 35))
-    d.text((62, 310), "Hand-tied bouquets from local growers.", font=_font(SANS, 24), fill=(110, 110, 110))
-    d.rounded_rectangle((60, 370, 290, 430), 10, fill=(232, 96, 60))
-    d.text((175, 400), "Order now", font=_font(SANS_B, 24), fill="white", anchor="mm")
-    d.rounded_rectangle((660, 120, 1100, 560), 18, fill=(214, 226, 212))
-    for cx, cy, r, col in ((800, 300, 70, (238, 140, 160)), (930, 260, 60, (246, 196, 90)),
-                           (880, 390, 66, (230, 110, 120)), (990, 380, 50, (250, 220, 230))):
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=col)
-    d.rectangle((0, 600, W, H), fill=(235, 230, 222))
+        d.text((640 + k * 120, 24), t, font=_font(SANS, 24), fill=(90, 90, 90))
+    d.rounded_rectangle((1000, 16, 1124, 56), 8, fill=(226, 60, 50))
+    d.text((1062, 36), "Cart", font=_font(SANS_B, 22), fill="white", anchor="mm")
+    d.text((420, 150), "Fresh flowers,", font=_font(SANS_B, 84), fill=(24, 30, 28))
+    d.text((420, 248), "delivered today.", font=_font(SANS_B, 84), fill=(24, 30, 28))
+    d.text((424, 360), "Hand-tied bouquets from local growers.", font=_font(SANS, 30), fill=(105, 105, 105))
+    d.rounded_rectangle((422, 430, 682, 502), 12, fill=(232, 76, 50))
+    d.text((552, 466), "Order now", font=_font(SANS_B, 30), fill="white", anchor="mm")
+    d.ellipse((1010, 520, 1100, 610), fill=(70, 80, 110))           # chat bubble
+    d.rectangle((0, 610, W, H), fill=(240, 237, 232))
     return im
 
 
@@ -183,7 +184,7 @@ def screen_sequence(mod, ep_dir, lines, last_frame, fps):
     nt.nodes.clear()
     outn = nt.nodes.new("ShaderNodeOutputMaterial")
     em = nt.nodes.new("ShaderNodeEmission")
-    em.inputs["Strength"].default_value = 1.6
+    em.inputs["Strength"].default_value = float(bpy.context.scene.get("screen_glow", 1.6))
     tc = nt.nodes.new("ShaderNodeTexCoord")
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     comb = nt.nodes.new("ShaderNodeCombineXYZ")
@@ -289,6 +290,32 @@ def desk_layout(mod):
             ob.rotation_euler.z = math.radians(rz)
         if scl:
             ob.scale = (scl, scl, scl)
+    for name, dz in getattr(mod, "DESK_DROP", {}).items():           # sink a prop's stand into the desk
+        bpy.data.objects[name].location.z -= dz
+    bpy.context.view_layer.update()
+    ml = getattr(mod, "MONITOR_LIGHT", None)                          # the screen lights her face (reference)
+    if ml:
+        energy, color, target = ml
+        scr = bpy.data.objects["Monitor_Screen"]
+        vs = [scr.matrix_world @ Vector(c) for c in scr.bound_box]
+        c = sum(vs, Vector()) / 8
+        n = (scr.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()
+        ld = bpy.data.lights.new("Screen_Glow", "AREA")
+        ld.energy, ld.color, ld.shape = energy, color, "RECTANGLE"
+        ld.size, ld.size_y = 0.55, 0.32
+        lo = bpy.data.objects.new("Screen_Glow", ld)
+        bpy.context.scene.collection.objects.link(lo)
+        lo.location = c + n * 0.03
+        lo.rotation_euler = (Vector(target) - lo.location).to_track_quat("-Z", "Y").to_euler()
+    for name, col in getattr(mod, "LIGHT_COLORS", {}).items():
+        if bpy.data.objects.get(name):
+            bpy.data.objects[name].data.color = col
+    for mname, col in getattr(mod, "PROP_COLORS", {}).items():      # e.g. dark keycaps (reference)
+        m = bpy.data.materials.get(mname)
+        if m and m.use_nodes:
+            for n in m.node_tree.nodes:
+                if n.type == "BSDF_PRINCIPLED":
+                    n.inputs["Base Color"].default_value = (*col, 1)
     for name in getattr(mod, "DESK_HIDE", []):
         root = bpy.data.objects.get(name)
         if not root:
@@ -309,8 +336,8 @@ def screen_cam(mod):
     n = (scr.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()
     width = max((a - b).length for a in vs for b in vs if abs(a.z - b.z) < 1e-4)
     dist = width * 2.0
-    loc = c + n * dist + Vector((0, 0, -0.07))
-    tgt = c + Vector((0, 0, 0.065))
+    loc = c + n * dist + Vector((0, 0, 0.10))           # above the desk props, looking slightly down
+    tgt = c + Vector((0, 0, 0.02))
     mod.EXTRA_CAMS["Cam_Screen"] = (tuple(loc), tuple(tgt), 41, 4.0, dist)
 
 
@@ -320,6 +347,8 @@ def extra_cams(mod):
     screen_cam(mod)
     if getattr(mod, "CHIN_STYLE", None):
         sc["chin_style"] = mod.CHIN_STYLE
+    if getattr(mod, "SCREEN_GLOW", None):
+        sc["screen_glow"] = mod.SCREEN_GLOW
     if getattr(mod, "CHIN_HOLD", False):
         sc["chin_hold"] = 1
     if getattr(mod, "CHEEK_TARGET", None):
