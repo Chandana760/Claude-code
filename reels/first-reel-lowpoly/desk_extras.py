@@ -1,0 +1,290 @@
+"""Desk-set episode extras, driven by the episode's script.py:
+
+  SCREEN = [(line, sec, state), ...]   what the monitor shows from that moment on
+      state: "site"                      the client's website
+             ("terminal", seconds)       the tool runs: command types in, checks tick off over `seconds`
+             ("list", scroll, highlight) feedback list scrolled to item index `scroll`, one item highlighted
+  FEEDBACK = [(id, title, time, quote, note), ...]   items for the "list" screen
+  RAIN = True                          rain streaks running down the window
+  EXTRA_CAMS = {name: (loc, target, lens, fstop, focus_dist)}   extra shot cameras (e.g. Cam_Screen)
+"""
+import math
+import os
+import random
+
+import bpy
+from mathutils import Vector
+
+W, H = 1160, 660
+MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+MONO_B = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+SANS = "/usr/share/fonts/opentype/inter/Inter-Regular.otf"
+SANS_B = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
+
+
+def _font(path, size, cache={}):
+    from PIL import ImageFont
+    key = (path, size)
+    if key not in cache:
+        try:
+            cache[key] = ImageFont.truetype(path, size)
+        except OSError:
+            cache[key] = ImageFont.truetype(MONO, size)
+    return cache[key]
+
+
+# ------------------------------------------------------------------ screen images
+def draw_site():
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (W, H), (246, 243, 238))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, W, 64), fill=(255, 255, 255))
+    d.text((40, 20), "bloom & co.", font=_font(SANS_B, 26), fill=(40, 60, 50))
+    for k, t in enumerate(("Shop", "About", "Contact")):
+        d.text((760 + k * 120, 22), t, font=_font(SANS, 20), fill=(90, 90, 90))
+    d.text((60, 150), "Fresh flowers,", font=_font(SANS_B, 58), fill=(30, 40, 35))
+    d.text((60, 220), "delivered today.", font=_font(SANS_B, 58), fill=(30, 40, 35))
+    d.text((62, 310), "Hand-tied bouquets from local growers.", font=_font(SANS, 24), fill=(110, 110, 110))
+    d.rounded_rectangle((60, 370, 290, 430), 10, fill=(232, 96, 60))
+    d.text((175, 400), "Order now", font=_font(SANS_B, 24), fill="white", anchor="mm")
+    d.rounded_rectangle((660, 120, 1100, 560), 18, fill=(214, 226, 212))
+    for cx, cy, r, col in ((800, 300, 70, (238, 140, 160)), (930, 260, 60, (246, 196, 90)),
+                           (880, 390, 66, (230, 110, 120)), (990, 380, 50, (250, 220, 230))):
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=col)
+    d.rectangle((0, 600, W, H), fill=(235, 230, 222))
+    return im
+
+
+TERM_LINES = ["Transcript generated - 162 segments, 12m 04s",
+              "Feedback moments detected - 14",
+              "Screenshots extracted - 14",
+              "Visual analysis complete - 14 items",
+              "Building feedback list..."]
+
+
+def draw_terminal(p):
+    """p 0..1: command types in (first 30%), then the checks tick off one by one."""
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (W, H), (14, 17, 26))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, W, 34), fill=(30, 34, 46))
+    for k, c in enumerate(((236, 95, 90), (240, 190, 70), (98, 200, 100))):
+        d.ellipse((16 + k * 24, 11, 28 + k * 24, 23), fill=c)
+    d.text((W / 2, 17), "terminal", font=_font(MONO, 16), fill=(150, 155, 170), anchor="mm")
+    cmd_pre, cmd_arg = "video2prompt analyze ", "client-feedback.mp4"
+    full = cmd_pre + cmd_arg
+    n = int(len(full) * min(1.0, p / 0.3))
+    typed = full[:n]
+    f = _font(MONO, 31)
+    d.text((40, 66), "$", font=f, fill=(120, 220, 140))
+    d.text((80, 66), typed[:len(cmd_pre)], font=f, fill=(235, 235, 240))
+    if n > len(cmd_pre):
+        x = 70 + d.textlength(cmd_pre, font=f)
+        d.text((x, 70), typed[len(cmd_pre):], font=f, fill=(110, 190, 255))
+    if p < 0.3:
+        x = 80 + d.textlength(typed, font=f)
+        d.rectangle((x + 2, 70, x + 18, 104), fill=(235, 235, 240))
+        return im
+    q = (p - 0.3) / 0.7
+    shown = min(len(TERM_LINES), int(q * len(TERM_LINES) * 1.05) + 1)
+    for k in range(shown):
+        y = 150 + k * 62
+        last = k == len(TERM_LINES) - 1
+        mark, col = ("~", (240, 200, 90)) if last else ("✓", (110, 220, 130))
+        d.text((40, y), mark, font=_font(MONO_B, 31), fill=col)
+        d.text((84, y), TERM_LINES[k], font=f, fill=(215, 218, 228))
+    bar = min(1.0, q * 1.1)
+    d.rounded_rectangle((40, 490, 40 + 700, 502), 6, fill=(40, 46, 62))
+    d.rounded_rectangle((40, 490, 40 + int(700 * bar), 502), 6, fill=(110, 220, 130))
+    return im
+
+
+def draw_list(items, scroll, highlight):
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (W, H), (250, 250, 252))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, W, 34), fill=(232, 234, 240))
+    d.text((W / 2, 17), "client-feedback.md", font=_font(MONO, 16), fill=(110, 115, 130), anchor="mm")
+    y = 62
+    if scroll == 0:
+        d.text((36, y), "Client Feedback  ·  14 tasks", font=_font(SANS_B, 46), fill=(25, 28, 40))
+        y += 86
+    fT, fQ, fN, fS = _font(SANS_B, 36), _font(SANS, 30), _font(SANS_B, 28), _font(MONO_B, 24)
+    for k, (iid, title, tm, quote, note) in enumerate(items[scroll:]):
+        if y > H - 60:
+            break
+        if iid.startswith("UNCLEAR") and not any(x[0].startswith("UNCLEAR") for x in items[scroll:scroll + k]):
+            d.text((36, y), "Needs clarification", font=_font(SANS_B, 40), fill=(25, 28, 40))
+            y += 68
+        h = 150 if note else 108
+        if k + scroll == highlight:
+            d.rounded_rectangle((18, y - 14, W - 18, y + h - 6), 14, fill=(255, 238, 150))
+        d.rectangle((36, y, 44, y + h - 26), fill=(232, 96, 60) if not iid.startswith("UNCLEAR") else (230, 170, 40))
+        head = f"{iid}  {title}"
+        d.text((60, y - 4), head, font=fT, fill=(25, 28, 40))
+        tw = d.textlength(head, font=fT)
+        d.rounded_rectangle((60 + tw + 18, y, 60 + tw + 130, y + 38), 8, fill=(30, 34, 46))
+        d.text((60 + tw + 74, y + 19), tm, font=fS, fill="white", anchor="mm")
+        d.text((60, y + 48), f"\u201c{quote}\u201d", font=fQ, fill=(95, 100, 115))
+        if note:
+            d.text((60, y + 92), note, font=fN, fill=(30, 140, 85))
+        y += h + 24
+    return im
+
+
+# ------------------------------------------------------------------ hooks
+def screen_sequence(mod, ep_dir, lines, last_frame, fps):
+    events = getattr(mod, "SCREEN", None)
+    if not events:
+        return
+    items = getattr(mod, "FEEDBACK", [])
+    out = os.path.join(ep_dir, "screen")
+    seq = os.path.join(out, "seq")
+    os.makedirs(seq, exist_ok=True)
+    for f in os.listdir(seq):
+        os.remove(os.path.join(seq, f))
+    for f in os.listdir(out):
+        if f.endswith(".png"):
+            os.remove(os.path.join(out, f))
+    timed = sorted((lines[li]["t"] + sec, st) for li, sec, st in events)
+    cache = {}
+
+    def image_for(t):
+        cur, t0 = timed[0][1], timed[0][0]
+        for tt, st in timed:
+            if tt <= t:
+                cur, t0 = st, tt
+        if cur == "site":
+            key = ("site",)
+        elif cur[0] == "terminal":
+            p = min(1.0, max(0.0, (t - t0) / cur[1]))
+            key = ("terminal", round(p * 40) / 40)
+        else:
+            key = ("list", cur[1], cur[2])
+        if key not in cache:
+            if key[0] == "site":
+                im = draw_site()
+            elif key[0] == "terminal":
+                im = draw_terminal(key[1])
+            else:
+                im = draw_list(items, key[1], key[2])
+            path = os.path.join(out, f"state_{len(cache):03d}.png")
+            im.save(path)
+            cache[key] = path
+        return cache[key]
+
+    for f in range(1, last_frame + 1):
+        os.symlink(os.path.abspath(image_for((f - 1) / fps)), os.path.join(seq, f"{f:04d}.png"))
+
+    scr = bpy.data.objects["Monitor_Screen"]
+    m = bpy.data.materials.new("M_ScreenImage")
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    outn = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = 1.6
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    comb = nt.nodes.new("ShaderNodeCombineXYZ")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.name = "ScreenImage"
+    tex.extension = "CLIP"
+    nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    nt.links.new(sep.outputs["X"], comb.inputs["X"])
+    nt.links.new(sep.outputs["Z"], comb.inputs["Y"])
+    nt.links.new(comb.outputs[0], tex.inputs["Vector"])
+    nt.links.new(tex.outputs["Color"], em.inputs["Color"])
+    nt.links.new(em.outputs[0], outn.inputs["Surface"])
+    img = bpy.data.images.load(os.path.join(seq, "0001.png"), check_existing=False)
+    img.source = "SEQUENCE"
+    tex.image = img
+    tex.image_user.frame_duration = last_frame
+    tex.image_user.frame_start = 1
+    tex.image_user.frame_offset = 0
+    tex.image_user.use_auto_refresh = True
+    scr.data.materials.clear()
+    scr.data.materials.append(m)
+    for ob in bpy.data.objects:                       # the fake code bars give way to the real screen
+        if ob.name.startswith("Screen_Code_"):
+            ob.hide_render = ob.hide_viewport = True
+
+
+def rain(mod, ep_dir, last_frame):
+    if not getattr(mod, "RAIN", False):
+        return
+    from PIL import Image, ImageDraw
+    path = os.path.join(ep_dir, "screen", "rain.png")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    rnd = random.Random(5)
+    S = 1024
+    im = Image.new("L", (S, S), 0)
+    d = ImageDraw.Draw(im)
+    for _ in range(170):                              # thin falling streaks (tileable vertically)
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        ln = rnd.uniform(40, 120)
+        a = int(rnd.uniform(70, 190))
+        for dy in (0, -S, S):
+            d.line((x, y + dy, x + ln * 0.03, y + ln + dy), fill=a, width=2)
+    im.save(path)
+    WY = 1.35
+    me = bpy.data.meshes.new("Rain")
+    me.from_pydata([(-1.0, 0, 1.0), (1.0, 0, 1.0), (1.0, 0, 2.70), (-1.0, 0, 2.70)], [], [(0, 1, 2, 3)])
+    uv = me.uv_layers.new()
+    for i, (u, v) in enumerate(((0, 0), (2, 0), (2, 1.7), (0, 1.7))):
+        uv.data[i].uv = (u, v)
+    ob = bpy.data.objects.new("Rain", me)
+    ob.location = (0, WY - 0.12, 0)
+    bpy.context.scene.collection.objects.link(ob)
+    for attr in ("visible_diffuse", "visible_glossy", "visible_transmission", "visible_shadow"):
+        if hasattr(ob, attr):
+            setattr(ob, attr, False)
+    m = bpy.data.materials.new("M_Rain")
+    m.use_nodes = True
+    m.blend_method = "BLEND" if hasattr(m, "blend_method") else None
+    nt = m.node_tree
+    nt.nodes.clear()
+    outn = nt.nodes.new("ShaderNodeOutputMaterial")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(path, check_existing=False)
+    tex.interpolation = "Linear"
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (0.75, 0.82, 1.0, 1)
+    em.inputs["Strength"].default_value = 1.4
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(tc.outputs["UV"], mp.inputs["Vector"])
+    nt.links.new(mp.outputs[0], tex.inputs["Vector"])
+    nt.links.new(tex.outputs["Color"], mix.inputs["Fac"])
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(em.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], outn.inputs["Surface"])
+    ob.data.materials.append(m)
+    loc = mp.inputs["Location"]
+    loc.default_value = (0, 0, 0)
+    loc.keyframe_insert("default_value", frame=1)
+    loc.default_value = (0, 1.6 * last_frame / 24.0, 0)     # falls ~1.6 tiles a second
+    loc.keyframe_insert("default_value", frame=last_frame)
+    act = nt.animation_data.action
+    for fc in getattr(act, "fcurves", []):
+        for kp in fc.keyframe_points:
+            kp.interpolation = "LINEAR"
+
+
+def extra_cams(mod):
+    for name, (loc, tgt, lens, fstop, fdist) in getattr(mod, "EXTRA_CAMS", {}).items():
+        cam = bpy.data.objects.get(name)
+        if not cam:
+            cd = bpy.data.cameras.new(name)
+            cam = bpy.data.objects.new(name, cd)
+            bpy.context.scene.collection.objects.link(cam)
+        cam.data.sensor_fit = "AUTO"
+        cam.data.clip_start = 0.01
+        cam.data.lens = lens
+        cam.data.dof.use_dof = True
+        cam.data.dof.aperture_fstop = fstop
+        cam.data.dof.focus_distance = fdist
+        cam.location = loc
+        cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()

@@ -557,7 +557,7 @@ def classroom_board():
 
 
 # ---------------------------------------------------------------- animation
-SHOT_CAM = {"maya": "Cam_Human", "claude": "Cam_Mascot", "wide": "Cam_Wide", "board": "Cam_Board"}
+SHOT_CAM = {"maya": "Cam_Human", "claude": "Cam_Mascot", "wide": "Cam_Wide", "board": "Cam_Board", "screen": "Cam_Screen"}
 
 
 def animate():
@@ -570,6 +570,15 @@ def animate():
         pass
 
     style_for_episode()
+    if sc.get("set", "desk") == "desk" and os.path.exists(os.path.join(EP_DIR, "script.py")):
+        import importlib.util
+        sys.path.insert(0, HERE)
+        import desk_extras
+        spec = importlib.util.spec_from_file_location("ep_extras", os.path.join(EP_DIR, "script.py"))
+        emod = importlib.util.module_from_spec(spec); spec.loader.exec_module(emod)
+        desk_extras.extra_cams(emod)                 # e.g. Cam_Screen
+        desk_extras.screen_sequence(emod, EP_DIR, LINES, LAST_FRAME, FPS)
+        desk_extras.rain(emod, EP_DIR, LAST_FRAME)
 
     # Camera cuts + slow push-in (lens +5% across each shot)
     sc.timeline_markers.clear()
@@ -580,9 +589,12 @@ def animate():
         spec = importlib.util.spec_from_file_location("ep_moves", sp)
         mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
         moves = {i: (a, b) for i, _cam, a, b in getattr(mod, "CAM_MOVES", [])}
+        early = getattr(mod, "CUT_EARLY", {})       # cut to a line's shot sooner (e.g. the screen before it's read)
+    else:
+        early = {}
     segs = []
     for i, l in enumerate(LINES):
-        start = 1 if i == 0 else int(round((l["t"] - CUT_LEAD) * FPS)) + 1
+        start = 1 if i == 0 else int(round((l["t"] - CUT_LEAD - early.get(i, 0.0)) * FPS)) + 1
         segs.append((start, l["shot"]))
     for i, (start, shot) in enumerate(segs):
         end = segs[i + 1][0] - 1 if i + 1 < len(segs) else LAST_FRAME
