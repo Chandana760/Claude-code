@@ -4,9 +4,9 @@ who, text with ElevenLabs v3 tags, shot, acting, pause before (s)."""
 SCRIPT = [
   ('M', "[flat, deadpan] Claude, explain hallucination like I'm five.", 'wide', 'thinking', 0.15),                            # 0
   ('C', "[bright, fast, high energy] Easy. It's when a language model generates plausible sounding answers that are", 'board', 'bounce', 0.35, 2.93),   # cut mid-word: "plausible soun—"     # 1
-  ('M', "[flat, slightly annoyed] No. Simpler.", 'wide', 'flat', 0.04),                                                               # 2
+  ('M', "[flat, slightly annoyed] No. Simpler.", 'wide', 'flat', -0.05),                                                              # 2  (cuts in)
   ('C', "[sudden stop, flustered] It's when the output isn't grounded in facts and instead it", 'board', 'tilt', 0.35, 2.53),   # cut mid-word: "grounded in fac—"                      # 3
-  ('M', "[deadpan] I'm five.", 'wide', 'flat', 0.04),                                                                           # 4
+  ('M', "[deadpan] I'm five.", 'wide', 'flat', -0.10),                                                                          # 4  (cuts straight in on "fac—")
   ('C', "[small, sheepish, lower] Can I say wrong?", 'claude', 'tilt', 0.4),                                                            # 5
   ('M', "[blunt] No.", 'maya', 'flat', 0.3),                                                                                   # 6
   ('C', "[warm, upbeat storyteller, higher pitch] Okay!", 'claude', 'bounce', 0.35),                                                                          # 7

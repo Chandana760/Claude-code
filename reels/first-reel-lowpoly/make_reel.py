@@ -17,8 +17,8 @@ EP_DIR = os.path.abspath(sys.argv[3]) if len(sys.argv) > 3 else os.path.normpath
 FRAMES = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "frames")
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "first-reel-lowpoly.mp4")
 W, H = 1080, 1920
-CAP_Y = int(os.environ.get("CAP_Y", "262"))
-FONT = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Bold.otf", int(os.environ.get("CAP_SIZE", "50")))
+CAP_Y = int(os.environ.get("CAP_Y", "212"))
+FONT = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Bold.otf", int(os.environ.get("CAP_SIZE", "44")))
 
 lines = json.load(open(os.path.join(EP_DIR, "lines.json")))["lines"]
 cap_dir = os.path.join(EP_DIR, "captions")
@@ -38,25 +38,34 @@ def wrap(d, text, maxw):
 
 
 caps = []
+LH = int(os.environ.get("CAP_LH", "56"))
+MAXW = int(os.environ.get("CAP_W", "820"))
+k = 0
 for i, l in enumerate(lines):
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    rows = wrap(d, l["text"], 760)
-    lh = 64
-    tw = max(d.textlength(r, font=FONT) for r in rows)
-    pw, ph = tw + 76, lh * len(rows) + 34
-    # Instagram-safe: below the Reels header and inside the 3:4 profile-grid crop
-    # (the grid cuts 240 px off the top of a 1080x1920 reel)
-    x0, y0 = (W - pw) / 2, CAP_Y
-    d.rounded_rectangle((x0, y0, x0 + pw, y0 + ph), radius=22, fill=(30, 24, 44, 205))
-    for k, r in enumerate(rows):
-        d.text((W / 2, y0 + 17 + lh * k + lh / 2), r, font=FONT, fill="white", anchor="mm")
-    path = os.path.join(cap_dir, f"{i:02d}.png")
-    img.save(path)
+    probe = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+    rows = wrap(probe, l["text"], MAXW)
+    pages = [rows[j:j + 2] for j in range(0, len(rows), 2)]   # never more than two lines on screen (reference)
+    start = l["t"] - 0.05
     end = l["t"] + l["d"] + 0.2
     if i + 1 < len(lines):                                   # one caption at a time: never overlaps the next line's
         end = min(end, lines[i + 1]["t"] - 0.07)
-    caps.append((path, l["t"] - 0.05, end))
+    total_chars = sum(len(" ".join(pg)) for pg in pages)
+    t0 = start
+    for pi, pg in enumerate(pages):
+        img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        tw = max(d.textlength(r, font=FONT) for r in pg)
+        pw, ph = tw + 64, LH * len(pg) + 28
+        # Instagram-safe: below the Reels header, above the set (board / characters start lower)
+        x0, y0 = (W - pw) / 2, CAP_Y
+        d.rounded_rectangle((x0, y0, x0 + pw, y0 + ph), radius=20, fill=(30, 24, 44, 200))
+        for r_i, r in enumerate(pg):
+            d.text((W / 2, y0 + 14 + LH * r_i + LH / 2), r, font=FONT, fill="white", anchor="mm")
+        path = os.path.join(cap_dir, f"{k:02d}.png"); k += 1
+        img.save(path)
+        t1 = end if pi == len(pages) - 1 else t0 + (end - start) * len(" ".join(pg)) / total_chars
+        caps.append((path, t0, t1 if pi == len(pages) - 1 else t1 - 0.04))
+        t0 = t1
 
 seq = tempfile.mkdtemp()
 frames = sorted(glob.glob(os.path.join(FRAMES, "f*.jpg")))

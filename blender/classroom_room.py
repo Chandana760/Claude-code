@@ -553,10 +553,10 @@ def apply_classroom_set():
         cd.sensor_fit = bpy.data.objects["Cam_Wide"].data.sensor_fit
     # reference framing: front-on, board big and high, Claude bottom-left pointing up, Maya bottom-right
     _aim_cam("Cam_Wide", (0.08, -5.0, 1.85), (0.05, 0.30, 1.60), 60, 8.0)     # far + long lens: big board high, sky above, both in frame
-    _aim_cam("Cam_Board", (-0.10, -3.7, 1.50), (-0.08, 0.30, 1.38), 47, 8.0)   # board big, Claude + books whole under it, Maya at the edge
+    _aim_cam("Cam_Board", (-0.10, -3.7, 1.66), (-0.08, 0.30, 1.56), 47, 8.0)   # board big, Claude + books whole under it, Maya at the edge
     _aim_cam("Cam_Mascot", claude + Vector((0.33, -1.06, 0.10)), claude + Vector((0.02, 0.0, 0.07)), 44, 2.2,
              focus=bpy.data.objects.get("Mascot_FocusTarget"))                 # Claude centred, books below, stick up-right
-    _aim_cam("Cam_Human", (-0.02, -2.30, 1.20), (-0.06, -0.04, 1.22), 29, 6.0,
+    _aim_cam("Cam_Human", (-0.02, -2.30, 1.31), (-0.06, -0.04, 1.33), 29, 6.0,
              focus=bpy.data.objects.get("Human_FocusTarget"))                  # two-shot (reference): Maya near on the right looking at Claude on his books
 
 
