@@ -17,7 +17,7 @@ EP_DIR = os.path.abspath(sys.argv[3]) if len(sys.argv) > 3 else os.path.normpath
 FRAMES = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "frames")
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "first-reel-lowpoly.mp4")
 W, H = 1080, 1920
-CAP_Y = int(os.environ.get("CAP_Y", "280"))
+CAP_Y = int(os.environ.get("CAP_Y", "310"))
 FONT = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Bold.otf", int(os.environ.get("CAP_SIZE", "44")))
 
 lines = json.load(open(os.path.join(EP_DIR, "lines.json")))["lines"]

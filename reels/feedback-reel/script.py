@@ -66,7 +66,7 @@ FEEDBACK = [
 # shot cameras: (loc, target, lens, f-stop); Cam_Screen is new for this episode
 CAMS = {
   "Cam_Wide":   ((0.26, -1.52, 1.22), (0.26, 0.30, 1.11), 32, 2.8),
-  "Cam_Human":  ((0.36, -0.80, 1.38), (0.43, 0.50, 1.335), 36, 2.0),
+  "Cam_Human":  ((0.36, -0.82, 1.42), (0.43, 0.50, 1.375), 36, 2.0),
   "Cam_Mascot": ((0.20, -1.15, 0.95), (0.565, -0.15, 0.92), 58, 1.4),
 }
 EXTRA_CAMS = {
