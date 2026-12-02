@@ -9,7 +9,7 @@ SCRIPT = [
   ('C', "[curious, perking up] A tool?", 'claude', 'tilt', 0.35),                                                         # 3
   ('M', "[matter-of-fact] Video to prompt. [calm] Hold still.", 'maya', 'flat', 0.35),                                     # 4
   ('C', "[slowly, amazed] That's great. It picked up every request in order, with timestamps and his exact words.", 'screen', 'bounce', 2.2),  # 5
-  ('M', "[pleased] Excellent! We're not missing a single piece of feedback this time.", 'maya', 'chin', 0.35),            # 6
+  ('M', "[pleased] Excellent! We're not missing a single piece of feedback this time.", 'claude', 'flat', 0.35),            # 6
   ('C', "[reading, amused] At minute four, he says, \"This clicking box.\" He's pointing at the CTA button.", 'screen', 'tilt', 0.4),  # 7
   ('M', "[deadpan] That's what he calls it.", 'maya', 'chin', 0.35),                                                       # 8
   ('C', "[reading, slowing down] And at minute nine, he says, \"I'll send a quick video with the rest.\"", 'screen', 'squint', 0.4),  # 9
@@ -73,3 +73,4 @@ CAMS = {
 EXTRA_CAMS = {
   "Cam_Screen": "auto",
 }
+CAM_MOVES = [(12, "Cam_Wide", 25, 24)]   # ending: wider shot of the whole desk (reference)
