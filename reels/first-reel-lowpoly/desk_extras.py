@@ -576,6 +576,30 @@ def navi(mod, lines, last_frame, fps):
                 kp.interpolation = "LINEAR"
 
 
+def legs(mod):
+    """MAYA_LEGS = True: low-poly trousers + shoes under the desk (the character is built as a half body),
+    seated: hips on the chair, thighs forward under the desk, shins down, shoes on the floor."""
+    if not getattr(mod, "MAYA_LEGS", False):
+        return
+    root = bpy.data.objects["Human_Root"]
+    piv = Vector((root.location.x, root.location.y, 0))
+    rz = root.rotation_euler.z
+    pants = _flat_mat("M_Maya_Pants", (0.055, 0.06, 0.085), rough=0.7, spec=0.3)
+    shoe = _flat_mat("M_Maya_Shoes", (0.80, 0.80, 0.78), rough=0.6, spec=0.3)
+    sole = _flat_mat("M_Maya_Soles", (0.25, 0.25, 0.27), rough=0.8, spec=0.2)
+    holder = bpy.data.objects.new("Maya_Legs", None)
+    bpy.context.scene.collection.objects.link(holder)
+    holder.location = piv
+    holder.rotation_euler.z = rz
+    # local space: she faces -y; offsets from her root
+    _box("Maya_Hips", holder, (0, 0.0, 0.62), (0.44, 0.32, 0.20), pants, 0.03)
+    for k, x in enumerate((-0.11, 0.11)):
+        _box(f"Maya_Thigh{k}", holder, (x, -0.19, 0.545), (0.17, 0.42, 0.14), pants, 0.03)
+        _box(f"Maya_Shin{k}", holder, (x, -0.36, 0.27), (0.14, 0.14, 0.50), pants, 0.03)
+        _box(f"Maya_Shoe{k}", holder, (x, -0.42, 0.045), (0.15, 0.25, 0.08), shoe, 0.02)
+        _box(f"Maya_Sole{k}", holder, (x, -0.42, 0.008), (0.155, 0.255, 0.016), sole, 0.005)
+
+
 def desk_props(mod):
     """Extra desk dressing (reference): a stack of books, an orange sticky note, notepad + pen."""
     for name, (kind, loc, rz) in getattr(mod, "DESK_PROPS", {}).items():
@@ -615,7 +639,11 @@ def desk_props(mod):
 
 def desk_layout(mod):
     """DESK_LAYOUT = {object: ((x, y), rot_z_deg, scale)} re-dresses the desk for one episode;
-    DESK_HIDE = [objects] clears props off it. Claude's focus target and rim light follow him."""
+    DESK_HIDE = [objects] clears props off it. Claude's focus target and rim light follow him.
+    DESK_SHIFT = (dx, dy, dz) slides the whole desk (e.g. so she sits at its centre)."""
+    ds = getattr(mod, "DESK_SHIFT", None)
+    if ds:
+        bpy.data.objects["Desk"].location += Vector(ds)
     for name, (xy, rz, scl) in getattr(mod, "DESK_LAYOUT", {}).items():
         ob = bpy.data.objects[name]
         d = Vector((xy[0], xy[1], ob.location.z)) - ob.location
@@ -702,6 +730,7 @@ def extra_cams(mod):
     sc = bpy.context.scene
     desk_layout(mod)
     desk_props(mod)
+    legs(mod)
     screen_cam(mod)
     if getattr(mod, "CHIN_STYLE", None):
         sc["chin_style"] = mod.CHIN_STYLE

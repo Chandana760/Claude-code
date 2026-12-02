@@ -624,6 +624,29 @@ def animate():
             cam.data.lens = base
             cam.data.keyframe_insert("lens", frame=start - 1)
     sc.camera = bpy.data.objects[SHOT_CAM[segs[0][1]]]
+    global SHOT_AT
+    SHOT_AT = {}
+    for i, (start, shot) in enumerate(segs):
+        end = segs[i + 1][0] - 1 if i + 1 < len(segs) else LAST_FRAME
+        for fr in range(start, end + 1):
+            SHOT_AT[fr] = shot
+    shot_turn = getattr(mod, "MASCOT_SHOT_ROT", {}) if os.path.exists(sp) else {}
+    shot_pos = getattr(mod, "MASCOT_SHOT_POS", {}) if os.path.exists(sp) else {}
+    for name, shots in (getattr(mod, "SHOT_ONLY", {}) if os.path.exists(sp) else {}).items():
+        root_ob = bpy.data.objects.get(name)                # prop seen only in some shots (cheated in, like the reference)
+        if not root_ob:
+            continue
+        obs = [root_ob] + list(root_ob.children_recursive)
+        if name == "DeskLamp" and bpy.data.objects.get("Practical_DeskLamp"):
+            obs.append(bpy.data.objects["Practical_DeskLamp"])
+        prev = None
+        for fr in range(1, LAST_FRAME + 1):
+            hide = SHOT_AT.get(fr) not in shots
+            if hide != prev:
+                for ob in obs:
+                    ob.hide_render = hide
+                    ob.keyframe_insert("hide_render", frame=fr)
+                prev = hide
     classroom_board()
 
     head = bpy.data.objects["Human_Head"]
@@ -855,12 +878,18 @@ def animate():
             for tt in board_times:
                 wb = max(wb, ease((t - tt + 0.55) / 0.35) * (1 - ease((t - tt - 1.3) / 0.45)))
             rz += math.radians(35) * wb
+        if SHOT_AT.get(f) in shot_turn:               # e.g. faces the monitor in the over-the-shoulder screen shot
+            rz += math.radians(shot_turn[SHOT_AT[f]]) - root_rz
         root.rotation_euler.z = rz + jr
         root.keyframe_insert("rotation_euler", index=2, frame=f)
         if f in POINTER_Q and pointer:                # pointer stays on the board item however Claude turns
             pointer.rotation_quaternion = Quaternion((0, 0, 1), -(rz + jr - root_rz)) @ POINTER_Q[f]
             pointer.keyframe_insert("rotation_quaternion", frame=f)
-        root.location = root_loc + Vector((jx, jy, 0.0))
+        base_loc = root_loc
+        if SHOT_AT.get(f) in shot_pos:                 # cheated position for one shot (e.g. in front of the keyboard)
+            px, py = shot_pos[SHOT_AT[f]]
+            base_loc = Vector((px, py, root_loc.z))
+        root.location = base_loc + Vector((jx, jy, 0.0))
         root.keyframe_insert("location", frame=f)
         eyes.scale = (1.0, 1.0, eye_z)
         eyes.keyframe_insert("scale", index=2, frame=f)
