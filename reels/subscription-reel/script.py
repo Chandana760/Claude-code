@@ -42,7 +42,6 @@ DESK_LAYOUT = {
 }
 DESK_DROP = {}
 DESK_PROPS = {             # name: (kind, (x, y, z) | bokeh spec, rot_z)
-  "Books":  ("books", (1.02, -0.08, 0.75), -35),
   "Sticky": ("sticky", (0.86, -0.12, 0.75), 12),
   "Notepad": ("notepad", (0.68, -0.22, 0.75), -8),
   "Panel":  ("panel", (0.35, -0.32, 0.38, 1.66), 0),
@@ -62,7 +61,6 @@ SHOT_HIDE = {"Mug": ["screen"], "Monitor": ["maya"]}   # clean foreground / no m
 SHOT_XFORM = {"screen": {   # screen shot looks down the desk from behind her: monitor square, keyboard pointing at it (reference)
     "Monitor": ((1.00, -0.10), -90, 1.15),
     "Keyboard": ((0.36, -0.02), 0, None),
-    "Books": ((0.92, -0.22), 10, None),       # small stack right of the monitor, well on the desk
     "Notepad": ((0.12, -0.27), 80, None),     # bottom right
     "Human_Root": ((0.45, 0.58), None, None)}}   # her hands on the keyboard, arms in from the left
 NAVI_FACE_SHOT = {"screen": (-0.70, -0.14, 1.45)}     # lamp cheated in for the screen shot (reference)
