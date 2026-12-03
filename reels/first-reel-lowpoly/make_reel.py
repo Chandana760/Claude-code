@@ -18,6 +18,8 @@ FRAMES = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "frames")
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "first-reel-lowpoly.mp4")
 W, H = 1080, 1920
 CAP_Y = int(os.environ.get("CAP_Y", "310"))
+CAP_FILL = tuple(int(v) for v in os.environ.get("CAP_FILL", "30,24,44,200").split(","))
+CAP_R = int(os.environ.get("CAP_R", "20"))
 FONT = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Bold.otf", int(os.environ.get("CAP_SIZE", "44")))
 
 lines = json.load(open(os.path.join(EP_DIR, "lines.json")))["lines"]
@@ -34,7 +36,12 @@ def wrap(d, text, maxw):
             cur = w
         else:
             cur = t
-    return out + [cur]
+    out = out + [cur]
+    if len(out) == 2:                                        # balance two-line captions (no lone last word)
+        ws = text.split()
+        out = min(([" ".join(ws[:k]), " ".join(ws[k:])] for k in range(1, len(ws))),
+                  key=lambda r: max(d.textlength(x, font=FONT) for x in r))
+    return out
 
 
 caps = []
@@ -58,7 +65,7 @@ for i, l in enumerate(lines):
         pw, ph = tw + 64, LH * len(pg) + 28
         # Instagram-safe: below the Reels header, above the set (board / characters start lower)
         x0, y0 = (W - pw) / 2, CAP_Y
-        d.rounded_rectangle((x0, y0, x0 + pw, y0 + ph), radius=20, fill=(30, 24, 44, 200))
+        d.rounded_rectangle((x0, y0, x0 + pw, y0 + ph), radius=CAP_R, fill=CAP_FILL)
         for r_i, r in enumerate(pg):
             d.text((W / 2, y0 + 14 + LH * r_i + LH / 2), r, font=FONT, fill="white", anchor="mm")
         path = os.path.join(cap_dir, f"{k:02d}.png"); k += 1
