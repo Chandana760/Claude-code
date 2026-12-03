@@ -758,6 +758,8 @@ def extra_cams(mod):
         sc["site_x"] = mod.SITE_X
     if getattr(mod, "SCREEN_GLOW", None):
         sc["screen_glow"] = mod.SCREEN_GLOW
+    if getattr(mod, "TYPING", None):
+        sc["typing"] = [list(p) for p in mod.TYPING]
     if getattr(mod, "CHIN_HOLD", False):
         sc["chin_hold"] = 1
     if getattr(mod, "CHEEK_TARGET", None):

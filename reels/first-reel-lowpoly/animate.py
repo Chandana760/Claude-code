@@ -24,7 +24,7 @@ import random
 import sys
 
 import bpy
-from mathutils import Quaternion, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLENDER_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "blender"))
@@ -257,6 +257,21 @@ def add_arm_poses():
         bm.free()
         return best[1]
 
+    typing = bpy.context.scene.get("typing")
+    if typing:
+        # Resting pose: both forearms swing forward about their elbows so the hands sit on the
+        # keyboard (reference) instead of folded across the desk. Sleeves/hands keep their shape.
+        for e, h, t in ((E, H, Vector(typing[0])), (L0, L1, Vector(typing[1]))):
+            fv = piece(body, (e + h) / 2, (h - e).normalized())
+            hv = piece(hands, h)
+            q = (h - e).rotation_difference(t - e)
+            for ob, sel in ((body, fv), (hands, hv)):
+                for i in sel:
+                    v = ob.data.vertices[i]
+                    v.co = e + q @ (v.co - e)
+        H = E + (Vector(typing[0]) - E).normalized() * (H - E).length
+        L1 = L0 + (Vector(typing[1]) - L0).normalized() * (L1 - L0).length
+
     if bpy.context.scene.get("chin_style") == "cheek":
         # cheek: the *lower* forearm stands up on its elbow, fist against the side of her face
         # (reference pose); the top forearm stays lying across the desk
@@ -278,7 +293,8 @@ def add_arm_poses():
             ob.shape_key_add(name="Basis", from_mix=False)
         basis = [v.co.copy() for v in ob.data.vertices]
         for name, target in (("Arm_Chin", chin_target),
-                             ("Arm_Raise", Vector((0.23, -0.50, 1.10)))):
+                             ("Arm_Raise", Vector((0.23, -0.50, 1.10))),
+                             ("Arm_Drop", Vector(bpy.context.scene.get("arm_drop", (-0.30, -0.12, 0.40))))):
             kb = ob.shape_key_add(name=name, from_mix=False)
             mv = pose(target)
             for i, c in enumerate(basis):
@@ -657,6 +673,13 @@ def animate():
         desk_extras.navi(emod, LINES, LAST_FRAME, FPS, SHOT_AT)
     global head_turn
     head_turn = getattr(mod, "HEAD_SHOT_ROT", {}) if os.path.exists(sp) else {}
+    global head_line, pupil_line
+    head_line = getattr(mod, "HEAD_LINE_ROT", {}) if os.path.exists(sp) else {}
+    pupil_line = getattr(mod, "PUPIL_LINE", {}) if os.path.exists(sp) else {}
+    global smile_lines
+    smile_lines = getattr(mod, "SMILE_LINES", []) if os.path.exists(sp) else []
+    global arm_drop_shots
+    arm_drop_shots = getattr(mod, "ARM_DROP_SHOTS", []) if os.path.exists(sp) else []   # near arm out of frame (cheat)
     only = dict(getattr(mod, "SHOT_ONLY", {}) if os.path.exists(sp) else {})
     all_shots = {sh for _, sh in segs}
     for name, shots in (getattr(mod, "SHOT_HIDE", {}) if os.path.exists(sp) else {}).items():
@@ -697,6 +720,7 @@ def animate():
         for v in pm.vertices:
             v.co -= pc
         pupils.location = pupils.location + pc
+    pupil_base = pupils.location.copy()
 
     # Re-centre the mascot eyes' origin so they squint/blink in place
     me = eyes.data
@@ -812,6 +836,8 @@ def animate():
         mouth["Talk_Wide"].keyframe_insert("value", frame=f)
         mouth["Talk_O"].value = talk_o
         mouth["Talk_O"].keyframe_insert("value", frame=f)
+        if smile_lines and max([i for i, l in enumerate(LINES) if l["t"] - 0.05 <= t] or [0]) in smile_lines:
+            smile = max(smile, 0.6)                  # warm smile at Navi (reference)
         mouth["Smile"].value = smile
         mouth["Smile"].keyframe_insert("value", frame=f)
         if arm_keys:
@@ -836,6 +862,8 @@ def animate():
                 kb["Arm_Chin"].keyframe_insert("value", frame=f)
                 kb["Arm_Raise"].value = clamp(raise_)
                 kb["Arm_Raise"].keyframe_insert("value", frame=f)
+                kb["Arm_Drop"].value = 1.0 if SHOT_AT.get(f) in arm_drop_shots else 0.0
+                kb["Arm_Drop"].keyframe_insert("value", frame=f)
         lid = max(lid, lid_base)
         lids["Blink"].value = clamp(lid)
         lids["Blink"].keyframe_insert("value", frame=f)
@@ -846,6 +874,19 @@ def animate():
         brows.keyframe_insert("location", index=2, frame=f)
         # resting pose like the reference: head turned a little and tipped down
         ht = head_turn.get(SHOT_AT.get(f), (0.0, 0.0, 0.0))     # per-shot look (e.g. at the monitor)
+        # per-line look (head turn + gaze), eased in over 0.35 s from the previous line's look
+        li = max([i for i, l in enumerate(LINES) if l["t"] - 0.05 <= t] or [0])
+        def _look(tab, i, n):
+            return tuple(tab.get(i, (0.0,) * n))
+        a = ease((t - LINES[li]["t"] + 0.05) / 0.35) if li > 0 else 1.0
+        hl = [p + (c - p) * a for p, c in zip(_look(head_line, li - 1, 3), _look(head_line, li, 3))]
+        ht = tuple(x + y for x, y in zip(ht, hl))
+        pg = [p + (c - p) * a for p, c in zip(_look(pupil_line, li - 1, 2), _look(pupil_line, li, 2))]
+        gaze = Matrix.Rotation(pg[0], 3, "Z") @ Matrix.Rotation(-pg[1], 3, "X")   # eyeball-style: (yaw right, up)
+        pupils.location = gaze @ pupil_base
+        pupils.rotation_euler = gaze.to_euler()
+        pupils.keyframe_insert("location", frame=f)
+        pupils.keyframe_insert("rotation_euler", frame=f)
         head.rotation_euler = (hx + 0.07 + pose_off[0] + ht[0], hy + 0.06 + pose_off[1] + ht[1], hz - 0.12 + pose_off[2] + ht[2])
         head.keyframe_insert("rotation_euler", frame=f)
 
