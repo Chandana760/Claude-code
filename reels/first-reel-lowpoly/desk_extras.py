@@ -501,7 +501,7 @@ def _navi_mesh(mod=None):
     return root, eyes, lt
 
 
-def navi(mod, lines, last_frame, fps):
+def navi(mod, lines, last_frame, fps, shot_at=None):
     """NAVI = True: the guide appears on her line-5 cue at the monitor's top-right corner (peeking in),
     bobs and glows while it talks, then floats out beside her face for the ending (NAVI_SPOTS)."""
     if not getattr(mod, "NAVI", False):
@@ -518,6 +518,19 @@ def navi(mod, lines, last_frame, fps):
     A = c + ax * (half + float(getattr(mod, "NAVI_EDGE_OUT", 0.02))) + n * 0.03
     A.z = top - float(getattr(mod, "NAVI_EDGE_DROP", 0.01))
     B = Vector(spots["float"]) if spots else Vector((0.80, 0.05, 1.36))
+    # the monitor can be cheated into another place for a shot (SHOT_XFORM): Navi's peek spot follows it
+    mon = bpy.data.objects["Monitor"]
+    from mathutils import Matrix
+    mb = mon.matrix_world.copy()
+    A_shot = {}
+    for shot, d in getattr(mod, "SHOT_XFORM", {}).items():
+        if "Monitor" in d:
+            (x, y), rz, sc_ = d["Monitor"]
+            rz = math.radians(rz) if rz is not None else mon.rotation_euler.z
+            sc_ = sc_ or mon.scale.x
+            m = Matrix.Translation((x, y, mon.location.z)) @ Matrix.Rotation(rz, 4, "Z") @ Matrix.Scale(sc_, 4)
+            A_shot[shot] = (m @ mb.inverted()) @ A
+    face_shot = getattr(mod, "NAVI_FACE_SHOT", {})
     face_a = getattr(mod, "NAVI_FACE_A", (0.30, -0.40, 1.05))
     face_b = getattr(mod, "NAVI_FACE_B", (0.45, 0.50, 1.36))
     face_c = getattr(mod, "NAVI_FACE_C", None)
@@ -546,12 +559,15 @@ def navi(mod, lines, last_frame, fps):
     for f in range(1, last_frame + 1):
         t = (f - 1) / fps
         w = ease((t - t_move) / 0.6)
-        p = A.lerp(B, w)
+        shot = shot_at.get(f) if shot_at else None
+        p = A_shot.get(shot, A).lerp(B, w)
         p = p + Vector((0, 0, 0.010 * math.sin(t * 2.4) + 0.025 * math.sin(math.pi * w)))
         root.location = p
         tgt = Vector(face_a).lerp(Vector(face_b), w)
         if face_c and t >= t_cam:
             tgt = Vector(face_c)
+        if shot in face_shot and w < 0.5:
+            tgt = Vector(face_shot[shot])
         e = look(p, tgt)
         e.z += math.radians(6) * math.sin(t * 1.7)
         root.rotation_euler = e

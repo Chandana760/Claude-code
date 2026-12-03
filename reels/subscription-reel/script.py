@@ -49,13 +49,16 @@ SKY_STOPS = [(0.40, (0.030, 0.040, 0.065)), (0.62, (0.022, 0.030, 0.052)), (0.86
 MONITOR_MODEL = "reference"
 PROP_COLORS = {"M_LampMetal": (0.10, 0.06, 0.04), "M_MonitorPlastic": (0.012, 0.012, 0.016), "M_Keycaps": (0.05, 0.06, 0.12), "M_KeycapsAccent": (0.08, 0.09, 0.16), "M_KeyboardBase": (0.03, 0.035, 0.06)}
 DESK_HIDE = ["Plant", "Desk_Paper", "StickyNotes"]
-SHOT_ONLY = {"DeskLamp": ["screen"]}     # lamp cheated in for the screen shot (reference)
+SHOT_ONLY = {"DeskLamp": ["screen"]}
+SHOT_XFORM = {"screen": {"Monitor": ((0.98, 0.10), -90, None),      # turned to face her keyboard (reference cheat)
+                         "DeskLamp": ((1.06, 0.36), 105, 1.8)}}
+NAVI_FACE_SHOT = {"screen": (-0.36, -0.15, 1.22)}     # lamp cheated in for the screen shot (reference)
 EXPOSURE = -1.2
 SCREEN_GLOW = 7.0
 MASCOT_ROT_Z = 12
-MASCOT_SHOT_ROT = {"screen": 135}
+MASCOT_SHOT_ROT = {"screen": 90}
 HEAD_SHOT_ROT = {"wide2": (0.0, 0.0, 0.55)}   # she looks at the monitor (reference)
-MASCOT_SHOT_POS = {"screen": (0.58, -0.22)}   # in front of the keyboard, back to camera (reference)   # turns to watch the monitor in the screen shot (back to camera)
+MASCOT_SHOT_POS = {"screen": (0.62, -0.17)}   # in front of the keyboard, back to camera (reference)   # turns to watch the monitor in the screen shot (back to camera)
 RAIN = False
 CITY_GLOW = 4.0
 MAYA_LEGS = True          # seated legs under the desk (wide shots)
@@ -86,7 +89,7 @@ CAMS = {
   "Cam_Mascot": ((-0.10, -0.68, 0.85), (0.11, 0.05, 0.90), 47, 1.4),
 }
 EXTRA_CAMS = {
-  "Cam_Screen": ((0.20, -0.62, 1.06), (0.95, 0.13, 1.10), 25, 2.4, 1.02),
+  "Cam_Screen": ((-0.36, -0.15, 1.22), (0.98, 0.02, 1.00), 27, 2.4, 1.36),
   "Cam_Wide2":  ((0.32, -1.36, 1.24), (0.46, 0.30, 1.12), 27, 2.4, 1.58),
   "Cam_Navi":   ((0.95, -0.45, 1.56), (0.70, 0.20, 1.42), 30, 2.8, 0.38),
 }

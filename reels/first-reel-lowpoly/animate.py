@@ -579,6 +579,7 @@ def animate():
         pass
 
     style_for_episode()
+    emod = None
     if sc.get("set", "desk") == "desk" and os.path.exists(os.path.join(EP_DIR, "script.py")):
         import importlib.util
         sys.path.insert(0, HERE)
@@ -588,7 +589,6 @@ def animate():
         desk_extras.extra_cams(emod)                 # e.g. Cam_Screen
         desk_extras.screen_sequence(emod, EP_DIR, LINES, LAST_FRAME, FPS)
         desk_extras.rain(emod, EP_DIR, LAST_FRAME)
-        desk_extras.navi(emod, LINES, LAST_FRAME, FPS)
 
     # Camera cuts + slow push-in (lens +5% across each shot)
     sc.timeline_markers.clear()
@@ -631,7 +631,30 @@ def animate():
         for fr in range(start, end + 1):
             SHOT_AT[fr] = shot
     shot_turn = getattr(mod, "MASCOT_SHOT_ROT", {}) if os.path.exists(sp) else {}
+    # SHOT_XFORM = {shot: {object: ((x, y), rot_z_deg, scale)}}: a prop cheated into place for one shot
+    xf = getattr(mod, "SHOT_XFORM", {}) if os.path.exists(sp) else {}
+    names = {n for d in xf.values() for n in d}
+    for n in names:
+        ob = bpy.data.objects[n]
+        base = (ob.location.copy(), ob.rotation_euler.z, ob.scale.copy())
+        for i, (start, shot) in enumerate(segs):
+            o = xf.get(shot, {}).get(n)
+            if o:
+                ob.location = (o[0][0], o[0][1], base[0].z)
+                ob.rotation_euler.z = math.radians(o[1]) if o[1] is not None else base[1]
+                ob.scale = (o[2],) * 3 if o[2] else base[2]
+            else:
+                ob.location, ob.rotation_euler.z, ob.scale = base
+            for path in ("location", "rotation_euler", "scale"):
+                ob.keyframe_insert(path, frame=start)
+        for fc in getattr(ob.animation_data.action, "fcurves", []):
+            for kp in fc.keyframe_points:
+                kp.interpolation = "CONSTANT"
+        ob.location, ob.rotation_euler.z, ob.scale = base
     shot_pos = getattr(mod, "MASCOT_SHOT_POS", {}) if os.path.exists(sp) else {}
+    if emod is not None:
+        import desk_extras
+        desk_extras.navi(emod, LINES, LAST_FRAME, FPS, SHOT_AT)
     global head_turn
     head_turn = getattr(mod, "HEAD_SHOT_ROT", {}) if os.path.exists(sp) else {}
     for name, shots in (getattr(mod, "SHOT_ONLY", {}) if os.path.exists(sp) else {}).items():
