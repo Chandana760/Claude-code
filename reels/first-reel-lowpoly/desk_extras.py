@@ -367,8 +367,8 @@ def draw_account(page, highlight, modal, clock):
     d.text(((av[0] + av[2]) / 2, 35), "M", font=F(22, True), fill="white", anchor="mm")
     boxes["avatar"] = (av[0] - 6, av[1] - 6, av[2] + 6, av[3] + 6)
     # sidebar
-    items = ["Home", "Personal info", "Security", "Subscriptions", "Payments", "Privacy"]
-    cur = {"home": 0, "menu": 0, "plans": 3, "subscription": 3}[page]
+    items = ["Home", "Personal info", "Security", "Payments", "Privacy", "Data"]   # no Subscriptions tab (script)
+    cur = {"home": 0, "menu": 0, "plans": -1, "subscription": -1}[page]
     for k, it in enumerate(items):
         y = 100 + k * 50
         if k == cur:
@@ -396,7 +396,7 @@ def draw_account(page, highlight, modal, clock):
         d.text(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "Manage my subscription", font=F(22, True), fill="white", anchor="mm")
         boxes["manage"] = (b[0] - 8, b[1] - 8, b[2] + 8, b[3] + 8)
     elif page == "subscription":
-        d.text((X, 104), "Subscriptions", font=F(40, True), fill=INK)
+        d.text((X, 104), "Manage my subscription", font=F(40, True), fill=INK)
         y = 180
         d.rounded_rectangle((X, y, X + 700, y + 290), 16, fill="white", outline=(226, 228, 236), width=2)
         for k, (a, b2) in enumerate((("Plan", "Premium — free trial"), ("Next charge", "$19.99 at 12:00 AM"), ("Payment", "Visa •••• 4242"))):
@@ -404,10 +404,10 @@ def draw_account(page, highlight, modal, clock):
             d.text((X + 250, y + 28 + k * 50), b2, font=F(22, True), fill=INK)
         b = (X + 28, y + 196, X + 236, y + 252)
         d.rounded_rectangle(b, 12, outline=(200, 204, 214), width=2, fill="white")
-        d.text(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "Manage", font=F(22, True), fill=INK, anchor="mm")
-        c = (X + 260, y + 196, X + 530, y + 252)
+        d.text(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "Change plan", font=F(22, True), fill=INK, anchor="mm")
+        c = (X + 260, y + 196, X + 560, y + 252)
         d.rounded_rectangle(c, 12, outline=RED, width=2, fill=(255, 245, 245))
-        d.text(((c[0] + c[2]) / 2, (c[1] + c[3]) / 2), "Cancel", font=F(22, True), fill=RED, anchor="mm")
+        d.text(((c[0] + c[2]) / 2, (c[1] + c[3]) / 2), "Cancel subscription", font=F(22, True), fill=RED, anchor="mm")
         boxes["cancel"] = (c[0] - 8, c[1] - 8, c[2] + 8, c[3] + 8)
     if page == "menu":                                   # avatar dropdown
         m = (W - 400, 64, W - 20, 404)
@@ -415,15 +415,16 @@ def draw_account(page, highlight, modal, clock):
         d.rounded_rectangle(m, 14, fill="white", outline=(222, 224, 232), width=2)
         d.text((m[0] + 24, m[1] + 22), "Maya", font=F(24, True), fill=INK)
         d.text((m[0] + 24, m[1] + 56), "maya@studio.mail", font=F(18), fill=GREY)
-        for k, it in enumerate(("Your profile", "Payments and subscriptions", "Settings", "Sign out")):
+        for k, it in enumerate(("Your profile", "Plans", "Settings", "Sign out")):
             y = m[1] + 104 + k * 56
-            d.text((m[0] + 24, y), it, font=F(24, it.startswith("Payments")), fill=INK)
-            if it.startswith("Payments"):
+            d.text((m[0] + 24, y), it, font=F(24, it == "Plans"), fill=INK)
+            if it == "Plans":
                 boxes["plans"] = (m[0] + 10, y - 12, m[2] - 10, y + 40)
-    if modal:                                           # dim page + centred card
-        ov = Image.new("RGB", (W, H), (30, 32, 40))
-        im = Image.blend(im, ov, 0.45)
-        d = ImageDraw.Draw(im)
+    if modal:                                           # lightly dimmed page + centred card (stays bright on camera)
+        if modal == "offer":
+            ov = Image.new("RGB", (W, H), (30, 32, 40))
+            im = Image.blend(im, ov, 0.22)
+            d = ImageDraw.Draw(im)
         mw, mh = 520, 300
         mx, my = (W - mw) // 2, (H - mh) // 2 + 20
         d.rounded_rectangle((mx, my, mx + mw, my + mh), 18, fill="white")
@@ -434,9 +435,11 @@ def draw_account(page, highlight, modal, clock):
             b = (mx + 60, my + 148, mx + mw - 60, my + 206)
             d.rounded_rectangle(b, 12, fill=BLUE)
             d.text((cx, (b[1] + b[3]) / 2), "Keep my plan — 50% off", font=F(22, True), fill="white", anchor="mm")
+            boxes["keep"] = (b[0] - 8, b[1] - 8, b[2] + 8, b[3] + 8)
             d.text((cx, my + 250), "Cancel anyway", font=F(22, True), fill=(120, 124, 134), anchor="mm")
             boxes["cancel_anyway"] = (cx - 110, my + 228, cx + 110, my + 272)
         else:
+            d.rounded_rectangle((mx - 2, my - 2, mx + mw + 2, my + mh + 4), 20, outline=(214, 218, 228), width=3)
             d.ellipse((cx - 38, my + 34, cx + 38, my + 110), fill=(225, 246, 232))
             d.line((cx - 18, my + 72, cx - 4, my + 88, cx + 22, my + 56), fill=(34, 160, 84), width=8)
             d.text((cx, my + 162), "Your trial has been cancelled", font=F(30, True), fill=INK, anchor="mm")
@@ -444,13 +447,15 @@ def draw_account(page, highlight, modal, clock):
     if highlight in boxes:                              # Navi's guide outline + tip
         b = boxes[highlight]
         d.rounded_rectangle(b, 14, outline=NAVI_ORANGE, width=5)
-        tip = {"avatar": "Click your profile picture", "plans": "Payments and subscriptions", "manage": "Manage",
-               "cancel": "Then Cancel", "cancel_anyway": "Cancel anyway"}[highlight]
+        tip = {"avatar": "Click your profile picture", "plans": "Open Plans", "manage": "Manage my subscription",
+               "cancel": "Cancel subscription", "cancel_anyway": "Cancel anyway", "keep": "An option — reconsider?"}[highlight]
         tw = d.textlength(tip, font=F(20, True)) + 36
         tx = min(max(b[0], 20), W - tw - 20)
         ty = b[3] + 12 if b[3] + 60 < H else b[1] - 58
         if highlight == "plans":                         # beside the dropdown, not over its items
             tx, ty = b[0] - tw - 24, b[1] + 4
+        if highlight == "keep":                          # beside the offer card, not over "Cancel anyway"
+            tx, ty = min(b[2] + 76, W - tw - 12), b[1] + 4
         d.rounded_rectangle((tx, ty, tx + tw, ty + 44), 10, fill=NAVI_ORANGE)
         d.text((tx + tw / 2, ty + 22), tip, font=F(20, True), fill="white", anchor="mm")
     d.ellipse((W - 70, H - 70, W - 26, H - 26), fill=NAVI_ORANGE)   # Navi's widget dot
@@ -581,6 +586,8 @@ def navi(mod, lines, last_frame, fps, shot_at=None):
             tgt = Vector(face_c)
         if shot in face_shot and w < 0.5:
             tgt = Vector(face_shot[shot])
+        if shot in getattr(mod, "NAVI_SHOT_TGT", {}):
+            tgt = Vector(mod.NAVI_SHOT_TGT[shot])
         e = look(p, tgt)
         e.z += math.radians(6) * math.sin(t * 1.7)
         root.rotation_euler = e
@@ -672,7 +679,7 @@ def desk_props(mod):
             _box(f"{name}_sill", holder, ((x0 + x1) / 2, 0, sill / 2), (x1 - x0, 0.08, sill), blk, 0.004)
         elif kind == "archlamp":                           # desk lamp: pole, short arm, head tilted down, glowing bulb (reference)
             h, arm, tilt = loc[3], loc[4], loc[5]
-            metal = _flat_mat(f"M_{name}", (0.06, 0.035, 0.022), rough=0.35, spec=0.6)
+            metal = _flat_mat(f"M_{name}", (0.07, 0.045, 0.03), rough=0.45, spec=0.4)
             _box(f"{name}_base", holder, (0, 0, 0.01), (0.14, 0.14, 0.02), metal, 0.01)
             _box(f"{name}_pole", holder, (0, 0, h / 2), (0.018, 0.018, h), metal, 0.004)
             a = _box(f"{name}_arm", holder, (-arm / 2, 0, h), (arm, 0.016, 0.016), metal, 0.004)

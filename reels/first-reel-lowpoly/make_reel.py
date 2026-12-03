@@ -37,10 +37,12 @@ def wrap(d, text, maxw):
         else:
             cur = t
     out = out + [cur]
-    if len(out) == 2:                                        # balance two-line captions (no lone last word)
-        ws = text.split()
-        out = min(([" ".join(ws[:k]), " ".join(ws[k:])] for k in range(1, len(ws))),
+    ws = text.split()
+    if len(out) >= 2 and len(ws) > 1:                        # balance into two lines when they fit (no lone word, no extra page)
+        two = min(([" ".join(ws[:k]), " ".join(ws[k:])] for k in range(1, len(ws))),
                   key=lambda r: max(d.textlength(x, font=FONT) for x in r))
+        if len(out) == 2 or max(d.textlength(x, font=FONT) for x in two) <= maxw * 1.12:
+            out = two
     return out
 
 
