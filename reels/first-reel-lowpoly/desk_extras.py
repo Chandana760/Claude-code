@@ -579,6 +579,8 @@ def navi(mod, lines, last_frame, fps, shot_at=None):
         w = ease((t - t_move) / 0.6)
         shot = shot_at.get(f) if shot_at else None
         p = B.copy() if shot in spot_shots else A_shot.get(shot, A).lerp(B, w)
+        if shot in getattr(mod, "NAVI_SHOT_POS", {}):         # cheated spot for one shot (e.g. its close-up)
+            p = Vector(mod.NAVI_SHOT_POS[shot])
         p = p + Vector((0, 0, 0.010 * math.sin(t * 2.4) + 0.025 * math.sin(math.pi * w)))
         root.location = p
         tgt = Vector(face_a).lerp(Vector(face_b), w)

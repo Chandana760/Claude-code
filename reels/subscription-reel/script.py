@@ -34,17 +34,17 @@ STABILITY = {}
 # by her right hand, mug on a notepad + pen in front, orange sticky note, lamp + books by the monitor
 DESK_SHIFT = (0.35, 0.0, 0.0)   # desk spans x -0.50..1.20, y -0.35..0.35: she sits at its centre
 DESK_LAYOUT = {
-  "Monitor":     ((1.03, -0.12), -45, 1.15),   # big, at the front-right corner turned to her (reference)
+  "Monitor":     ((0.95, -0.02), -45, 1.15),   # big, at the front-right corner turned to her (reference)
   "Keyboard":    ((0.36, -0.10), -10, None),   # under her hands: typing (reference)
-  "Mug":         ((0.50, -0.27), None, None),   # in front of the keyboard on the notepad
-  "Mascot_Root": ((0.13, -0.14), None, None),   # left of the keyboard by her right hand (reference)
+  "Mug":         ((0.52, -0.17), None, None),   # in front of the keyboard on the notepad
+  "Mascot_Root": ((0.04, -0.10), None, None),   # left of the keyboard by her right hand (reference)
   "DeskLamp":    ((0.74, 0.40), 105, 2.25),
 }
 DESK_DROP = {}
 DESK_PROPS = {             # name: (kind, (x, y, z) | bokeh spec, rot_z)
-  "Books":  ("books", (1.07, -0.20, 0.75), -35),
-  "Sticky": ("sticky", (0.76, -0.24, 0.75), 12),
-  "Notepad": ("notepad", (0.50, -0.27, 0.75), -8),
+  "Books":  ("books", (1.02, -0.13, 0.75), -35),
+  "Sticky": ("sticky", (0.74, -0.10, 0.75), 12),
+  "Notepad": ("notepad", (0.52, -0.17, 0.75), -8),
   "Panel":  ("panel", (0.35, -0.32, 0.38, 1.66), 0),
   "Glass":  ("glasswall", (0, 1.35, 0, (-1.45, -0.55, 0.35, 1.25, 2.15), (2.05,), (-3.0, 3.0), (0.0, 3.6), 0.62), 0),   # black bars, navy glass
   "ArchLamp": ("archlamp", (1.18, 0.38, 0.75, 0.78, 0.18, 35), 60),   # screen-shot lamp: head over the monitor's top-left, bulb glowing
@@ -65,7 +65,7 @@ SHOT_XFORM = {"screen": {   # screen shot looks down the desk from behind her: m
     "Books": ((1.00, -0.34), 10, None),       # small stack right of the monitor
     "Notepad": ((0.12, -0.27), 80, None),     # bottom right
     "Human_Root": ((0.45, 0.58), None, None)}}   # her hands on the keyboard, arms in from the left
-NAVI_FACE_SHOT = {"screen": (-0.80, -0.14, 1.45)}     # lamp cheated in for the screen shot (reference)
+NAVI_FACE_SHOT = {"screen": (-0.70, -0.14, 1.45)}     # lamp cheated in for the screen shot (reference)
 EXPOSURE = -1.2
 SCREEN_GLOW = 7.0
 MASCOT_ROT_Z = 12
@@ -82,7 +82,7 @@ PUPIL_LINE = {2: (0.0, 0.0), 4: (0.0, 0.0), 6: (0.20, 0.10), 7: (0.20, 0.10), 9:
 SMILE_LINES = [14]          # she smiles at Navi's intro (reference)
 ARM_DROP = (-0.25, 0.10, 0.55)   # tucked against her side, out of frame
 ARM_DROP_SHOTS = []  # near forearm out of frame so one arm reaches the keyboard (reference)
-MASCOT_SHOT_POS = {"screen": (0.36, -0.27)}   # in front of the keyboard, back to camera (reference)   # turns to watch the monitor in the screen shot (back to camera)
+MASCOT_SHOT_POS = {"screen": (0.28, -0.30)}   # in front of the keyboard, back to camera (reference)   # turns to watch the monitor in the screen shot (back to camera)
 RAIN = False
 CITY_GLOW = 4.0
 TYPING = ((-0.11, -0.62, 0.86), (0.14, -0.58, 0.85))   # hands on the keyboard, not folded (reference)
@@ -90,12 +90,13 @@ MAYA_LEGS = True          # seated legs under the desk (wide shots)
 NAVI = True
 NAVI_SCALE = 1.3
 NAVI_EYE_GLOW = 40.0       # eyes glow white (reference)
-NAVI_EDGE_OUT = 0.03        # peeks from behind the monitor's right edge
+NAVI_EDGE_OUT = 0.10        # peeks from behind the monitor's right edge
 NAVI_EDGE_DROP = 0.07
-NAVI_EDGE_FRONT = -0.03   # half hidden behind the monitor edge (reference)
-NAVI_SHOT_SCALE = {"screen": 0.6}   # small, peeking at the monitor edge (reference)
-NAVI_SPOTS = {"float": (0.92, -0.20, 1.52)}
-NAVI_SHOT_TGT = {"wide2": (0.18, -1.90, 1.50)}   # faces the camera when it pops up beside her
+NAVI_EDGE_FRONT = 0.0   # half hidden behind the monitor edge (reference)
+NAVI_SHOT_SCALE = {"screen": 0.6, "navi": 0.72}   # small, peeking at the monitor edge (reference)
+NAVI_SPOTS = {"float": (0.98, -0.20, 1.64)}
+NAVI_SHOT_TGT = {"wide2": (0.14, -2.25, 1.56), "navi": (0.70, -0.65, 1.47)}
+NAVI_SHOT_POS = {"navi": (0.71, -0.24, 1.46)}   # close-up: Navi in front of her, her face soft behind-left (reference)   # faces the camera when it pops up beside her
 NAVI_FACE_C = (0.80, -0.55, 1.46)
 NAVI_FACE_B = (0.30, -1.30, 1.30)    # floats beside her, turned to camera (reference)    # turns to camera for its intro
 SCREEN_DRAW = "account"      # account-settings pages (desk_extras.draw_account)
@@ -112,12 +113,12 @@ SCREEN = [                  # (line, sec, state)
   (13, 0.0, ("account", "subscription", None, "cancelled", "11:59 PM")),
 ]
 CAMS = {
-  "Cam_Wide":   ((0.14, -2.00, 1.50), (0.78, 0.30, 1.08), 30, 2.8),   # her left of centre, monitor at the right edge
+  "Cam_Wide":   ((0.14, -2.30, 1.56), (0.72, 0.30, 1.10), 30, 2.8),   # her left of centre, monitor at the right edge
   "Cam_Human":  ((0.43, -0.62, 1.38), (0.45, 0.50, 1.27), 30, 1.8),  # head and shoulders, window bokeh behind
-  "Cam_Mascot": ((0.15, -0.80, 0.82), (0.18, 0.26, 1.04), 34, 1.6),  # Claude low left, her jacket soft upper right
+  "Cam_Mascot": ((0.07, -0.82, 0.82), (0.12, 0.26, 1.04), 34, 1.6),  # Claude low left, her jacket soft upper right
 }
 EXTRA_CAMS = {
-  "Cam_Screen": ((-0.80, -0.14, 1.45), (1.00, -0.12, 1.12), 38, 2.4, 1.85),
-  "Cam_Wide2":  ((0.14, -1.95, 1.50), (0.78, 0.30, 1.10), 30, 2.8, 2.15),
-  "Cam_Navi":   ((0.84, -0.70, 1.50), (0.87, 0.40, 1.44), 28, 2.8, 0.50),
+  "Cam_Screen": ((-0.70, -0.14, 1.45), (1.00, -0.10, 1.14), 32, 2.4, 1.70),
+  "Cam_Wide2":  ((0.14, -2.25, 1.56), (0.72, 0.30, 1.12), 30, 2.8, 2.45),
+  "Cam_Navi":   ((0.70, -0.65, 1.47), (0.60, 0.40, 1.38), 30, 1.4, 0.41),
 }
