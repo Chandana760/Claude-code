@@ -499,7 +499,7 @@ def _navi_mesh(mod=None):
     for k, x in enumerate((-0.017, 0.017)):
         _box(f"Navi_Eye{k}", eyes, (x, 0, 0), (0.011, 0.003, 0.026), e, 0.002)
     am = bpy.data.meshes.new("Navi_Arrow")              # mouse-pointer arrow under the eyes
-    pts = [(-0.015, 0.015), (0.019, 0.004), (0.004, -0.004), (-0.004, -0.019)]   # navigation arrow, pointing up-left
+    pts = [(0.015, 0.015), (-0.019, 0.004), (-0.004, -0.004), (0.004, -0.019)]   # navigation arrow, pointing up-right (reference)
     bm = bmesh.new()
     vs = [bm.verts.new((x + 0.004, -0.0142, z - 0.020)) for x, z in pts]
     bm.faces.new(vs)
