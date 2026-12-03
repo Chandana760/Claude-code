@@ -527,7 +527,7 @@ def navi(mod, lines, last_frame, fps, shot_at=None):
     n = (scr.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()
     half = max((v - c).dot(ax) for v in vs)
     top = max(v.z for v in vs)
-    A = c + ax * (half + float(getattr(mod, "NAVI_EDGE_OUT", 0.02))) + n * 0.03
+    A = c + ax * (half + float(getattr(mod, "NAVI_EDGE_OUT", 0.02))) + n * float(getattr(mod, "NAVI_EDGE_FRONT", 0.03))
     A.z = top - float(getattr(mod, "NAVI_EDGE_DROP", 0.01))
     B = Vector(spots["float"]) if spots else Vector((0.80, 0.05, 1.36))
     # the monitor can be cheated into another place for a shot (SHOT_XFORM): Navi's peek spot follows it
@@ -670,6 +670,31 @@ def desk_props(mod):
             for k, z in enumerate(zs):
                 _box(f"{name}_h{k}", holder, ((x0 + x1) / 2, 0, z), (x1 - x0, 0.08, 0.045), blk, 0.004)
             _box(f"{name}_sill", holder, ((x0 + x1) / 2, 0, sill / 2), (x1 - x0, 0.08, sill), blk, 0.004)
+        elif kind == "archlamp":                           # desk lamp: pole, short arm, head tilted down, glowing bulb (reference)
+            h, arm, tilt = loc[3], loc[4], loc[5]
+            metal = _flat_mat(f"M_{name}", (0.06, 0.035, 0.022), rough=0.35, spec=0.6)
+            _box(f"{name}_base", holder, (0, 0, 0.01), (0.14, 0.14, 0.02), metal, 0.01)
+            _box(f"{name}_pole", holder, (0, 0, h / 2), (0.018, 0.018, h), metal, 0.004)
+            a = _box(f"{name}_arm", holder, (-arm / 2, 0, h), (arm, 0.016, 0.016), metal, 0.004)
+            import bmesh
+            me = bpy.data.meshes.new(f"{name}_head"); bm = bmesh.new()
+            bmesh.ops.create_cone(bm, cap_ends=False, segments=10, radius1=0.085, radius2=0.03, depth=0.13)
+            bm.to_mesh(me); bm.free()
+            head = bpy.data.objects.new(f"{name}_head", me); bpy.context.scene.collection.objects.link(head)
+            head.parent = holder; head.data.materials.append(metal)
+            head.location = (-arm, 0, h - 0.02)
+            head.rotation_euler = (0, math.radians(tilt), 0)             # opening points down and toward -x
+            for poly in me.polygons: poly.use_smooth = False
+            bulbm = bpy.data.materials.new(f"M_{name}_bulb"); bulbm.use_nodes = True
+            nt = bulbm.node_tree; nt.nodes.clear()
+            o_ = nt.nodes.new("ShaderNodeOutputMaterial"); em = nt.nodes.new("ShaderNodeEmission")
+            em.inputs["Color"].default_value = (1.0, 0.85, 0.6, 1); em.inputs["Strength"].default_value = 40.0
+            nt.links.new(em.outputs[0], o_.inputs["Surface"])
+            off = Vector((-math.sin(math.radians(tilt)), 0, -math.cos(math.radians(tilt)))) * 0.045
+            bulb = _box(f"{name}_bulb", holder, tuple(Vector((-arm, 0, h - 0.02)) + off), (0.05, 0.05, 0.05), bulbm, 0.024)
+            ld = bpy.data.lights.new(f"{name}_light", "POINT"); ld.energy = 25; ld.color = (1.0, 0.62, 0.3); ld.shadow_soft_size = 0.03
+            lo = bpy.data.objects.new(f"{name}_light", ld); bpy.context.scene.collection.objects.link(lo)
+            lo.parent = holder; lo.location = tuple(Vector((-arm, 0, h - 0.02)) + off * 2.2)
         elif kind == "sticky":
             _box(f"{name}_0", holder, (0, 0, 0.002), (0.07, 0.07, 0.004), _flat_mat(f"M_{name}", (0.95, 0.42, 0.12), rough=0.7), 0)
         elif kind == "notepad":
@@ -719,6 +744,14 @@ def desk_layout(mod):
         bpy.context.scene.collection.objects.link(lo)
         lo.location = c + n * 0.03
         lo.rotation_euler = (Vector(target) - lo.location).to_track_quat("-Z", "Y").to_euler()
+    for name, (energy, loc, tgt) in getattr(mod, "LIGHT_SET", {}).items():   # re-aim a set light (e.g. warm key on her face)
+        lo = bpy.data.objects.get(name)
+        if lo:
+            lo.data.energy = energy
+            if loc:
+                lo.location = loc
+            if tgt:
+                lo.rotation_euler = (Vector(tgt) - lo.location).to_track_quat("-Z", "Y").to_euler()
     for name, col in getattr(mod, "LIGHT_COLORS", {}).items():
         if bpy.data.objects.get(name):
             bpy.data.objects[name].data.color = col

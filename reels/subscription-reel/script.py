@@ -33,7 +33,7 @@ STABILITY = {}
 # by her right hand, mug on a notepad + pen in front, orange sticky note, lamp + books by the monitor
 DESK_SHIFT = (0.35, 0.0, 0.0)   # desk spans x -0.50..1.20, y -0.35..0.35: she sits at its centre
 DESK_LAYOUT = {
-  "Monitor":     ((0.93, 0.14), -33, 1.08),
+  "Monitor":     ((0.97, -0.02), -40, 1.15),   # big, at the front-right corner turned to her (reference)
   "Keyboard":    ((0.36, -0.10), -10, None),   # under her hands: typing (reference)
   "Mug":         ((0.50, -0.27), None, None),   # in front of the keyboard on the notepad
   "Mascot_Root": ((0.07, -0.10), None, None),   # left of the keyboard by her right hand (reference)
@@ -46,20 +46,21 @@ DESK_PROPS = {             # name: (kind, (x, y, z) | bokeh spec, rot_z)
   "Notepad": ("notepad", (0.50, -0.27, 0.75), -8),
   "Panel":  ("panel", (0.35, -0.32, 0.38, 1.66), 0),
   "Glass":  ("glasswall", (0, 1.35, 0, (-1.45, -0.55, 0.35, 1.25, 2.15), (2.05,), (-3.0, 3.0), (0.0, 3.6), 0.62), 0),   # black bars, navy glass
+  "ArchLamp": ("archlamp", (1.08, 0.22, 0.75, 0.68, 0.20, 50), 0),   # screen-shot lamp: head over the monitor's top-left, bulb glowing
   "Bokeh":  ("bokeh", (0, 1.75, 0, 46, (-1.2, 1.8), (0.9, 2.4)), 0),
 }
 MONITOR_LIGHT = (30, (1.0, 0.93, 0.85), (0.42, 0.50, 1.40))    # warm-white screen light on her face (reference)
+LIGHT_SET = {"Key_MayaWarm": (260, (0.85, -0.05, 1.58), (0.45, 0.33, 1.38))}   # warm glow on her face from the right (reference)
 LIGHT_COLORS = {"Rim_WindowPurple": (0.55, 0.65, 1.0)}
 SKY_STOPS = [(0.40, (0.030, 0.040, 0.065)), (0.62, (0.022, 0.030, 0.052)), (0.86, (0.012, 0.016, 0.030))]
 MONITOR_MODEL = "reference"
 PROP_COLORS = {"M_WarmWood": (0.040, 0.024, 0.017), "M_WarmWoodDark": (0.022, 0.014, 0.010), "M_LampMetal": (0.10, 0.06, 0.04), "M_MonitorPlastic": (0.012, 0.012, 0.016), "M_Keycaps": (0.05, 0.06, 0.12), "M_KeycapsAccent": (0.08, 0.09, 0.16), "M_KeyboardBase": (0.03, 0.035, 0.06)}
-DESK_HIDE = ["Plant", "Desk_Paper", "StickyNotes", "Wall", "Window_Frame"]   # the whole back is glass (reference)
-SHOT_ONLY = {"DeskLamp": ["screen"]}
+DESK_HIDE = ["Plant", "Desk_Paper", "StickyNotes", "Wall", "Window_Frame", "DeskLamp", "Practical_DeskLamp"]   # the whole back is glass (reference)
+SHOT_ONLY = {"ArchLamp": ["screen"]}
 SHOT_HIDE = {"Mug": ["screen"], "Monitor": ["maya"]}   # clean foreground / no monitor edge in her CU (reference)   # clear foreground in the screen shot
 SHOT_XFORM = {"screen": {   # screen shot looks down the desk from behind her: monitor square, keyboard pointing at it (reference)
     "Monitor": ((1.00, -0.10), -90, None),
     "Keyboard": ((0.36, -0.02), 0, None),
-    "DeskLamp": ((1.20, 0.30), 150, 2.0),      # shade over the monitor's top-left
     "Books": ((1.00, -0.34), 10, None),       # small stack right of the monitor
     "Notepad": ((0.12, -0.27), 80, None),     # bottom right
     "Human_Root": ((0.45, 0.58), None, None)}}   # her hands on the keyboard, arms in from the left
@@ -88,9 +89,10 @@ MAYA_LEGS = True          # seated legs under the desk (wide shots)
 NAVI = True
 NAVI_SCALE = 1.3
 NAVI_EYE_GLOW = 40.0       # eyes glow white (reference)
-NAVI_EDGE_OUT = 0.015       # peeks from behind the monitor's right edge
-NAVI_EDGE_DROP = 0.12
-NAVI_SHOT_SCALE = {"screen": 0.5}   # small, peeking at the monitor edge (reference)
+NAVI_EDGE_OUT = 0.06        # peeks from behind the monitor's right edge
+NAVI_EDGE_DROP = 0.07
+NAVI_EDGE_FRONT = -0.02   # half hidden behind the monitor edge (reference)
+NAVI_SHOT_SCALE = {"screen": 0.6}   # small, peeking at the monitor edge (reference)
 NAVI_SPOTS = {"float": (0.80, -0.04, 1.50)}
 NAVI_FACE_C = (0.80, -0.55, 1.46)
 NAVI_FACE_B = (0.30, -1.30, 1.30)    # floats beside her, turned to camera (reference)    # turns to camera for its intro
@@ -106,9 +108,9 @@ SCREEN = [                  # (line, sec, state)
   (11, 0.0, ("account", "subscription", None, "cancelled", "11:59 PM")),
 ]
 CAMS = {
-  "Cam_Wide":   ((0.05, -1.60, 1.12), (0.66, 0.30, 1.04), 30, 2.8),   # her left of centre, monitor at the right edge
+  "Cam_Wide":   ((0.00, -1.70, 1.14), (0.60, 0.30, 1.02), 31, 2.8),   # her left of centre, monitor at the right edge
   "Cam_Human":  ((0.43, -0.62, 1.38), (0.45, 0.50, 1.27), 30, 1.8),  # head and shoulders, window bokeh behind
-  "Cam_Mascot": ((0.09, -0.76, 0.82), (0.18, 0.30, 1.04), 34, 1.6),  # Claude low left, her jacket soft upper right
+  "Cam_Mascot": ((0.09, -0.76, 0.82), (0.12, 0.30, 1.04), 34, 1.6),  # Claude low left, her jacket soft upper right
 }
 EXTRA_CAMS = {
   "Cam_Screen": ((-0.80, -0.14, 1.45), (1.00, -0.12, 1.12), 38, 2.4, 1.85),
