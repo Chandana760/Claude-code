@@ -621,7 +621,7 @@ def desk_props(mod):
     for name, (kind, loc, rz) in getattr(mod, "DESK_PROPS", {}).items():
         holder = bpy.data.objects.new(name, None)
         bpy.context.scene.collection.objects.link(holder)
-        holder.location, holder.rotation_euler.z = loc[:3], math.radians(rz)
+        holder.location, holder.rotation_euler.z = tuple(loc[:3]), math.radians(rz)
         if kind == "books":
             cols = [(0.85, 0.55, 0.12), (0.18, 0.32, 0.55), (0.80, 0.30, 0.18), (0.25, 0.45, 0.35)]
             z = 0
@@ -645,6 +645,10 @@ def desk_props(mod):
                 sz = rr.uniform(0.025, 0.05)
                 _box(f"{name}_{k}", holder, (rr.uniform(x0, x1), rr.uniform(-0.1, 0.4), rr.uniform(z0, z1)), (sz, 0.01, sz * 1.3),
                      mats[k % 3] if rr.random() > 0.25 else mats[1], 0)
+        elif kind == "panel":                              # dark modesty panel under the desk front (reference)
+            w = loc[3] if len(loc) > 3 else 1.6
+            holder.location = loc[:3]
+            _box(f"{name}_0", holder, (0, 0, 0), (w, 0.02, 0.64), _flat_mat(f"M_{name}", (0.035, 0.025, 0.022), rough=0.8, spec=0.2), 0.004)
         elif kind == "sticky":
             _box(f"{name}_0", holder, (0, 0, 0.002), (0.07, 0.07, 0.004), _flat_mat(f"M_{name}", (0.95, 0.42, 0.12), rough=0.7), 0)
         elif kind == "notepad":

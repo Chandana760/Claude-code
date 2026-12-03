@@ -657,7 +657,11 @@ def animate():
         desk_extras.navi(emod, LINES, LAST_FRAME, FPS, SHOT_AT)
     global head_turn
     head_turn = getattr(mod, "HEAD_SHOT_ROT", {}) if os.path.exists(sp) else {}
-    for name, shots in (getattr(mod, "SHOT_ONLY", {}) if os.path.exists(sp) else {}).items():
+    only = dict(getattr(mod, "SHOT_ONLY", {}) if os.path.exists(sp) else {})
+    all_shots = {sh for _, sh in segs}
+    for name, shots in (getattr(mod, "SHOT_HIDE", {}) if os.path.exists(sp) else {}).items():
+        only[name] = [sh for sh in all_shots if sh not in shots]       # hidden in these shots only
+    for name, shots in only.items():
         root_ob = bpy.data.objects.get(name)                # prop seen only in some shots (cheated in, like the reference)
         if not root_ob:
             continue
