@@ -33,10 +33,10 @@ STABILITY = {}
 # by her right hand, mug on a notepad + pen in front, orange sticky note, lamp + books by the monitor
 DESK_SHIFT = (0.35, 0.0, 0.0)   # desk spans x -0.50..1.20, y -0.35..0.35: she sits at its centre
 DESK_LAYOUT = {
-  "Monitor":     ((0.97, -0.02), -40, 1.15),   # big, at the front-right corner turned to her (reference)
+  "Monitor":     ((1.08, -0.12), -48, 1.15),   # big, at the front-right corner turned to her (reference)
   "Keyboard":    ((0.36, -0.10), -10, None),   # under her hands: typing (reference)
   "Mug":         ((0.50, -0.27), None, None),   # in front of the keyboard on the notepad
-  "Mascot_Root": ((0.07, -0.10), None, None),   # left of the keyboard by her right hand (reference)
+  "Mascot_Root": ((0.13, -0.14), None, None),   # left of the keyboard by her right hand (reference)
   "DeskLamp":    ((0.74, 0.40), 105, 2.25),
 }
 DESK_DROP = {}
@@ -46,11 +46,11 @@ DESK_PROPS = {             # name: (kind, (x, y, z) | bokeh spec, rot_z)
   "Notepad": ("notepad", (0.50, -0.27, 0.75), -8),
   "Panel":  ("panel", (0.35, -0.32, 0.38, 1.66), 0),
   "Glass":  ("glasswall", (0, 1.35, 0, (-1.45, -0.55, 0.35, 1.25, 2.15), (2.05,), (-3.0, 3.0), (0.0, 3.6), 0.62), 0),   # black bars, navy glass
-  "ArchLamp": ("archlamp", (1.08, 0.22, 0.75, 0.68, 0.20, 50), 0),   # screen-shot lamp: head over the monitor's top-left, bulb glowing
+  "ArchLamp": ("archlamp", (1.20, 0.27, 0.75, 0.80, 0.18, 50), 0),   # screen-shot lamp: head over the monitor's top-left, bulb glowing
   "Bokeh":  ("bokeh", (0, 1.75, 0, 46, (-1.2, 1.8), (0.9, 2.4)), 0),
 }
 MONITOR_LIGHT = (30, (1.0, 0.93, 0.85), (0.42, 0.50, 1.40))    # warm-white screen light on her face (reference)
-LIGHT_SET = {"Key_MayaWarm": (260, (0.85, -0.05, 1.58), (0.45, 0.33, 1.38))}   # warm glow on her face from the right (reference)
+LIGHT_SET = {"Key_MayaWarm": (45, None, None), "Screen_Glow": (12, None, None)}   # soft: no strong screen light on her face   # warm glow on her face from the right (reference)
 LIGHT_COLORS = {"Rim_WindowPurple": (0.55, 0.65, 1.0)}
 SKY_STOPS = [(0.40, (0.030, 0.040, 0.065)), (0.62, (0.022, 0.030, 0.052)), (0.86, (0.012, 0.016, 0.030))]
 MONITOR_MODEL = "reference"
@@ -93,7 +93,7 @@ NAVI_EDGE_OUT = 0.06        # peeks from behind the monitor's right edge
 NAVI_EDGE_DROP = 0.07
 NAVI_EDGE_FRONT = -0.02   # half hidden behind the monitor edge (reference)
 NAVI_SHOT_SCALE = {"screen": 0.6}   # small, peeking at the monitor edge (reference)
-NAVI_SPOTS = {"float": (0.80, -0.04, 1.50)}
+NAVI_SPOTS = {"float": (0.76, -0.06, 1.42)}
 NAVI_FACE_C = (0.80, -0.55, 1.46)
 NAVI_FACE_B = (0.30, -1.30, 1.30)    # floats beside her, turned to camera (reference)    # turns to camera for its intro
 SCREEN_DRAW = "account"      # account-settings pages (desk_extras.draw_account)
@@ -108,12 +108,12 @@ SCREEN = [                  # (line, sec, state)
   (11, 0.0, ("account", "subscription", None, "cancelled", "11:59 PM")),
 ]
 CAMS = {
-  "Cam_Wide":   ((0.00, -1.70, 1.14), (0.60, 0.30, 1.02), 31, 2.8),   # her left of centre, monitor at the right edge
+  "Cam_Wide":   ((-0.05, -1.85, 1.45), (0.62, 0.30, 0.98), 40, 2.8),   # her left of centre, monitor at the right edge
   "Cam_Human":  ((0.43, -0.62, 1.38), (0.45, 0.50, 1.27), 30, 1.8),  # head and shoulders, window bokeh behind
-  "Cam_Mascot": ((0.09, -0.76, 0.82), (0.12, 0.30, 1.04), 34, 1.6),  # Claude low left, her jacket soft upper right
+  "Cam_Mascot": ((0.15, -0.80, 0.82), (0.18, 0.26, 1.04), 34, 1.6),  # Claude low left, her jacket soft upper right
 }
 EXTRA_CAMS = {
   "Cam_Screen": ((-0.80, -0.14, 1.45), (1.00, -0.12, 1.12), 38, 2.4, 1.85),
-  "Cam_Wide2":  ((0.20, -1.15, 1.20), (0.52, 0.30, 1.12), 27, 2.4, 1.55),
+  "Cam_Wide2":  ((-0.04, -1.80, 1.45), (0.62, 0.30, 1.00), 40, 2.8, 2.05),
   "Cam_Navi":   ((0.80, -0.55, 1.46), (0.66, 0.55, 1.42), 28, 2.8, 0.52),
 }
