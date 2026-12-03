@@ -51,24 +51,29 @@ MONITOR_MODEL = "reference"
 PROP_COLORS = {"M_LampMetal": (0.10, 0.06, 0.04), "M_MonitorPlastic": (0.012, 0.012, 0.016), "M_Keycaps": (0.05, 0.06, 0.12), "M_KeycapsAccent": (0.08, 0.09, 0.16), "M_KeyboardBase": (0.03, 0.035, 0.06)}
 DESK_HIDE = ["Plant", "Desk_Paper", "StickyNotes"]
 SHOT_ONLY = {"DeskLamp": ["screen"]}
-SHOT_HIDE = {"Mug": ["screen"], "Notepad": ["screen"]}   # clear foreground in the screen shot
-SHOT_XFORM = {"screen": {"Monitor": ((0.98, 0.10), -90, None),      # turned to face her keyboard (reference cheat)
-                         "DeskLamp": ((1.05, 0.46), 60, 1.8)}}   # lamp left of the monitor, shade visible (reference)
-NAVI_FACE_SHOT = {"screen": (-0.45, -0.40, 1.20)}     # lamp cheated in for the screen shot (reference)
+SHOT_HIDE = {"Mug": ["screen"], "Notepad": ["screen"], "Monitor": ["maya"]}   # clean foreground / no monitor edge in her CU (reference)   # clear foreground in the screen shot
+SHOT_XFORM = {"screen": {   # screen shot over her right shoulder, monitor square to camera (reference cheat)
+    "Monitor": ((0.36, -0.27), -139, None),
+    "DeskLamp": ((0.72, -0.28), 300, 2.0),     # shade over the monitor's top-left
+    "Books": ((0.14, -0.29), -30, None)}}   # lamp left of the monitor, shade visible (reference)
+NAVI_FACE_SHOT = {"screen": (-0.43, 0.63, 1.25)}     # lamp cheated in for the screen shot (reference)
 EXPOSURE = -1.2
 SCREEN_GLOW = 7.0
 MASCOT_ROT_Z = 12
-MASCOT_SHOT_ROT = {"screen": 139}   # faces the monitor: watching the screen with her
+MASCOT_SHOT_ROT = {"screen": 15}   # faces the monitor: watching the screen with her
 HEAD_SHOT_ROT = {}
 # per-line look (reference): head (nod, tilt, turn +right/to the monitor) and gaze (yaw +right, up)
-_SCR = (0.04, 0.0, 0.42)
-HEAD_LINE_ROT = {2: (0.06, 0.0, 0.45), 4: (0.08, 0.0, -0.12), 5: _SCR, 6: (-0.10, 0.0, 0.40), 7: _SCR, 8: _SCR,
-                 9: (0.06, 0.0, 0.45), 10: _SCR, 11: (0.06, 0.0, 0.45), 12: _SCR, 13: (-0.10, 0.0, 0.22), 14: (-0.10, 0.0, 0.30)}
-PUPIL_LINE = {2: (0.22, 0.0), 4: (-0.20, -0.08), 5: (0.20, 0.05), 6: (0.15, 0.22), 7: (0.22, 0.0), 8: (0.22, 0.0),
+_F = 0.15                      # head turn that reads as facing the camera in her CU
+_SCR = (0.04, 0.0, _F + 0.05)  # face stays front, only the eyes look at the screen (reference)
+HEAD_LINE_ROT = {i: (0.0, 0.0, _F) for i in range(16)}
+HEAD_LINE_ROT.update({2: _SCR, 4: (0.06, 0.0, _F - 0.06), 5: _SCR, 6: (-0.06, 0.0, _F + 0.05), 7: _SCR, 8: _SCR,
+                      9: _SCR, 10: _SCR, 11: _SCR, 12: _SCR, 13: (-0.08, 0.0, _F), 14: (-0.08, 0.0, _F + 0.10)})
+PUPIL_LINE = {2: (0.22, 0.0), 4: (-0.15, -0.10), 5: (0.20, 0.05), 6: (0.15, 0.22), 7: (0.22, 0.0), 8: (0.22, 0.0),
               9: (0.22, 0.0), 10: (0.22, 0.0), 11: (0.22, 0.0), 12: (0.22, 0.0), 13: (0.18, 0.22), 14: (0.15, 0.15)}
 SMILE_LINES = [14]          # she smiles at Navi's intro (reference)
+ARM_DROP = (-0.25, 0.10, 0.55)   # tucked against her side, out of frame
 ARM_DROP_SHOTS = ["screen"]  # near forearm out of frame so one arm reaches the keyboard (reference)
-MASCOT_SHOT_POS = {"screen": (0.70, -0.24)}   # in front of the keyboard, back to camera (reference)   # turns to watch the monitor in the screen shot (back to camera)
+MASCOT_SHOT_POS = {"screen": (0.12, -0.20)}   # in front of the keyboard, back to camera (reference)   # turns to watch the monitor in the screen shot (back to camera)
 RAIN = False
 CITY_GLOW = 4.0
 TYPING = ((-0.11, -0.62, 0.86), (0.14, -0.58, 0.85))   # hands on the keyboard, not folded (reference)
@@ -79,7 +84,7 @@ NAVI_EYE_GLOW = 40.0       # eyes glow white (reference)
 NAVI_EDGE_OUT = 0.0        # peeks from behind the monitor's right edge
 NAVI_EDGE_DROP = 0.09
 NAVI_SPOTS = {"float": (0.80, -0.04, 1.50)}
-NAVI_FACE_C = (0.78, -0.45, 1.52)
+NAVI_FACE_C = (0.80, -0.55, 1.46)
 NAVI_FACE_B = (0.30, -1.30, 1.30)    # floats beside her, turned to camera (reference)    # turns to camera for its intro
 SCREEN_DRAW = "account"      # account-settings pages (desk_extras.draw_account)
 SCREEN = [                  # (line, sec, state)
@@ -95,12 +100,12 @@ SCREEN = [                  # (line, sec, state)
   (14, 0.0, ("account", "subscription", None, "cancelled", "11:59 PM")),
 ]
 CAMS = {
-  "Cam_Wide":   ((0.36, -1.62, 1.14), (0.40, 0.30, 1.02), 30, 2.8),
-  "Cam_Human":  ((0.41, -0.60, 1.34), (0.44, 0.50, 1.38), 38, 1.8),
-  "Cam_Mascot": ((0.05, -0.58, 0.84), (0.15, 0.10, 0.92), 42, 1.4),
+  "Cam_Wide":   ((0.22, -1.30, 1.10), (0.40, 0.30, 1.04), 32, 2.8),
+  "Cam_Human":  ((0.43, -0.58, 1.40), (0.45, 0.50, 1.36), 36, 1.8),
+  "Cam_Mascot": ((0.24, -1.00, 0.81), (0.09, -0.10, 0.87), 55, 1.6),
 }
 EXTRA_CAMS = {
-  "Cam_Screen": ((-0.45, -0.40, 1.20), (0.98, 0.02, 1.00), 30, 2.4, 1.35),
-  "Cam_Wide2":  ((0.32, -1.36, 1.24), (0.46, 0.30, 1.12), 27, 2.4, 1.58),
-  "Cam_Navi":   ((0.78, -0.45, 1.52), (0.66, 0.55, 1.45), 30, 2.8, 0.42),
+  "Cam_Screen": ((-0.43, 0.63, 1.25), (0.375, -0.26, 1.00), 28, 2.4, 1.20),
+  "Cam_Wide2":  ((0.26, -1.10, 1.22), (0.44, 0.30, 1.12), 24, 2.4, 1.50),
+  "Cam_Navi":   ((0.80, -0.55, 1.46), (0.66, 0.55, 1.42), 28, 2.8, 0.52),
 }

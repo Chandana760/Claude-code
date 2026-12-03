@@ -33,6 +33,18 @@ EP_DIR = os.path.abspath(_argv[_argv.index("--ep") + 1]) if "--ep" in _argv else
     os.path.normpath(os.path.join(HERE, "..", "first-reel"))
 
 
+
+def all_fcurves(action):
+    """F-curves of an action, for both legacy and layered (Blender 4.4+) actions."""
+    if action is None:
+        return []
+    fcs = list(getattr(action, "fcurves", []) or [])
+    for layer in getattr(action, "layers", []):
+        for strip in layer.strips:
+            for cb in getattr(strip, "channelbags", []):
+                fcs += list(cb.fcurves)
+    return fcs
+
 def arg(name, default=None):
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     return argv[argv.index(name) + 1] if name in argv and argv.index(name) + 1 < len(argv) else default
@@ -663,7 +675,7 @@ def animate():
                 ob.location, ob.rotation_euler.z, ob.scale = base
             for path in ("location", "rotation_euler", "scale"):
                 ob.keyframe_insert(path, frame=start)
-        for fc in getattr(ob.animation_data.action, "fcurves", []):
+        for fc in all_fcurves(ob.animation_data.action):
             for kp in fc.keyframe_points:
                 kp.interpolation = "CONSTANT"
         ob.location, ob.rotation_euler.z, ob.scale = base
@@ -688,7 +700,7 @@ def animate():
         root_ob = bpy.data.objects.get(name)                # prop seen only in some shots (cheated in, like the reference)
         if not root_ob:
             continue
-        obs = [root_ob] + list(root_ob.children_recursive)
+        obs = [o for o in [root_ob] + list(root_ob.children_recursive) if not o.hide_render]   # leave parts hidden by design alone
         if name == "DeskLamp" and bpy.data.objects.get("Practical_DeskLamp"):
             obs.append(bpy.data.objects["Practical_DeskLamp"])
         prev = None
@@ -970,7 +982,7 @@ def animate():
                brows, head, root, eyes):
         ad = ob.animation_data
         if ad and ad.action:
-            for fc in getattr(ad.action, "fcurves", []):
+            for fc in all_fcurves(ad.action):
                 for kp in fc.keyframe_points:
                     kp.interpolation = "LINEAR"
 

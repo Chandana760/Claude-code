@@ -22,6 +22,18 @@ SANS = "/usr/share/fonts/opentype/inter/Inter-Regular.otf"
 SANS_B = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 
 
+
+def all_fcurves(action):
+    """F-curves of an action, for both legacy and layered (Blender 4.4+) actions."""
+    if action is None:
+        return []
+    fcs = list(getattr(action, "fcurves", []) or [])
+    for layer in getattr(action, "layers", []):
+        for strip in layer.strips:
+            for cb in getattr(strip, "channelbags", []):
+                fcs += list(cb.fcurves)
+    return fcs
+
 def _font(path, size, cache={}):
     from PIL import ImageFont
     key = (path, size)
@@ -587,7 +599,7 @@ def navi(mod, lines, last_frame, fps, shot_at=None):
         glow.energy = (0.4 + 0.8 * e_) * pop
         glow.keyframe_insert("energy", frame=f)
     for ob in (root, eyes):
-        for fc in getattr(ob.animation_data.action, "fcurves", []):
+        for fc in all_fcurves(ob.animation_data.action):
             for kp in fc.keyframe_points:
                 kp.interpolation = "LINEAR"
 
@@ -758,6 +770,8 @@ def extra_cams(mod):
         sc["site_x"] = mod.SITE_X
     if getattr(mod, "SCREEN_GLOW", None):
         sc["screen_glow"] = mod.SCREEN_GLOW
+    if getattr(mod, "ARM_DROP", None):
+        sc["arm_drop"] = list(mod.ARM_DROP)
     if getattr(mod, "TYPING", None):
         sc["typing"] = [list(p) for p in mod.TYPING]
     if getattr(mod, "CHIN_HOLD", False):
