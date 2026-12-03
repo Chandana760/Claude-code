@@ -446,14 +446,14 @@ def draw_account(page, highlight, modal, clock):
 
 
 # ------------------------------------------------------------------ Navi (guide character)
-def _navi_mesh():
+def _navi_mesh(mod=None):
     import bmesh
     mats = {"body": _flat_mat("M_Navi", (0.62, 0.13, 0.035), rough=0.5, spec=0.35),
             "eye": bpy.data.materials.new("M_NaviEye"), "arrow": _flat_mat("M_NaviArrow", (0.02, 0.02, 0.025), rough=0.5)}
     e = mats["eye"]; e.use_nodes = True
     nt = e.node_tree; nt.nodes.clear()
     o = nt.nodes.new("ShaderNodeOutputMaterial"); em = nt.nodes.new("ShaderNodeEmission")
-    em.inputs["Color"].default_value = (1, 0.97, 0.92, 1); em.inputs["Strength"].default_value = 6.0
+    em.inputs["Color"].default_value = (1, 0.97, 0.92, 1); em.inputs["Strength"].default_value = float(getattr(mod, "NAVI_EYE_GLOW", 6.0))
     nt.links.new(em.outputs[0], o.inputs["Surface"])
     b = mats["body"]
     bs = next(n for n in b.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
@@ -482,9 +482,9 @@ def _navi_mesh():
     for k, x in enumerate((-0.017, 0.017)):
         _box(f"Navi_Eye{k}", eyes, (x, 0, 0), (0.011, 0.003, 0.026), e, 0.002)
     am = bpy.data.meshes.new("Navi_Arrow")              # mouse-pointer arrow under the eyes
-    pts = [(0, 0), (0.0, -0.026), (0.007, -0.019), (0.012, -0.029), (0.016, -0.027), (0.011, -0.017), (0.020, -0.017)]
+    pts = [(-0.015, 0.015), (0.019, 0.004), (0.004, -0.004), (-0.004, -0.019)]   # navigation arrow, pointing up-left
     bm = bmesh.new()
-    vs = [bm.verts.new((x - 0.008, -0.0142, z - 0.006)) for x, z in pts]
+    vs = [bm.verts.new((x + 0.004, -0.0142, z - 0.020)) for x, z in pts]
     bm.faces.new(vs)
     bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.0015)
     bm.to_mesh(am); bm.free()
@@ -506,7 +506,7 @@ def navi(mod, lines, last_frame, fps):
     bobs and glows while it talks, then floats out beside her face for the ending (NAVI_SPOTS)."""
     if not getattr(mod, "NAVI", False):
         return
-    root, eyes, glow = _navi_mesh()
+    root, eyes, glow = _navi_mesh(mod)
     spots = getattr(mod, "NAVI_SPOTS", None)
     scr = bpy.data.objects["Monitor_Screen"]
     vs = [scr.matrix_world @ Vector(c) for c in scr.bound_box]
@@ -515,8 +515,8 @@ def navi(mod, lines, last_frame, fps):
     n = (scr.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()
     half = max((v - c).dot(ax) for v in vs)
     top = max(v.z for v in vs)
-    A = c + ax * (half + 0.02) + n * 0.03
-    A.z = top - 0.01
+    A = c + ax * (half + float(getattr(mod, "NAVI_EDGE_OUT", 0.02))) + n * 0.03
+    A.z = top - float(getattr(mod, "NAVI_EDGE_DROP", 0.01))
     B = Vector(spots["float"]) if spots else Vector((0.80, 0.05, 1.36))
     face_a = getattr(mod, "NAVI_FACE_A", (0.30, -0.40, 1.05))
     face_b = getattr(mod, "NAVI_FACE_B", (0.45, 0.50, 1.36))

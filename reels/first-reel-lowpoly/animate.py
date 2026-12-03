@@ -632,6 +632,8 @@ def animate():
             SHOT_AT[fr] = shot
     shot_turn = getattr(mod, "MASCOT_SHOT_ROT", {}) if os.path.exists(sp) else {}
     shot_pos = getattr(mod, "MASCOT_SHOT_POS", {}) if os.path.exists(sp) else {}
+    global head_turn
+    head_turn = getattr(mod, "HEAD_SHOT_ROT", {}) if os.path.exists(sp) else {}
     for name, shots in (getattr(mod, "SHOT_ONLY", {}) if os.path.exists(sp) else {}).items():
         root_ob = bpy.data.objects.get(name)                # prop seen only in some shots (cheated in, like the reference)
         if not root_ob:
@@ -816,7 +818,8 @@ def animate():
         brows.location = brow_base + Vector((0, 0, brow_dz))
         brows.keyframe_insert("location", index=2, frame=f)
         # resting pose like the reference: head turned a little and tipped down
-        head.rotation_euler = (hx + 0.07 + pose_off[0], hy + 0.06 + pose_off[1], hz - 0.12 + pose_off[2])
+        ht = head_turn.get(SHOT_AT.get(f), (0.0, 0.0, 0.0))     # per-shot look (e.g. at the monitor)
+        head.rotation_euler = (hx + 0.07 + pose_off[0] + ht[0], hy + 0.06 + pose_off[1] + ht[1], hz - 0.12 + pose_off[2] + ht[2])
         head.keyframe_insert("rotation_euler", frame=f)
 
         # ---------------- Claude mascot ----------------

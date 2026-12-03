@@ -31,10 +31,10 @@ STABILITY = {}
 DESK_SHIFT = (0.35, 0.0, 0.0)   # desk spans x -0.50..1.20, y -0.35..0.35: she sits at its centre
 DESK_LAYOUT = {
   "Monitor":     ((0.93, 0.13), -45, 1.05),
-  "Keyboard":    ((0.50, 0.02), -8, None),
+  "Keyboard":    ((0.41, 0.15), -4, None),     # under her hands: typing
   "Mug":         ((0.36, -0.15), None, None),
   "Mascot_Root": ((0.07, 0.00), None, None),     # right by her right hand (reference)
-  "DeskLamp":    ((0.68, 0.45), 150, 2.25),
+  "DeskLamp":    ((0.74, 0.40), 105, 2.25),
 }
 DESK_DROP = {}
 DESK_PROPS = {             # name: (kind, (x, y, z) | bokeh spec, rot_z)
@@ -47,19 +47,23 @@ MONITOR_LIGHT = (30, (1.0, 0.93, 0.85), (0.42, 0.50, 1.40))    # warm-white scre
 LIGHT_COLORS = {"Rim_WindowPurple": (0.55, 0.65, 1.0)}
 SKY_STOPS = [(0.40, (0.030, 0.040, 0.065)), (0.62, (0.022, 0.030, 0.052)), (0.86, (0.012, 0.016, 0.030))]
 MONITOR_MODEL = "reference"
-PROP_COLORS = {"M_MonitorPlastic": (0.012, 0.012, 0.016), "M_Keycaps": (0.05, 0.06, 0.12), "M_KeycapsAccent": (0.08, 0.09, 0.16), "M_KeyboardBase": (0.03, 0.035, 0.06)}
+PROP_COLORS = {"M_LampMetal": (0.10, 0.06, 0.04), "M_MonitorPlastic": (0.012, 0.012, 0.016), "M_Keycaps": (0.05, 0.06, 0.12), "M_KeycapsAccent": (0.08, 0.09, 0.16), "M_KeyboardBase": (0.03, 0.035, 0.06)}
 DESK_HIDE = ["Plant", "Desk_Paper", "StickyNotes"]
 SHOT_ONLY = {"DeskLamp": ["screen"]}     # lamp cheated in for the screen shot (reference)
 EXPOSURE = -1.2
 SCREEN_GLOW = 7.0
 MASCOT_ROT_Z = 12
 MASCOT_SHOT_ROT = {"screen": 135}
+HEAD_SHOT_ROT = {"wide2": (0.0, 0.0, 0.55)}   # she looks at the monitor (reference)
 MASCOT_SHOT_POS = {"screen": (0.58, -0.22)}   # in front of the keyboard, back to camera (reference)   # turns to watch the monitor in the screen shot (back to camera)
 RAIN = False
 CITY_GLOW = 4.0
 MAYA_LEGS = True          # seated legs under the desk (wide shots)
 NAVI = True
 NAVI_SCALE = 1.3
+NAVI_EYE_GLOW = 40.0       # eyes glow white (reference)
+NAVI_EDGE_OUT = 0.0        # peeks from behind the monitor's right edge
+NAVI_EDGE_DROP = 0.09
 NAVI_SPOTS = {"float": (0.80, -0.04, 1.50)}
 NAVI_FACE_C = (0.95, -0.45, 1.56)
 NAVI_FACE_B = (0.30, -1.30, 1.30)    # floats beside her, turned to camera (reference)    # turns to camera for its intro
@@ -83,6 +87,6 @@ CAMS = {
 }
 EXTRA_CAMS = {
   "Cam_Screen": ((0.20, -0.62, 1.06), (0.95, 0.13, 1.10), 25, 2.4, 1.02),
-  "Cam_Wide2":  ((0.15, -1.30, 1.28), (0.62, 0.30, 1.22), 34, 2.4, 1.6),
+  "Cam_Wide2":  ((0.32, -1.36, 1.24), (0.46, 0.30, 1.12), 27, 2.4, 1.58),
   "Cam_Navi":   ((0.95, -0.45, 1.56), (0.70, 0.20, 1.42), 30, 2.8, 0.38),
 }
