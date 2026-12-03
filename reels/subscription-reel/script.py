@@ -34,7 +34,7 @@ STABILITY = {}
 # by her right hand, mug on a notepad + pen in front, orange sticky note, lamp + books by the monitor
 DESK_SHIFT = (0.35, 0.0, 0.0)   # desk spans x -0.50..1.20, y -0.35..0.35: she sits at its centre
 DESK_LAYOUT = {
-  "Monitor":     ((1.08, 0.02), -72, 1.15),   # big, at the front-right corner turned to her (reference)
+  "Monitor":     ((1.12, 0.08), -72, 1.40),   # big, at the front-right corner turned to her (reference)
   "Keyboard":    ((0.36, -0.10), -10, None),   # under her hands: typing (reference)
   "Mug":         ((0.68, -0.22), None, None),   # in front of the keyboard on the notepad
   "Mascot_Root": ((0.20, -0.22), None, None),   # left of the keyboard by her right hand (reference)
@@ -42,8 +42,8 @@ DESK_LAYOUT = {
 }
 DESK_DROP = {}
 DESK_PROPS = {             # name: (kind, (x, y, z) | bokeh spec, rot_z)
-  "Books":  ("books", (1.18, -0.24, 0.75), -35),
-  "Sticky": ("sticky", (0.86, -0.20, 0.75), 12),
+  "Books":  ("books", (1.02, -0.08, 0.75), -35),
+  "Sticky": ("sticky", (0.86, -0.12, 0.75), 12),
   "Notepad": ("notepad", (0.68, -0.22, 0.75), -8),
   "Panel":  ("panel", (0.35, -0.32, 0.38, 1.66), 0),
   "Glass":  ("glasswall", (0, 1.35, 0, (-1.45, -0.55, 0.35, 1.25, 2.15), (2.05,), (-3.0, 3.0), (0.0, 3.6), 0.62), 0),   # black bars, navy glass
@@ -60,13 +60,13 @@ DESK_HIDE = ["Plant", "Desk_Paper", "StickyNotes", "Wall", "Window_Frame", "Desk
 SHOT_ONLY = {"ArchLamp": ["screen"]}
 SHOT_HIDE = {"Mug": ["screen"], "Monitor": ["maya"]}   # clean foreground / no monitor edge in her CU (reference)   # clear foreground in the screen shot
 SHOT_XFORM = {"screen": {   # screen shot looks down the desk from behind her: monitor square, keyboard pointing at it (reference)
-    "Monitor": ((1.00, -0.10), -90, None),
+    "Monitor": ((1.00, -0.10), -90, 1.15),
     "Keyboard": ((0.36, -0.02), 0, None),
     "Books": ((1.00, -0.34), 10, None),       # small stack right of the monitor
     "Notepad": ((0.12, -0.27), 80, None),     # bottom right
     "Human_Root": ((0.45, 0.58), None, None)}}   # her hands on the keyboard, arms in from the left
 NAVI_FACE_SHOT = {"screen": (-0.70, -0.14, 1.45)}     # lamp cheated in for the screen shot (reference)
-EXPOSURE = -1.2
+EXPOSURE = -0.85
 SCREEN_GLOW = 7.0
 MASCOT_ROT_Z = 12
 MASCOT_SHOT_ROT = {"screen": 90, "claude": 0}   # faces the monitor: watching the screen with her
@@ -94,8 +94,8 @@ NAVI_EDGE_OUT = 0.10        # peeks from behind the monitor's right edge
 NAVI_EDGE_DROP = 0.07
 NAVI_EDGE_FRONT = 0.0   # half hidden behind the monitor edge (reference)
 NAVI_SHOT_SCALE = {"screen": 0.6, "navi": 0.72}   # small, peeking at the monitor edge (reference)
-NAVI_SPOTS = {"float": (0.86, -0.30, 1.50)}
-NAVI_SHOT_TGT = {"wide2": (0.42, -1.68, 1.45), "navi": (0.70, -0.65, 1.47)}
+NAVI_SPOTS = {"float": (1.00, -0.18, 1.70)}
+NAVI_SHOT_TGT = {"wide2": (0.36, -1.73, 1.45), "navi": (0.70, -0.65, 1.47)}
 NAVI_SHOT_POS = {"navi": (0.71, -0.24, 1.46)}   # close-up: Navi in front of her, her face soft behind-left (reference)   # faces the camera when it pops up beside her
 NAVI_FACE_C = (0.80, -0.55, 1.46)
 NAVI_FACE_B = (0.30, -1.30, 1.30)    # floats beside her, turned to camera (reference)    # turns to camera for its intro
@@ -113,12 +113,12 @@ SCREEN = [                  # (line, sec, state)
   (13, 0.0, ("account", "subscription", None, "cancelled", "11:59 PM")),
 ]
 CAMS = {
-  "Cam_Wide":   ((0.42, -1.70, 1.45), (0.62, 0.30, 1.06), 28, 2.8),   # her left of centre, monitor at the right edge
+  "Cam_Wide":   ((0.36, -1.75, 1.45), (0.60, 0.30, 1.10), 28, 2.8),   # her left of centre, monitor at the right edge
   "Cam_Human":  ((0.43, -0.62, 1.38), (0.45, 0.50, 1.27), 30, 1.8),  # head and shoulders, window bokeh behind
   "Cam_Mascot": ((0.15, -0.92, 0.82), (0.21, 0.16, 1.04), 34, 1.6),  # Claude low left, her jacket soft upper right
 }
 EXTRA_CAMS = {
-  "Cam_Screen": ((-0.70, -0.14, 1.45), (1.00, -0.10, 1.14), 32, 2.4, 1.70),
-  "Cam_Wide2":  ((0.42, -1.68, 1.45), (0.62, 0.30, 1.08), 28, 2.8, 1.90),
+  "Cam_Screen": ((-0.70, -0.14, 1.45), (1.00, -0.10, 1.16), 32, 2.4, 1.70),
+  "Cam_Wide2":  ((0.36, -1.73, 1.45), (0.60, 0.30, 1.12), 28, 2.8, 1.95),
   "Cam_Navi":   ((0.70, -0.65, 1.47), (0.60, 0.40, 1.38), 30, 1.4, 0.41),
 }
