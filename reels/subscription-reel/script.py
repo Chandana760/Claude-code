@@ -73,7 +73,7 @@ HEAD_SHOT_ROT = {}
 _F = 0.15                      # head turn that reads as facing the camera in her CU
 _SCR = (0.04, 0.0, _F + 0.05)  # face stays front, only the eyes look at the screen (reference)
 HEAD_LINE_ROT = {i: (0.0, 0.0, 0.30) for i in range(15)}
-HEAD_LINE_ROT.update({2: (0.0, 0.0, 0.40), 4: (0.04, 0.0, 0.30), 6: (-0.05, 0.0, 0.45), 8: (0.04, 0.0, 0.40),
+HEAD_LINE_ROT.update({2: (0.0, 0.0, 0.50), 4: (0.04, 0.0, 0.30), 6: (-0.05, 0.0, 0.45), 8: (0.04, 0.0, 0.40),
                       10: (0.04, 0.0, 0.40), 12: (-0.08, 0.0, 0.30), 13: (-0.08, 0.0, 0.40)})
 PUPIL_LINE = {2: (0.0, 0.0), 4: (0.0, 0.0), 6: (0.20, 0.10), 8: (-0.05, -0.05), 10: (-0.05, -0.05),
               12: (0.18, 0.22), 13: (0.15, 0.15)}
@@ -88,8 +88,9 @@ MAYA_LEGS = True          # seated legs under the desk (wide shots)
 NAVI = True
 NAVI_SCALE = 1.3
 NAVI_EYE_GLOW = 40.0       # eyes glow white (reference)
-NAVI_EDGE_OUT = 0.0        # peeks from behind the monitor's right edge
-NAVI_EDGE_DROP = 0.09
+NAVI_EDGE_OUT = 0.015       # peeks from behind the monitor's right edge
+NAVI_EDGE_DROP = 0.12
+NAVI_SHOT_SCALE = {"screen": 0.5}   # small, peeking at the monitor edge (reference)
 NAVI_SPOTS = {"float": (0.80, -0.04, 1.50)}
 NAVI_FACE_C = (0.80, -0.55, 1.46)
 NAVI_FACE_B = (0.30, -1.30, 1.30)    # floats beside her, turned to camera (reference)    # turns to camera for its intro
@@ -105,12 +106,12 @@ SCREEN = [                  # (line, sec, state)
   (11, 0.0, ("account", "subscription", None, "cancelled", "11:59 PM")),
 ]
 CAMS = {
-  "Cam_Wide":   ((0.05, -1.60, 1.12), (0.66, 0.30, 1.04), 30, 1.9),   # her left of centre, monitor at the right edge
-  "Cam_Human":  ((0.43, -0.62, 1.38), (0.45, 0.50, 1.28), 34, 1.12),  # head and shoulders, window bokeh behind
-  "Cam_Mascot": ((0.09, -0.76, 0.82), (0.18, 0.30, 1.04), 34, 0.66),  # Claude low left, her jacket soft upper right
+  "Cam_Wide":   ((0.05, -1.60, 1.12), (0.66, 0.30, 1.04), 30, 2.8),   # her left of centre, monitor at the right edge
+  "Cam_Human":  ((0.43, -0.62, 1.38), (0.45, 0.50, 1.27), 30, 1.8),  # head and shoulders, window bokeh behind
+  "Cam_Mascot": ((0.09, -0.76, 0.82), (0.18, 0.30, 1.04), 34, 1.6),  # Claude low left, her jacket soft upper right
 }
 EXTRA_CAMS = {
   "Cam_Screen": ((-0.80, -0.14, 1.45), (1.00, -0.12, 1.12), 38, 2.4, 1.15),
-  "Cam_Wide2":  ((0.26, -1.10, 1.22), (0.44, 0.30, 1.12), 24, 2.4, 1.50),
+  "Cam_Wide2":  ((0.20, -1.15, 1.20), (0.52, 0.30, 1.12), 27, 2.4, 1.55),
   "Cam_Navi":   ((0.80, -0.55, 1.46), (0.66, 0.55, 1.42), 28, 2.8, 0.52),
 }
