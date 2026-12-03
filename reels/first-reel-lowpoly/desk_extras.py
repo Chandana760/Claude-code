@@ -367,7 +367,7 @@ def draw_account(page, highlight, modal, clock):
     d.text(((av[0] + av[2]) / 2, 35), "M", font=F(22, True), fill="white", anchor="mm")
     boxes["avatar"] = (av[0] - 6, av[1] - 6, av[2] + 6, av[3] + 6)
     # sidebar
-    items = ["Home", "Personal info", "Security", "Plans", "Payments", "Privacy"]
+    items = ["Home", "Personal info", "Security", "Subscriptions", "Payments", "Privacy"]
     cur = {"home": 0, "menu": 0, "plans": 3, "subscription": 3}[page]
     for k, it in enumerate(items):
         y = 100 + k * 50
@@ -396,29 +396,29 @@ def draw_account(page, highlight, modal, clock):
         d.text(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "Manage my subscription", font=F(22, True), fill="white", anchor="mm")
         boxes["manage"] = (b[0] - 8, b[1] - 8, b[2] + 8, b[3] + 8)
     elif page == "subscription":
-        d.text((X, 104), "Manage my subscription", font=F(40, True), fill=INK)
+        d.text((X, 104), "Subscriptions", font=F(40, True), fill=INK)
         y = 180
         d.rounded_rectangle((X, y, X + 700, y + 290), 16, fill="white", outline=(226, 228, 236), width=2)
-        for k, (a, b2) in enumerate((("Plan", "Pro — free trial"), ("Next charge", "$19.99 at 12:00 AM"), ("Payment", "Visa •••• 4242"))):
+        for k, (a, b2) in enumerate((("Plan", "Premium — free trial"), ("Next charge", "$19.99 at 12:00 AM"), ("Payment", "Visa •••• 4242"))):
             d.text((X + 28, y + 28 + k * 50), a, font=F(22), fill=GREY)
             d.text((X + 250, y + 28 + k * 50), b2, font=F(22, True), fill=INK)
         b = (X + 28, y + 196, X + 236, y + 252)
         d.rounded_rectangle(b, 12, outline=(200, 204, 214), width=2, fill="white")
-        d.text(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "Change plan", font=F(22, True), fill=INK, anchor="mm")
+        d.text(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "Manage", font=F(22, True), fill=INK, anchor="mm")
         c = (X + 260, y + 196, X + 530, y + 252)
         d.rounded_rectangle(c, 12, outline=RED, width=2, fill=(255, 245, 245))
-        d.text(((c[0] + c[2]) / 2, (c[1] + c[3]) / 2), "Cancel subscription", font=F(22, True), fill=RED, anchor="mm")
+        d.text(((c[0] + c[2]) / 2, (c[1] + c[3]) / 2), "Cancel", font=F(22, True), fill=RED, anchor="mm")
         boxes["cancel"] = (c[0] - 8, c[1] - 8, c[2] + 8, c[3] + 8)
     if page == "menu":                                   # avatar dropdown
-        m = (W - 330, 64, W - 20, 404)
+        m = (W - 400, 64, W - 20, 404)
         d.rounded_rectangle((m[0] + 4, m[1] + 6, m[2] + 4, m[3] + 6), 14, fill=(220, 222, 228))
         d.rounded_rectangle(m, 14, fill="white", outline=(222, 224, 232), width=2)
         d.text((m[0] + 24, m[1] + 22), "Maya", font=F(24, True), fill=INK)
         d.text((m[0] + 24, m[1] + 56), "maya@studio.mail", font=F(18), fill=GREY)
-        for k, it in enumerate(("Your profile", "Plans", "Settings", "Sign out")):
+        for k, it in enumerate(("Your profile", "Payments and subscriptions", "Settings", "Sign out")):
             y = m[1] + 104 + k * 56
-            d.text((m[0] + 24, y), it, font=F(24, it == "Plans"), fill=INK)
-            if it == "Plans":
+            d.text((m[0] + 24, y), it, font=F(24, it.startswith("Payments")), fill=INK)
+            if it.startswith("Payments"):
                 boxes["plans"] = (m[0] + 10, y - 12, m[2] - 10, y + 40)
     if modal:                                           # dim page + centred card
         ov = Image.new("RGB", (W, H), (30, 32, 40))
@@ -444,8 +444,8 @@ def draw_account(page, highlight, modal, clock):
     if highlight in boxes:                              # Navi's guide outline + tip
         b = boxes[highlight]
         d.rounded_rectangle(b, 14, outline=NAVI_ORANGE, width=5)
-        tip = {"avatar": "Click your profile picture", "plans": "Open Plans", "manage": "Manage my subscription",
-               "cancel": "Cancel subscription", "cancel_anyway": "Cancel anyway"}[highlight]
+        tip = {"avatar": "Click your profile picture", "plans": "Payments and subscriptions", "manage": "Manage",
+               "cancel": "Then Cancel", "cancel_anyway": "Cancel anyway"}[highlight]
         tw = d.textlength(tip, font=F(20, True)) + 36
         tx = min(max(b[0], 20), W - tw - 20)
         ty = b[3] + 12 if b[3] + 60 < H else b[1] - 58
@@ -546,7 +546,8 @@ def navi(mod, lines, last_frame, fps, shot_at=None):
     face_a = getattr(mod, "NAVI_FACE_A", (0.30, -0.40, 1.05))
     face_b = getattr(mod, "NAVI_FACE_B", (0.45, 0.50, 1.36))
     face_c = getattr(mod, "NAVI_FACE_C", None)
-    t_in = lines[getattr(mod, "NAVI_IN", 5)]["t"] - 0.15
+    t_in = lines[getattr(mod, "NAVI_IN", 5)]["t"] - float(getattr(mod, "NAVI_IN_LEAD", 0.15))
+    spot_shots = getattr(mod, "NAVI_SHOT_FLOAT", [])          # shots where Navi already floats beside her
     t_move = lines[getattr(mod, "NAVI_MOVE", 13)]["t"] - 0.6
     cam_line = getattr(mod, "NAVI_CAM_LINE", 14)
     t_cam = lines[cam_line]["t"] - 0.3 if cam_line is not None else 1e9
@@ -572,7 +573,7 @@ def navi(mod, lines, last_frame, fps, shot_at=None):
         t = (f - 1) / fps
         w = ease((t - t_move) / 0.6)
         shot = shot_at.get(f) if shot_at else None
-        p = A_shot.get(shot, A).lerp(B, w)
+        p = B.copy() if shot in spot_shots else A_shot.get(shot, A).lerp(B, w)
         p = p + Vector((0, 0, 0.010 * math.sin(t * 2.4) + 0.025 * math.sin(math.pi * w)))
         root.location = p
         tgt = Vector(face_a).lerp(Vector(face_b), w)
@@ -661,6 +662,14 @@ def desk_props(mod):
             w = loc[3] if len(loc) > 3 else 1.6
             holder.location = loc[:3]
             _box(f"{name}_0", holder, (0, 0, 0), (w, 0.02, 0.64), _flat_mat(f"M_{name}", (0.035, 0.025, 0.022), rough=0.8, spec=0.2), 0.004)
+        elif kind == "glasswall":                          # floor-to-ceiling window: thin black bars, dark sill (reference)
+            xs, zs, (x0, x1), (z0, z1), sill = loc[3:]
+            blk = _flat_mat(f"M_{name}", (0.008, 0.008, 0.010), rough=0.6, spec=0.2)
+            for k, x in enumerate(xs):
+                _box(f"{name}_v{k}", holder, (x, 0, (z0 + z1) / 2), (0.045, 0.08, z1 - z0), blk, 0.004)
+            for k, z in enumerate(zs):
+                _box(f"{name}_h{k}", holder, ((x0 + x1) / 2, 0, z), (x1 - x0, 0.08, 0.045), blk, 0.004)
+            _box(f"{name}_sill", holder, ((x0 + x1) / 2, 0, sill / 2), (x1 - x0, 0.08, sill), blk, 0.004)
         elif kind == "sticky":
             _box(f"{name}_0", holder, (0, 0, 0.002), (0.07, 0.07, 0.004), _flat_mat(f"M_{name}", (0.95, 0.42, 0.12), rough=0.7), 0)
         elif kind == "notepad":

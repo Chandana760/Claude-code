@@ -630,9 +630,13 @@ def animate():
         early = getattr(mod, "CUT_EARLY", {})       # cut to a line's shot sooner (e.g. the screen before it's read)
     else:
         early = {}
+    inserts = getattr(mod, "INSERT_SHOTS", {}) if os.path.exists(sp) else {}
     segs = []
     for i, l in enumerate(LINES):
         start = 1 if i == 0 else int(round((l["t"] - CUT_LEAD - early.get(i, 0.0)) * FPS)) + 1
+        if i in inserts:                          # a silent cutaway just before this line (e.g. Navi pops up)
+            ishot, isec = inserts[i]
+            segs.append((start - int(round(isec * FPS)), ishot))
         segs.append((start, l["shot"]))
     for i, (start, shot) in enumerate(segs):
         end = segs[i + 1][0] - 1 if i + 1 < len(segs) else LAST_FRAME
