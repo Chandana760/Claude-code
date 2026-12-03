@@ -112,11 +112,12 @@ SCREEN = [                  # (line, sec, state)
 ]
 CAMS = {
   "Cam_Wide":   ((0.36, -1.75, 1.45), (0.60, 0.30, 1.10), 28, 2.8),   # her left of centre, monitor at the right edge
-  "Cam_Human":  ((0.43, -0.62, 1.38), (0.45, 0.50, 1.27), 30, 1.8),  # head and shoulders, window bokeh behind
+  "Cam_Human":  ((0.43, -0.62, 1.40), (0.45, 0.50, 1.35), 30, 1.8),  # head and shoulders, window bokeh behind
   "Cam_Mascot": ((0.15, -0.92, 0.82), (0.21, 0.16, 1.04), 34, 1.6),  # Claude low left, her jacket soft upper right
 }
 EXTRA_CAMS = {
   "Cam_Screen": ((-0.70, -0.14, 1.45), (1.00, -0.10, 1.16), 32, 2.4, 1.70),
   "Cam_Wide2":  ((0.36, -1.73, 1.45), (0.60, 0.30, 1.12), 28, 2.8, 1.95),
-  "Cam_Navi":   ((0.70, -0.65, 1.47), (0.60, 0.40, 1.38), 30, 1.4, 0.41),
+  "Cam_Navi":   ((0.70, -0.65, 1.49), (0.60, 0.40, 1.50), 30, 1.4, 0.41),
 }
+CAPTION_ENV = {"CAP_Y": "250", "CAP_SIZE": "48", "CAP_LH": "62", "CAP_W": "780", "CAP_FILL": "12,12,16,165", "CAP_R": "14"}   # reference: small bold white, dark translucent box, two lines, above her head
