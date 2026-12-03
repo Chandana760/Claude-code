@@ -594,7 +594,7 @@ def classroom_board():
 
 
 # ---------------------------------------------------------------- animation
-SHOT_CAM = {"maya": "Cam_Human", "claude": "Cam_Mascot", "wide": "Cam_Wide", "board": "Cam_Board", "screen": "Cam_Screen", "navi": "Cam_Navi", "wide2": "Cam_Wide2"}
+SHOT_CAM = {"maya": "Cam_Human", "claude": "Cam_Mascot", "wide": "Cam_Wide", "board": "Cam_Board", "screen": "Cam_Screen", "navi": "Cam_Navi", "wide2": "Cam_Wide2", "maya2": "Cam_Human2"}
 
 
 def animate():
