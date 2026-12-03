@@ -33,7 +33,7 @@ STABILITY = {}
 # by her right hand, mug on a notepad + pen in front, orange sticky note, lamp + books by the monitor
 DESK_SHIFT = (0.35, 0.0, 0.0)   # desk spans x -0.50..1.20, y -0.35..0.35: she sits at its centre
 DESK_LAYOUT = {
-  "Monitor":     ((1.08, -0.12), -48, 1.15),   # big, at the front-right corner turned to her (reference)
+  "Monitor":     ((1.03, -0.12), -45, 1.15),   # big, at the front-right corner turned to her (reference)
   "Keyboard":    ((0.36, -0.10), -10, None),   # under her hands: typing (reference)
   "Mug":         ((0.50, -0.27), None, None),   # in front of the keyboard on the notepad
   "Mascot_Root": ((0.13, -0.14), None, None),   # left of the keyboard by her right hand (reference)
@@ -46,7 +46,7 @@ DESK_PROPS = {             # name: (kind, (x, y, z) | bokeh spec, rot_z)
   "Notepad": ("notepad", (0.50, -0.27, 0.75), -8),
   "Panel":  ("panel", (0.35, -0.32, 0.38, 1.66), 0),
   "Glass":  ("glasswall", (0, 1.35, 0, (-1.45, -0.55, 0.35, 1.25, 2.15), (2.05,), (-3.0, 3.0), (0.0, 3.6), 0.62), 0),   # black bars, navy glass
-  "ArchLamp": ("archlamp", (1.20, 0.27, 0.75, 0.80, 0.18, 50), 0),   # screen-shot lamp: head over the monitor's top-left, bulb glowing
+  "ArchLamp": ("archlamp", (1.12, 0.20, 0.75, 0.74, 0.20, 50), 0),   # screen-shot lamp: head over the monitor's top-left, bulb glowing
   "Bokeh":  ("bokeh", (0, 1.75, 0, 46, (-1.2, 1.8), (0.9, 2.4)), 0),
 }
 MONITOR_LIGHT = (30, (1.0, 0.93, 0.85), (0.42, 0.50, 1.40))    # warm-white screen light on her face (reference)
@@ -115,5 +115,5 @@ CAMS = {
 EXTRA_CAMS = {
   "Cam_Screen": ((-0.80, -0.14, 1.45), (1.00, -0.12, 1.12), 38, 2.4, 1.85),
   "Cam_Wide2":  ((-0.04, -1.80, 1.45), (0.62, 0.30, 1.00), 40, 2.8, 2.05),
-  "Cam_Navi":   ((0.80, -0.55, 1.46), (0.66, 0.55, 1.42), 28, 2.8, 0.52),
+  "Cam_Navi":   ((0.70, -0.55, 1.44), (0.73, 0.55, 1.33), 28, 2.8, 0.50),
 }
