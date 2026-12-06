@@ -6,10 +6,11 @@ VOICES = {'M': 'dzZghL9aPTcCifX82myZ', 'C': 'K6tqiJ0lVwyTVpsyAgQq', 'N': 'ivIzk1
 # v3 stability takes 0 (creative) / 0.5 (natural) / 1 (robust)
 SET = {'M': {'stability': 0.5}, 'C': {'stability': 0.5}, 'N': {'stability': 0.5}}   # natural: keeps each voice itself
 SPEED = {}
-TAKES = {0: 2, 2: 3, 3: 3, 4: 2, 6: 2, 9: 2, 11: 2, 13: 2, 15: 2}
+TAKES = {0: 3, 5: 2, 2: 3, 3: 3, 4: 2, 6: 2, 9: 2, 11: 2, 13: 2, 15: 3}
 PITCH = {}   # no pitch shifting: keep the user's voices exactly   # semitones up for the girl: the reference sits ~2-3 st higher (formants kept, same voice)
 QUIET = {15}
-MAXGAP = {3: 0.28, 2: 0.15}
+MAXGAP = {3: 0.28, 2: 0.15, 5: 0.3}
+CUT = {3: ('manag', 0.55)}   # cut Claude off mid-word: keep this share of the word (the girl cuts in)
 
 def squeeze(a, maxgap):
     """shorten silences inside a line to maxgap seconds (no change to the voice)"""
@@ -24,8 +25,20 @@ def squeeze(a, maxgap):
         out.append(seg); k = j
     return np.concatenate(out)
 
-TARGET_D = {3: 4.2, 2: 1.5}   # reference line lengths (s)
-TEMPO = {3: 1.18, 2: 1.15}   # reference pace for these two lines (speed only, same pitch and voice)   # reference pace (pitch kept)
+def cut_word(a, stem, keep):
+    """find the word with speech-to-text and stop the audio part-way through it"""
+    path = 'vo4/_cut.wav'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', path], input=a.tobytes())
+    out = subprocess.run(['curl', '-s', '-X', 'POST', 'https://api.elevenlabs.io/v1/speech-to-text', '-H', 'xi-api-key: x',
+                          '-F', 'model_id=scribe_v1', '-F', f'file=@{path}'], capture_output=True, text=True).stdout
+    ws = [w for w in json.loads(out)['words'] if w['type'] == 'word' and w['text'].lower().startswith(stem)]
+    w = ws[-1]; end = int((w['start'] + keep * (w['end'] - w['start'])) * SR)
+    b = a[:end].copy(); b[-220:] *= np.linspace(1, 0, 220)
+    print('  cut at', w['text'], round(end / SR, 2))
+    return b
+
+TARGET_D = {3: 4.2, 2: 1.5, 0: 3.5}   # reference line lengths (s)
+TEMPO = {3: 1.18, 2: 1.15, 0: 1.12}   # reference pace for these two lines (speed only, same pitch and voice)   # reference pace (pitch kept)
 FPS, SR = 24, 44100
 sp = importlib.util.spec_from_file_location('s', 'script.py'); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
 CAPTION = lambda t: re.sub(r'\s+', ' ', re.sub(r'\[[^\]]*\]', '', t)).strip().lstrip('.').strip()
@@ -73,6 +86,8 @@ for i, (who, text, shot, act, pause) in enumerate(m.SCRIPT):
     else:
         a = max(takes, key=lambda x: f0med(x) / (len(x) / SR) ** 0.3)            # most energetic: highest pitch, quickest
     print(i, who, [f'{f0med(x):.0f}Hz/{len(x)/SR:.2f}s' for x in takes])
+    if i in CUT:
+        a = cut_word(a, *CUT[i])
     t = max(0.4, t + pause); d = len(a) / SR
     hop = SR // FPS
     env = np.array([np.sqrt(np.mean(a[k:k + hop] ** 2)) for k in range(0, len(a), hop)])

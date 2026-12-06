@@ -16,7 +16,7 @@ SCRIPT = [   # the user's script (ElevenLabs v3 tags), shot for shot with the re
   ('N', '[brisk, clear] Open Plans and select Manage my subscription.', 'screen', 'flat', 0.2),   # 8
   ('M', '[muttering, then relieved] Okay, okay... found it.', 'maya', 'flat', 0.4),   # 9
   ('N', '[short, matter-of-fact] Now select Cancel subscription.', 'screen', 'flat', 0.3),   # 10
-  ('M', '[quiet, hopeful, rising] ...Fifty percent off, though?', 'maya', 'flat', 0.4),   # 11
+  ('M', '[quiet, hopeful, rising] ...Fifty percent off, though?', 'maya', 'flat', 0.12),   # 11
   ('N', "[neutral, then gentle and polite] That's an option. Would you like to reconsider?", 'screen', 'flat', 0.45),   # 12
   ('M', '[loud, desperate] One minute left. Who even are you?', 'wide2', 'flat', 0.45),   # 13
   ('N', "[warm, steady, friendly] I'm Navi. I'll guide you through every click so you don't get lost.", 'navi', 'flat', 0.4),   # 14
@@ -24,12 +24,12 @@ SCRIPT = [   # the user's script (ElevenLabs v3 tags), shot for shot with the re
 ]
 # what ElevenLabs reads (stronger punctuation for the panic); captions keep the user's text from SCRIPT
 TTS_TEXT = {
-  0: "[panicked, breathless, talking fast] Claude! My free trial charges me at MIDNIGHT. How do I cancel?!",
+  0: "[panicked, high-pitched, breathless, talking fast] Claude! My free trial charges me at MIDNIGHT! How do I cancel?!",
   1: "[calm, flat, confident] Easy. Go to account, then subscriptions, then cancel.",
   2: "[shrill, exasperated, fast] There's NO subscriptions tab!",
   3: "[quietly, unsure, muttering] They probably moved it. [quick, matter-of-fact] Try settings... then billing... then manag—",
   4: "[frantic, shouting, cutting in] It's ELEVEN FIFTY-FIVE, Claude!",
-  5: "[bright, brisk, cheerful] Hey, up here! Click your profile picture.",
+  5: "[calling out, bright, clear] Hey. [short pause] Up here! [short pause] Click your profile picture.",
   6: "[startled, high-pitched, gasps] Wait! Who are you?!",
   7: "[clipped, firm] No time.",
   8: "[brisk, clear, quick] Open Plans and select Manage my subscription.",
@@ -39,7 +39,7 @@ TTS_TEXT = {
   12: "[neutral, then gentle and polite] That's an option. Would you like to reconsider?",
   13: "[loud, desperate, panicked] ONE minute left! Who even ARE you?!",
   14: "[warm, steady, friendly] I'm Navi. I'll guide you through every click so you don't get lost. [pause]",
-  15: "[near-whisper, deflated, sighs] ...I was close.",
+  15: "[deadpan, quiet, flat] I was close.",
 }
 INSERT_SHOTS = {}   # silent cut: Navi pops up beside her before the screen shot (reference)
 NAVI_IN_LEAD = 1.15
