@@ -141,4 +141,4 @@ EXTRA_CAMS = {
   "Cam_Wide2":  ((0.44, -1.62, 1.34), (0.64, 0.40, 1.16), 28, 2.8, 1.75),
   "Cam_Navi":   ((0.70, -0.65, 1.43), (0.64, 0.40, 1.43), 30, 1.4, 0.41),
 }
-CAPTION_ENV = {"CAP_Y": "250", "CAP_SIZE": "48", "CAP_LH": "62", "CAP_W": "780", "CAP_FILL": "12,12,16,165", "CAP_R": "14"}   # reference: small bold white, dark translucent box, two lines, above her head
+CAPTION_ENV = {"CAP_Y": "272", "CAP_SIZE": "46", "CAP_LH": "58", "CAP_W": "760", "CAP_FILL": "12,12,16,165", "CAP_R": "14"}   # reference: small bold white, dark translucent box, two lines, above her head
