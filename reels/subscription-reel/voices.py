@@ -37,9 +37,10 @@ def cut_word(a, stem, keep):
     print('  cut at', w['text'], round(end / SR, 2))
     return b
 
-PICK = {15: 2}   # lowest, most deflated 'I was close' (reference ~100-160 Hz)
+CHOSEN = {0: 'picks/line01_maya_2.mp3', 11: 'picks/line12_maya_1.mp3', 15: 'picks/line16_claude_1.mp3'}   # the user's picks
+PICK = {}   # lowest, most deflated 'I was close' (reference ~100-160 Hz)
 BRIGHT = {11: 2.5}
-SKIP_GASP = {11}   # drop the gasp before the first word
+SKIP_GASP = set()   # drop the gasp before the first word
 def from_first_word(a):
     path = 'vo4/_head.wav'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', path], input=a.tobytes())
@@ -51,7 +52,7 @@ def from_first_word(a):
     return b
 
 TARGET_D = {15: 1.0, 3: 4.2, 2: 1.5, 0: 3.5}   # reference line lengths (s)
-TEMPO = {3: 1.18, 2: 1.15, 0: 1.12}   # reference pace for these two lines (speed only, same pitch and voice)   # reference pace (pitch kept)
+TEMPO = {3: 1.18, 2: 1.15}   # reference pace for these two lines (speed only, same pitch and voice)   # reference pace (pitch kept)
 FPS, SR = 24, 44100
 sp = importlib.util.spec_from_file_location('s', 'script.py'); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
 CAPTION = lambda t: re.sub(r'\s+', ' ', re.sub(r'\[[^\]]*\]', '', t)).strip().lstrip('.').strip()
@@ -91,7 +92,7 @@ def get(path, who, text, i):
 
 t = 0.4; clips = []; lines = []
 for i, (who, text, shot, act, pause) in enumerate(m.SCRIPT):
-    takes = [get(f'vo4/{i:02d}_{who}_{k}.mp3', who, TTS.get(i, text), i) for k in range(TAKES.get(i, 1))]
+    takes = [get(CHOSEN[i], who, text, i)] if i in CHOSEN else [get(f'vo4/{i:02d}_{who}_{k}.mp3', who, TTS.get(i, text), i) for k in range(TAKES.get(i, 1))]
     if i in PICK:
         a = takes[PICK[i]]
     elif i in BRIGHT:                                    # quick, high and loud (reference)
