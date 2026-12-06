@@ -6,7 +6,8 @@ VOICES = {'M': 'dzZghL9aPTcCifX82myZ', 'C': 'K6tqiJ0lVwyTVpsyAgQq', 'N': 'ivIzk1
 # v3 stability takes 0 (creative) / 0.5 (natural) / 1 (robust)
 SET = {'M': {'stability': 0.5}, 'C': {'stability': 0.5}, 'N': {'stability': 0.5}}   # natural: keeps each voice itself
 SPEED = {}
-TAKES = {0: 2, 2: 2, 4: 2, 6: 2, 13: 2, 15: 2}
+TAKES = {0: 2, 2: 2, 4: 2, 6: 2, 9: 2, 11: 2, 13: 2, 15: 2}
+PITCH = {'M': 2.0, 9: 4.0, 11: 3.5}   # semitones up for the girl: the reference sits ~2-3 st higher (formants kept, same voice)
 QUIET = {15}
 TEMPO = {}   # reference pace (pitch kept)
 FPS, SR = 24, 44100
@@ -36,8 +37,9 @@ def get(path, who, text, i):
             x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout, np.float32)
             if np.sqrt(np.mean(x[-2205:] ** 2)) < 0.15 * np.sqrt(np.mean(x ** 2)): break
             print('  cut-off ending, re-taking', path)
-    tempo = TEMPO.get(i, TEMPO.get(who, 1.0))
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-af', f'atempo={tempo}', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout
+    tempo = TEMPO.get(i, TEMPO.get(who, 1.0)); st = PITCH.get(i, PITCH.get(who, 0.0))
+    af = f'atempo={tempo}' + (f',rubberband=pitch={2 ** (st / 12):.5f}:formant=preserved' if st else '')
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-af', af, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout
     a = np.frombuffer(raw, np.float32)
     nz = np.where(np.abs(a) > 0.012)[0]
     a = a[max(0, nz[0] - 800): nz[-1] + 4000].copy()

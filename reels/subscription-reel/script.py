@@ -33,9 +33,9 @@ TTS_TEXT = {
   6: "[startled, high-pitched, gasps] Wait! Who are you?!",
   7: "[clipped, firm] No time.",
   8: "[brisk, clear, quick] Open Plans and select Manage my subscription.",
-  9: "[muttering under her breath, then relieved] Okay, okay... found it!",
+  9: "[nervous, quick, high-pitched] Okay, okay... [relieved] found it!",
   10: "[short, quick, matter-of-fact] Now select Cancel subscription. [pause]",
-  11: "[quiet, hopeful, rising] ...Fifty percent off, though?",
+  11: "[hopeful, curious, high-pitched, rising] Fifty percent off... though?",
   12: "[neutral, then gentle and polite] That's an option. Would you like to reconsider?",
   13: "[loud, desperate, panicked] ONE minute left! Who even ARE you?!",
   14: "[warm, steady, friendly] I'm Navi. I'll guide you through every click so you don't get lost. [pause]",
@@ -113,8 +113,8 @@ NAVI_EDGE_OUT = 0.10        # peeks from behind the monitor's right edge
 NAVI_EDGE_DROP = 0.07
 NAVI_EDGE_FRONT = 0.0   # half hidden behind the monitor edge (reference)
 NAVI_SHOT_SCALE = {"screen": 0.6, "navi": 0.80, "wide2": 1.1}   # small, peeking at the monitor edge (reference)
-NAVI_SPOTS = {"float": (0.79, -0.22, 1.46)}   # beside the monitor top, at her eye line (reference)
-NAVI_SHOT_TGT = {"wide2": (0.40, -1.38, 1.17), "navi": (0.66, -0.65, 1.42)}
+NAVI_SPOTS = {"float": (0.86, -0.20, 1.565)}   # beside the monitor top, at her eye line (reference)
+NAVI_SHOT_TGT = {"wide2": (0.44, -1.62, 1.34), "navi": (0.66, -0.65, 1.42)}
 NAVI_SHOT_POS = {"navi": (0.678, -0.24, 1.446)}   # close-up: Navi in front of her, her face soft behind-left (reference)   # faces the camera when it pops up beside her
 NAVI_FACE_C = (0.80, -0.55, 1.46)
 NAVI_FACE_B = (0.30, -1.30, 1.30)    # floats beside her, turned to camera (reference)    # turns to camera for its intro
@@ -138,7 +138,7 @@ CAMS = {
 }
 EXTRA_CAMS = {
   "Cam_Screen": ((-0.70, -0.14, 1.45), (1.00, -0.10, 1.16), 35, 2.4, 1.70),
-  "Cam_Wide2":  ((0.40, -1.38, 1.17), (0.66, 0.40, 1.22), 32, 2.8, 1.35),
+  "Cam_Wide2":  ((0.44, -1.62, 1.34), (0.64, 0.40, 1.16), 28, 2.8, 1.75),
   "Cam_Navi":   ((0.70, -0.65, 1.43), (0.64, 0.40, 1.43), 30, 1.4, 0.41),
 }
 CAPTION_ENV = {"CAP_Y": "250", "CAP_SIZE": "48", "CAP_LH": "62", "CAP_W": "780", "CAP_FILL": "12,12,16,165", "CAP_R": "14"}   # reference: small bold white, dark translucent box, two lines, above her head
