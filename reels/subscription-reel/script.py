@@ -112,10 +112,10 @@ NAVI_EYE_GLOW = 40.0       # eyes glow white (reference)
 NAVI_EDGE_OUT = 0.10        # peeks from behind the monitor's right edge
 NAVI_EDGE_DROP = 0.07
 NAVI_EDGE_FRONT = 0.0   # half hidden behind the monitor edge (reference)
-NAVI_SHOT_SCALE = {"screen": 0.6, "navi": 0.92, "wide2": 1.0}   # small, peeking at the monitor edge (reference)
+NAVI_SHOT_SCALE = {"screen": 0.6, "navi": 0.80, "wide2": 1.0}   # small, peeking at the monitor edge (reference)
 NAVI_SPOTS = {"float": (0.74, -0.25, 1.53)}   # beside the monitor top, at her eye line (reference)
 NAVI_SHOT_TGT = {"wide2": (0.40, -1.38, 1.30), "navi": (0.66, -0.65, 1.42)}
-NAVI_SHOT_POS = {"navi": (0.715, -0.24, 1.445)}   # close-up: Navi in front of her, her face soft behind-left (reference)   # faces the camera when it pops up beside her
+NAVI_SHOT_POS = {"navi": (0.678, -0.24, 1.446)}   # close-up: Navi in front of her, her face soft behind-left (reference)   # faces the camera when it pops up beside her
 NAVI_FACE_C = (0.80, -0.55, 1.46)
 NAVI_FACE_B = (0.30, -1.30, 1.30)    # floats beside her, turned to camera (reference)    # turns to camera for its intro
 SCREEN_DRAW = "account"      # account-settings pages (desk_extras.draw_account)
@@ -133,12 +133,12 @@ SCREEN = [                  # (line, sec, state)
 ]
 CAMS = {
   "Cam_Wide":   ((0.40, -1.38, 1.30), (0.66, 0.40, 1.20), 28, 2.8),   # her left of centre, monitor at the right edge
-  "Cam_Human":  ((0.43, -0.62, 1.36), (0.47, 0.50, 1.12), 35, 1.8),  # head and shoulders, window bokeh behind
+  "Cam_Human":  ((0.43, -0.62, 1.40), (0.46, 0.50, 1.21), 36, 1.8),  # head and shoulders, window bokeh behind
   "Cam_Mascot": ((0.30, -0.86, 1.00), (0.17, 0.16, 0.83), 40, 1.6),  # Claude low left, her jacket soft upper right
 }
 EXTRA_CAMS = {
   "Cam_Screen": ((-0.70, -0.14, 1.45), (1.00, -0.10, 1.16), 35, 2.4, 1.70),
   "Cam_Wide2":  ((0.40, -1.38, 1.30), (0.66, 0.40, 1.20), 28, 2.8, 1.35),
-  "Cam_Navi":   ((0.70, -0.65, 1.43), (0.72, 0.40, 1.43), 30, 1.4, 0.41),
+  "Cam_Navi":   ((0.70, -0.65, 1.43), (0.64, 0.40, 1.43), 30, 1.4, 0.41),
 }
 CAPTION_ENV = {"CAP_Y": "250", "CAP_SIZE": "48", "CAP_LH": "62", "CAP_W": "780", "CAP_FILL": "12,12,16,165", "CAP_R": "14"}   # reference: small bold white, dark translucent box, two lines, above her head
