@@ -93,9 +93,9 @@ _F = 0.15                      # head turn that reads as facing the camera in he
 _SCR = (0.04, 0.0, _F + 0.05)  # face stays front, only the eyes look at the screen (reference)
 HEAD_LINE_ROT = {i: (0.0, 0.0, 0.30) for i in range(16)}
 HEAD_LINE_ROT.update({2: (0.0, 0.0, 0.50), 4: (0.04, 0.0, 0.30), 6: (-0.05, 0.0, 0.45), 7: (-0.05, 0.0, 0.45),
-                      9: (0.04, 0.0, 0.40), 11: (0.04, 0.0, 0.40), 13: (-0.08, 0.0, 0.30), 14: (-0.08, 0.0, 0.40)})
+                      9: (0.04, 0.0, 0.40), 11: (0.04, 0.0, 0.40), 5: (-0.12, 0.0, 0.20), 13: (-0.12, 0.0, 0.20), 14: (-0.08, 0.0, 0.40)})
 PUPIL_LINE = {2: (0.0, 0.0), 4: (0.0, 0.0), 6: (0.20, 0.10), 7: (0.20, 0.10), 9: (-0.05, -0.05), 11: (-0.05, -0.05),
-              13: (0.18, 0.22), 14: (0.15, 0.15)}
+              5: (0.22, 0.20), 13: (0.22, 0.20), 14: (0.15, 0.15)}
 SMILE_LINES = [14]          # she smiles at Navi's intro (reference)
 ARM_DROP = (-0.25, 0.10, 0.55)   # tucked against her side, out of frame
 ARM_DROP_SHOTS = []  # near forearm out of frame so one arm reaches the keyboard (reference)
