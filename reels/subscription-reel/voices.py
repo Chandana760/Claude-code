@@ -2,19 +2,17 @@
 3 takes of the last line (keeps the quietest), overlap for the interruption. Writes vo/, lines.json, dialogue.wav."""
 import json, os, re, subprocess, urllib.request, importlib.util
 import numpy as np
-VOICES = {'M': 'dzZghL9aPTcCifX82myZ', 'C': 'K6tqiJ0lVwyTVpsyAgQq', 'N': 'cgSgspJ2msm6clMCkdW9'}
+VOICES = {'M': 'dzZghL9aPTcCifX82myZ', 'C': 'K6tqiJ0lVwyTVpsyAgQq', 'N': 'ivIzk1vbfs01q56PzU3F'}   # N: Navi, designed from the reference
 # v3 stability takes 0 (creative) / 0.5 (natural) / 1 (robust)
-SET = {'M': {'stability': 0.0, 'style': 0.38, 'speed': 1.05},
-       'C': {'stability': 1.0, 'style': 0.05, 'speed': 0.9},
-       'N': {'stability': 0.5, 'style': 0.2, 'speed': 1.1}}
-SPEED = {15: 0.85, 14: 1.0, 12: 1.0}
-TAKES = {15: 3, 0: 3, 2: 3, 4: 3, 5: 3, 6: 3, 8: 3, 9: 3, 10: 3, 11: 3, 13: 3}
+SET = {'M': {'stability': 0.5}, 'C': {'stability': 0.5}, 'N': {'stability': 0.5}}   # natural: keeps each voice itself
+SPEED = {}
+TAKES = {0: 2, 2: 2, 4: 2, 6: 2, 13: 2, 15: 2}
 QUIET = {15}
-TEMPO = {'C': 1.12, 'N': 1.1, 'M': 1.06, 15: 1.0, 11: 1.0, 14: 1.05}   # reference pace (pitch kept)
+TEMPO = {}   # reference pace (pitch kept)
 FPS, SR = 24, 44100
 sp = importlib.util.spec_from_file_location('s', 'script.py'); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
 CAPTION = lambda t: re.sub(r'\s+', ' ', re.sub(r'\[[^\]]*\]', '', t)).strip().lstrip('.').strip()
-os.makedirs('vo2', exist_ok=True)
+os.makedirs('vo4', exist_ok=True)
 TTS = getattr(m, 'TTS_TEXT', {})
 
 def f0med(x, sr=SR):
@@ -29,20 +27,26 @@ def f0med(x, sr=SR):
 
 def get(path, who, text, i):
     if not os.path.exists(path):
-        vs = dict(SET[who]); vs['speed'] = SPEED.get(i, vs['speed'])
+        vs = dict(SET[who])
         body = json.dumps({'text': text, 'model_id': 'eleven_v3', 'voice_settings': vs}).encode()
         req = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{VOICES[who]}?output_format=mp3_44100_128',
                                      data=body, headers={'xi-api-key': 'proxy', 'Content-Type': 'application/json'})
-        open(path, 'wb').write(urllib.request.urlopen(req).read())
+        for attempt in range(3):                         # re-take a line whose audio stops mid-word
+            data = urllib.request.urlopen(req).read(); open(path, 'wb').write(data)
+            x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout, np.float32)
+            if np.sqrt(np.mean(x[-2205:] ** 2)) < 0.15 * np.sqrt(np.mean(x ** 2)): break
+            print('  cut-off ending, re-taking', path)
     tempo = TEMPO.get(i, TEMPO.get(who, 1.0))
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-af', f'atempo={tempo}', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout
     a = np.frombuffer(raw, np.float32)
     nz = np.where(np.abs(a) > 0.012)[0]
-    return a[max(0, nz[0] - 800): nz[-1] + 2000]
+    a = a[max(0, nz[0] - 800): nz[-1] + 4000].copy()
+    a[-1500:] *= np.linspace(1, 0, 1500)
+    return a
 
 t = 0.4; clips = []; lines = []
 for i, (who, text, shot, act, pause) in enumerate(m.SCRIPT):
-    takes = [get(f'vo2/{i:02d}_{who}_{k}.mp3', who, TTS.get(i, text), i) for k in range(TAKES.get(i, 1))]
+    takes = [get(f'vo4/{i:02d}_{who}_{k}.mp3', who, TTS.get(i, text), i) for k in range(TAKES.get(i, 1))]
     if i in QUIET:
         a = min(takes, key=lambda x: np.sqrt(np.mean(x ** 2)) * len(x) ** 0.25)   # quietest, flattest take
     else:

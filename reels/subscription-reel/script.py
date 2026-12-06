@@ -34,11 +34,11 @@ TTS_TEXT = {
   7: "[clipped, firm] No time.",
   8: "[brisk, clear, quick] Open Plans and select Manage my subscription.",
   9: "[muttering under her breath, then relieved] Okay, okay... found it!",
-  10: "[short, quick, matter-of-fact] Now select Cancel subscription.",
+  10: "[short, quick, matter-of-fact] Now select Cancel subscription. [pause]",
   11: "[quiet, hopeful, rising] ...Fifty percent off, though?",
   12: "[neutral, then gentle and polite] That's an option. Would you like to reconsider?",
   13: "[loud, desperate, panicked] ONE minute left! Who even ARE you?!",
-  14: "[warm, steady, friendly] I'm Navi. I'll guide you through every click so you don't get lost.",
+  14: "[warm, steady, friendly] I'm Navi. I'll guide you through every click so you don't get lost. [pause]",
   15: "[near-whisper, deflated, sighs] ...I was close.",
 }
 INSERT_SHOTS = {}   # silent cut: Navi pops up beside her before the screen shot (reference)
@@ -68,9 +68,9 @@ DESK_PROPS = {             # name: (kind, (x, y, z) | bokeh spec, rot_z)
   "ArchLamp": ("archlamp", (1.18, 0.42, 0.75, 0.78, 0.14, 35), 60),   # screen-shot lamp: head over the monitor's top-left, bulb glowing
   "Bokeh":  ("bokeh", (0, 1.75, 0, 46, (-1.2, 1.8), (0.9, 2.4)), 0),
 }
-MONITOR_LIGHT = (30, (1.0, 0.93, 0.85), (0.42, 0.50, 1.40))    # warm-white screen light on her face (reference)
-LIGHT_SET = {"Key_MayaWarm": (45, None, None), "Screen_Glow": (12, None, None)}   # soft: no strong screen light on her face   # warm glow on her face from the right (reference)
-LIGHT_COLORS = {"Rim_WindowPurple": (0.55, 0.65, 1.0)}
+MONITOR_LIGHT = (30, (1.0, 0.72, 0.42), (0.42, 0.50, 1.40))    # warm-white screen light on her face (reference)
+LIGHT_SET = {"Key_MayaWarm": (160, (1.05, 0.30, 1.45), (0.45, 0.58, 1.38)), "Screen_Glow": (55, None, None)}   # soft: no strong screen light on her face   # warm glow on her face from the right (reference)
+LIGHT_COLORS = {"Rim_WindowPurple": (0.55, 0.65, 1.0), "Key_MayaWarm": (1.0, 0.50, 0.18)}
 SKY_STOPS = [(0.40, (0.030, 0.040, 0.065)), (0.62, (0.022, 0.030, 0.052)), (0.86, (0.012, 0.016, 0.030))]
 MONITOR_MODEL = "reference"
 PROP_COLORS = {"M_WarmWood": (0.040, 0.024, 0.017), "M_WarmWoodDark": (0.022, 0.014, 0.010), "M_LampMetal": (0.10, 0.06, 0.04), "M_MonitorPlastic": (0.012, 0.012, 0.016), "M_Keycaps": (0.05, 0.06, 0.12), "M_KeycapsAccent": (0.08, 0.09, 0.16), "M_KeyboardBase": (0.03, 0.035, 0.06)}
@@ -93,9 +93,9 @@ _F = 0.15                      # head turn that reads as facing the camera in he
 _SCR = (0.04, 0.0, _F + 0.05)  # face stays front, only the eyes look at the screen (reference)
 HEAD_LINE_ROT = {i: (0.0, 0.0, 0.30) for i in range(16)}
 HEAD_LINE_ROT.update({2: (0.0, 0.0, 0.50), 4: (0.04, 0.0, 0.30), 6: (-0.05, 0.0, 0.45), 7: (-0.05, 0.0, 0.45),
-                      9: (0.04, 0.0, 0.40), 11: (0.04, 0.0, 0.40), 5: (-0.12, 0.0, 0.20), 13: (-0.12, 0.0, 0.20), 14: (-0.08, 0.0, 0.40)})
+                      9: (0.04, 0.0, 0.40), 11: (0.04, 0.0, 0.40), 5: (-0.06, 0.0, 0.27), 13: (-0.06, 0.0, 0.27), 14: (-0.08, 0.0, 0.40)})
 PUPIL_LINE = {2: (0.0, 0.0), 4: (0.0, 0.0), 6: (0.20, 0.10), 7: (0.20, 0.10), 9: (-0.05, -0.05), 11: (-0.05, -0.05),
-              5: (0.22, 0.20), 13: (0.22, 0.20), 14: (0.15, 0.15)}
+              5: (0.30, 0.16), 13: (0.30, 0.16), 14: (0.15, 0.15)}
 SMILE_LINES = [14]          # she smiles at Navi's intro (reference)
 ARM_DROP = (-0.25, 0.10, 0.55)   # tucked against her side, out of frame
 ARM_DROP_SHOTS = []  # near forearm out of frame so one arm reaches the keyboard (reference)
@@ -112,9 +112,9 @@ NAVI_EYE_GLOW = 40.0       # eyes glow white (reference)
 NAVI_EDGE_OUT = 0.10        # peeks from behind the monitor's right edge
 NAVI_EDGE_DROP = 0.07
 NAVI_EDGE_FRONT = 0.0   # half hidden behind the monitor edge (reference)
-NAVI_SHOT_SCALE = {"screen": 0.6, "navi": 0.80, "wide2": 1.0}   # small, peeking at the monitor edge (reference)
-NAVI_SPOTS = {"float": (0.74, -0.25, 1.53)}   # beside the monitor top, at her eye line (reference)
-NAVI_SHOT_TGT = {"wide2": (0.40, -1.38, 1.30), "navi": (0.66, -0.65, 1.42)}
+NAVI_SHOT_SCALE = {"screen": 0.6, "navi": 0.80, "wide2": 1.1}   # small, peeking at the monitor edge (reference)
+NAVI_SPOTS = {"float": (0.79, -0.22, 1.46)}   # beside the monitor top, at her eye line (reference)
+NAVI_SHOT_TGT = {"wide2": (0.40, -1.38, 1.17), "navi": (0.66, -0.65, 1.42)}
 NAVI_SHOT_POS = {"navi": (0.678, -0.24, 1.446)}   # close-up: Navi in front of her, her face soft behind-left (reference)   # faces the camera when it pops up beside her
 NAVI_FACE_C = (0.80, -0.55, 1.46)
 NAVI_FACE_B = (0.30, -1.30, 1.30)    # floats beside her, turned to camera (reference)    # turns to camera for its intro
@@ -138,7 +138,7 @@ CAMS = {
 }
 EXTRA_CAMS = {
   "Cam_Screen": ((-0.70, -0.14, 1.45), (1.00, -0.10, 1.16), 35, 2.4, 1.70),
-  "Cam_Wide2":  ((0.40, -1.38, 1.30), (0.66, 0.40, 1.20), 28, 2.8, 1.35),
+  "Cam_Wide2":  ((0.40, -1.38, 1.17), (0.66, 0.40, 1.22), 32, 2.8, 1.35),
   "Cam_Navi":   ((0.70, -0.65, 1.43), (0.64, 0.40, 1.43), 30, 1.4, 0.41),
 }
 CAPTION_ENV = {"CAP_Y": "250", "CAP_SIZE": "48", "CAP_LH": "62", "CAP_W": "780", "CAP_FILL": "12,12,16,165", "CAP_R": "14"}   # reference: small bold white, dark translucent box, two lines, above her head
