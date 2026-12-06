@@ -35,11 +35,11 @@ TTS_TEXT = {
   8: "[brisk, clear, quick] Open Plans and select Manage my subscription.",
   9: "[nervous, quick, high-pitched] Okay, okay... [relieved] found it!",
   10: "[short, quick, matter-of-fact] Now select Cancel subscription. [pause]",
-  11: "[hopeful, curious, high-pitched, rising] Fifty percent off... though?",
+  11: "[gasps, excited, high-pitched, quick] Fifty percent OFF, though?!",
   12: "[neutral, then gentle and polite] That's an option. Would you like to reconsider?",
   13: "[loud, desperate, panicked] ONE minute left! Who even ARE you?!",
   14: "[warm, steady, friendly] I'm Navi. I'll guide you through every click so you don't get lost. [pause]",
-  15: "[deadpan, quiet, flat] I was close.",
+  15: "[deflated, sulky, mumbling] ...I was close.",
 }
 INSERT_SHOTS = {}   # silent cut: Navi pops up beside her before the screen shot (reference)
 NAVI_IN_LEAD = 1.15

@@ -6,9 +6,9 @@ VOICES = {'M': 'dzZghL9aPTcCifX82myZ', 'C': 'K6tqiJ0lVwyTVpsyAgQq', 'N': 'ivIzk1
 # v3 stability takes 0 (creative) / 0.5 (natural) / 1 (robust)
 SET = {'M': {'stability': 0.5}, 'C': {'stability': 0.5}, 'N': {'stability': 0.5}}   # natural: keeps each voice itself
 SPEED = {}
-TAKES = {0: 3, 5: 2, 2: 3, 3: 3, 4: 2, 6: 2, 9: 2, 11: 2, 13: 2, 15: 3}
+TAKES = {0: 3, 5: 2, 2: 3, 3: 3, 4: 2, 6: 2, 9: 2, 11: 6, 13: 2, 15: 3}
 PITCH = {}   # no pitch shifting: keep the user's voices exactly   # semitones up for the girl: the reference sits ~2-3 st higher (formants kept, same voice)
-QUIET = {15}
+QUIET = set()
 MAXGAP = {3: 0.28, 2: 0.15, 5: 0.3}
 CUT = {3: ('manag', 0.55)}   # cut Claude off mid-word: keep this share of the word (the girl cuts in)
 
@@ -37,7 +37,20 @@ def cut_word(a, stem, keep):
     print('  cut at', w['text'], round(end / SR, 2))
     return b
 
-TARGET_D = {3: 4.2, 2: 1.5, 0: 3.5}   # reference line lengths (s)
+PICK = {15: 2}   # lowest, most deflated 'I was close' (reference ~100-160 Hz)
+BRIGHT = {11: 2.5}
+SKIP_GASP = {11}   # drop the gasp before the first word
+def from_first_word(a):
+    path = 'vo4/_head.wav'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', path], input=a.tobytes())
+    out = subprocess.run(['curl', '-s', '-X', 'POST', 'https://api.elevenlabs.io/v1/speech-to-text', '-H', 'xi-api-key: x',
+                          '-F', 'model_id=scribe_v1', '-F', f'file=@{path}'], capture_output=True, text=True).stdout
+    w = next(w for w in json.loads(out)['words'] if w['type'] == 'word')
+    st = max(0, int((w['start'] - 0.04) * SR)); b = a[st:].copy(); b[:220] *= np.linspace(0, 1, 220)
+    print('  starts at', w['text'], round(st / SR, 2))
+    return b
+
+TARGET_D = {15: 1.0, 3: 4.2, 2: 1.5, 0: 3.5}   # reference line lengths (s)
 TEMPO = {3: 1.18, 2: 1.15, 0: 1.12}   # reference pace for these two lines (speed only, same pitch and voice)   # reference pace (pitch kept)
 FPS, SR = 24, 44100
 sp = importlib.util.spec_from_file_location('s', 'script.py'); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
@@ -79,13 +92,20 @@ def get(path, who, text, i):
 t = 0.4; clips = []; lines = []
 for i, (who, text, shot, act, pause) in enumerate(m.SCRIPT):
     takes = [get(f'vo4/{i:02d}_{who}_{k}.mp3', who, TTS.get(i, text), i) for k in range(TAKES.get(i, 1))]
-    if i in TARGET_D:
+    if i in PICK:
+        a = takes[PICK[i]]
+    elif i in BRIGHT:                                    # quick, high and loud (reference)
+        ok = [x for x in takes if len(x) / SR < BRIGHT[i]] or takes
+        a = max(ok, key=lambda x: f0med(x) * np.sqrt(np.mean(x ** 2)))
+    elif i in TARGET_D:
         a = min(takes, key=lambda x: abs(len(x) / SR - TARGET_D[i]))
     elif i in QUIET:
         a = min(takes, key=lambda x: np.sqrt(np.mean(x ** 2)) * len(x) ** 0.25)   # quietest, flattest take
     else:
         a = max(takes, key=lambda x: f0med(x) / (len(x) / SR) ** 0.3)            # most energetic: highest pitch, quickest
     print(i, who, [f'{f0med(x):.0f}Hz/{len(x)/SR:.2f}s' for x in takes])
+    if i in SKIP_GASP:
+        a = from_first_word(a)
     if i in CUT:
         a = cut_word(a, *CUT[i])
     t = max(0.4, t + pause); d = len(a) / SR
