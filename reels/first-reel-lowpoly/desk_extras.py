@@ -493,7 +493,7 @@ def _navi_mesh(mod=None):
     md = body.modifiers.new("Bevel", "BEVEL"); md.width, md.segments = 0.008, 3
     body.data.polygons.foreach_set("use_smooth", [False] * len(body.data.polygons))
     if getattr(mod, "NAVI_RIM", False):                 # coin with a raised lip round a slightly sunken face (reference)
-        prof = [(0.0, -0.0105), (0.047, -0.0105), (0.051, -0.0135), (0.056, -0.0150), (0.0605, -0.0125),
+        prof = [(0.0, -0.0095), (0.045, -0.0095), (0.0475, -0.0150), (0.0545, -0.0175), (0.0605, -0.0140),
                 (0.0635, -0.0060), (0.0640, 0.0070), (0.0600, 0.0125), (0.0, 0.0130)]
         bm = bmesh.new()
         vs = [bm.verts.new((r, y, 0)) for r, y in prof]
@@ -501,7 +501,11 @@ def _navi_mesh(mod=None):
         bmesh.ops.spin(bm, geom=vs + es, axis=(0, 1, 0), cent=(0, 0, 0), steps=int(getattr(mod, "NAVI_SEGMENTS", 40)),
                        angle=2 * math.pi, use_duplicate=False)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        for f in bm.faces:                               # lighter face inside the lip, so the ring reads (reference)
+            if all((v.co.x ** 2 + v.co.z ** 2) ** 0.5 < 0.0452 and v.co.y < -0.009 for v in f.verts):
+                f.material_index = 1
         bm.to_mesh(me); bm.free()
+        me.materials.append(_flat_mat("M_NaviFace", (0.80, 0.24, 0.10), rough=0.55, spec=0.3))
         body.modifiers.remove(md)
         me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
         me.update()

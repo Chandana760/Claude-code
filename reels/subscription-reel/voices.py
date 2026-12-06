@@ -8,11 +8,24 @@ SET = {'M': {'stability': 0.0, 'style': 0.38, 'speed': 1.05},
        'C': {'stability': 1.0, 'style': 0.05, 'speed': 0.9},
        'N': {'stability': 0.5, 'style': 0.2, 'speed': 1.1}}
 SPEED = {15: 0.85, 14: 1.0, 12: 1.0}
-TAKES = {15: 3}
+TAKES = {15: 3, 0: 3, 2: 3, 4: 3, 5: 3, 6: 3, 8: 3, 9: 3, 10: 3, 11: 3, 13: 3}
+QUIET = {15}
+TEMPO = {'C': 1.12, 'N': 1.1, 'M': 1.06, 15: 1.0, 11: 1.0, 14: 1.05}   # reference pace (pitch kept)
 FPS, SR = 24, 44100
 sp = importlib.util.spec_from_file_location('s', 'script.py'); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
 CAPTION = lambda t: re.sub(r'\s+', ' ', re.sub(r'\[[^\]]*\]', '', t)).strip().lstrip('.').strip()
-os.makedirs('vo', exist_ok=True)
+os.makedirs('vo2', exist_ok=True)
+TTS = getattr(m, 'TTS_TEXT', {})
+
+def f0med(x, sr=SR):
+    x = x[::2]; sr //= 2; out = []
+    for k in range(0, len(x) - 900, 450):
+        w = x[k:k + 900] - x[k:k + 900].mean()
+        if np.sqrt(np.mean(w ** 2)) < 0.03: continue
+        c = np.correlate(w, w, 'full')[len(w) - 1:]; lo, hi = sr // 600, sr // 80
+        j = lo + np.argmax(c[lo:hi])
+        if c[j] > 0.3 * c[0]: out.append(sr / j)
+    return np.median(out) if out else 0
 
 def get(path, who, text, i):
     if not os.path.exists(path):
@@ -21,15 +34,20 @@ def get(path, who, text, i):
         req = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{VOICES[who]}?output_format=mp3_44100_128',
                                      data=body, headers={'xi-api-key': 'proxy', 'Content-Type': 'application/json'})
         open(path, 'wb').write(urllib.request.urlopen(req).read())
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout
+    tempo = TEMPO.get(i, TEMPO.get(who, 1.0))
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-af', f'atempo={tempo}', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout
     a = np.frombuffer(raw, np.float32)
     nz = np.where(np.abs(a) > 0.012)[0]
     return a[max(0, nz[0] - 800): nz[-1] + 2000]
 
 t = 0.4; clips = []; lines = []
 for i, (who, text, shot, act, pause) in enumerate(m.SCRIPT):
-    takes = [get(f'vo/{i:02d}_{who}_{k}.mp3', who, text, i) for k in range(TAKES.get(i, 1))]
-    a = min(takes, key=lambda x: np.sqrt(np.mean(x ** 2)) * len(x) ** 0.25)   # quietest, flattest take
+    takes = [get(f'vo2/{i:02d}_{who}_{k}.mp3', who, TTS.get(i, text), i) for k in range(TAKES.get(i, 1))]
+    if i in QUIET:
+        a = min(takes, key=lambda x: np.sqrt(np.mean(x ** 2)) * len(x) ** 0.25)   # quietest, flattest take
+    else:
+        a = max(takes, key=lambda x: f0med(x) / (len(x) / SR) ** 0.3)            # most energetic: highest pitch, quickest
+    print(i, who, [f'{f0med(x):.0f}Hz/{len(x)/SR:.2f}s' for x in takes])
     t = max(0.4, t + pause); d = len(a) / SR
     hop = SR // FPS
     env = np.array([np.sqrt(np.mean(a[k:k + hop] ** 2)) for k in range(0, len(a), hop)])

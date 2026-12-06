@@ -5,23 +5,42 @@ monitor, lamp, Navi peeking from the monitor edge) | wide2 (her + Navi floating 
 navi (Navi close-up, her soft behind).
 who (M Maya, C Claude, N Navi), text with ElevenLabs v3 tags, shot, acting, pause before (s)."""
 SCRIPT = [   # the user's script (ElevenLabs v3 tags), shot for shot with the reference
-  ('M', '[panicked, fast] Claude, my free trial charges me at midnight. How do I cancel?', 'wide', 'flat', 0.5),   # 0
-  ('C', '[calm, flat, confident] Easy. Go to account, then subscriptions, then cancel.', 'claude', 'bounce', 0.8),   # 1
-  ('M', "[shrill, panicked] There's no subscriptions tab!", 'maya', 'flat', 0.7),   # 2
-  ('C', '[sheepish, lower, slow] They probably moved it. Try settings, then billing, then manage—', 'claude', 'tilt', 0.8),   # 3
-  ('M', "[frantic, cutting in] It's 11:55, Claude!", 'maya', 'surprised', -0.3),   # 4 overlaps "manage—"
-  ('N', '[bright, brisk] Hey, up here. Click your profile picture.', 'screen', 'flat', 1.5),   # 5 (Navi pops up beside her first)
-  ('M', '[startled, rising] Wait! Who are you?', 'maya', 'surprised', 0.6),   # 6
-  ('N', '[clipped, firm] No time.', 'screen', 'flat', 0.3),   # 7
-  ('N', '[brisk, clear] Open Plans and select Manage my subscription.', 'screen', 'flat', 0.25),   # 8
-  ('M', '[muttering, then relieved] Okay, okay... found it.', 'maya', 'flat', 0.6),   # 9
-  ('N', '[short, matter-of-fact] Now select Cancel subscription.', 'screen', 'flat', 0.4),   # 10
-  ('M', '[quiet, hopeful, rising] ...Fifty percent off, though?', 'maya', 'flat', 0.7),   # 11
-  ('N', "[neutral, then gentle and polite] That's an option. Would you like to reconsider?", 'screen', 'flat', 0.5),   # 12
-  ('M', '[loud, desperate] One minute left. Who even are you?', 'wide2', 'flat', 0.7),   # 13
-  ('N', "[warm, steady, friendly] I'm Navi. I'll guide you through every click so you don't get lost.", 'navi', 'flat', 0.6),   # 14
-  ('C', '[near-whisper, deflated] ...I was close.', 'claude', 'look-away', 0.9),   # 15
+  ('M', '[panicked, fast] Claude, my free trial charges me at midnight. How do I cancel?', 'wide', 'flat', 0.4),   # 0
+  ('C', '[calm, flat, confident] Easy. Go to account, then subscriptions, then cancel.', 'claude', 'bounce', 0.45),   # 1
+  ('M', "[shrill, panicked] There's no subscriptions tab!", 'maya', 'flat', 0.45),   # 2
+  ('C', '[sheepish, lower, slow] They probably moved it. Try settings, then billing, then manage—', 'claude', 'tilt', 0.45),   # 3
+  ('M', "[frantic, cutting in] It's 11:55, Claude!", 'maya', 'surprised', -0.35),   # 4 overlaps "manage—"
+  ('N', '[bright, brisk] Hey, up here. Click your profile picture.', 'screen', 'flat', 1.3),   # 5 (Navi pops up beside her first)
+  ('M', '[startled, rising] Wait! Who are you?', 'maya', 'surprised', 0.35),   # 6
+  ('N', '[clipped, firm] No time.', 'screen', 'flat', 0.25),   # 7
+  ('N', '[brisk, clear] Open Plans and select Manage my subscription.', 'screen', 'flat', 0.2),   # 8
+  ('M', '[muttering, then relieved] Okay, okay... found it.', 'maya', 'flat', 0.4),   # 9
+  ('N', '[short, matter-of-fact] Now select Cancel subscription.', 'screen', 'flat', 0.3),   # 10
+  ('M', '[quiet, hopeful, rising] ...Fifty percent off, though?', 'maya', 'flat', 0.4),   # 11
+  ('N', "[neutral, then gentle and polite] That's an option. Would you like to reconsider?", 'screen', 'flat', 0.45),   # 12
+  ('M', '[loud, desperate] One minute left. Who even are you?', 'wide2', 'flat', 0.45),   # 13
+  ('N', "[warm, steady, friendly] I'm Navi. I'll guide you through every click so you don't get lost.", 'navi', 'flat', 0.4),   # 14
+  ('C', '[near-whisper, deflated] ...I was close.', 'claude', 'look-away', 0.7),   # 15
 ]
+# what ElevenLabs reads (stronger punctuation for the panic); captions keep the user's text from SCRIPT
+TTS_TEXT = {
+  0: "[panicked, breathless, talking fast] Claude! My free trial charges me at MIDNIGHT. How do I cancel?!",
+  1: "[calm, flat, confident] Easy. Go to account, then subscriptions, then cancel.",
+  2: "[shrill, panicked, high-pitched] There's NO subscriptions tab!",
+  3: "[sheepish, lower, slow] They probably moved it. Try settings, then billing, then manage—",
+  4: "[frantic, shouting, cutting in] It's ELEVEN FIFTY-FIVE, Claude!",
+  5: "[bright, brisk, cheerful] Hey, up here! Click your profile picture.",
+  6: "[startled, high-pitched, gasps] Wait! Who are you?!",
+  7: "[clipped, firm] No time.",
+  8: "[brisk, clear, quick] Open Plans and select Manage my subscription.",
+  9: "[muttering under her breath, then relieved] Okay, okay... found it!",
+  10: "[short, quick, matter-of-fact] Now select Cancel subscription.",
+  11: "[quiet, hopeful, rising] ...Fifty percent off, though?",
+  12: "[neutral, then gentle and polite] That's an option. Would you like to reconsider?",
+  13: "[loud, desperate, panicked] ONE minute left! Who even ARE you?!",
+  14: "[warm, steady, friendly] I'm Navi. I'll guide you through every click so you don't get lost.",
+  15: "[near-whisper, deflated, sighs] ...I was close.",
+}
 INSERT_SHOTS = {5: ("wide2", 1.25)}   # silent cut: Navi pops up beside her before the screen shot (reference)
 NAVI_IN_LEAD = 1.15
 NAVI_SHOT_FLOAT = ["wide2"]
@@ -93,10 +112,10 @@ NAVI_EYE_GLOW = 40.0       # eyes glow white (reference)
 NAVI_EDGE_OUT = 0.10        # peeks from behind the monitor's right edge
 NAVI_EDGE_DROP = 0.07
 NAVI_EDGE_FRONT = 0.0   # half hidden behind the monitor edge (reference)
-NAVI_SHOT_SCALE = {"screen": 0.6, "navi": 0.80, "wide2": 1.2}   # small, peeking at the monitor edge (reference)
-NAVI_SPOTS = {"float": (0.80, -0.20, 1.60)}   # beside the monitor top, at her eye line (reference)
-NAVI_SHOT_TGT = {"wide2": (0.36, -1.73, 1.45), "navi": (0.52, -0.65, 1.40)}
-NAVI_SHOT_POS = {"navi": (0.66, -0.24, 1.515)}   # close-up: Navi in front of her, her face soft behind-left (reference)   # faces the camera when it pops up beside her
+NAVI_SHOT_SCALE = {"screen": 0.6, "navi": 0.80, "wide2": 1.0}   # small, peeking at the monitor edge (reference)
+NAVI_SPOTS = {"float": (0.74, -0.25, 1.53)}   # beside the monitor top, at her eye line (reference)
+NAVI_SHOT_TGT = {"wide2": (0.40, -1.38, 1.30), "navi": (0.66, -0.65, 1.45)}
+NAVI_SHOT_POS = {"navi": (0.68, -0.24, 1.475)}   # close-up: Navi in front of her, her face soft behind-left (reference)   # faces the camera when it pops up beside her
 NAVI_FACE_C = (0.80, -0.55, 1.46)
 NAVI_FACE_B = (0.30, -1.30, 1.30)    # floats beside her, turned to camera (reference)    # turns to camera for its intro
 SCREEN_DRAW = "account"      # account-settings pages (desk_extras.draw_account)
@@ -119,7 +138,7 @@ CAMS = {
 }
 EXTRA_CAMS = {
   "Cam_Screen": ((-0.70, -0.14, 1.45), (1.00, -0.10, 1.16), 35, 2.4, 1.70),
-  "Cam_Wide2":  ((0.36, -1.73, 1.45), (0.60, 0.30, 1.12), 28, 2.8, 1.95),
-  "Cam_Navi":   ((0.70, -0.65, 1.49), (0.60, 0.40, 1.50), 30, 1.4, 0.41),
+  "Cam_Wide2":  ((0.40, -1.38, 1.30), (0.66, 0.40, 1.20), 28, 2.8, 1.35),
+  "Cam_Navi":   ((0.70, -0.65, 1.49), (0.72, 0.40, 1.48), 30, 1.4, 0.41),
 }
 CAPTION_ENV = {"CAP_Y": "250", "CAP_SIZE": "48", "CAP_LH": "62", "CAP_W": "780", "CAP_FILL": "12,12,16,165", "CAP_R": "14"}   # reference: small bold white, dark translucent box, two lines, above her head
