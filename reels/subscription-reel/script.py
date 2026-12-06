@@ -133,7 +133,7 @@ SCREEN = [                  # (line, sec, state)
 ]
 CAMS = {
   "Cam_Wide":   ((0.40, -1.38, 1.30), (0.66, 0.40, 1.20), 28, 2.8),   # her left of centre, monitor at the right edge
-  "Cam_Human":  ((0.43, -0.62, 1.40), (0.46, 0.50, 1.21), 36, 1.8),  # head and shoulders, window bokeh behind
+  "Cam_Human":  ((0.43, -0.62, 1.40), (0.46, 0.50, 1.29), 31, 1.8),  # head and shoulders, window bokeh behind
   "Cam_Mascot": ((0.30, -0.86, 1.00), (0.17, 0.16, 0.83), 40, 1.6),  # Claude low left, her jacket soft upper right
 }
 EXTRA_CAMS = {
