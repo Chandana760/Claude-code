@@ -6,10 +6,26 @@ VOICES = {'M': 'dzZghL9aPTcCifX82myZ', 'C': 'K6tqiJ0lVwyTVpsyAgQq', 'N': 'ivIzk1
 # v3 stability takes 0 (creative) / 0.5 (natural) / 1 (robust)
 SET = {'M': {'stability': 0.5}, 'C': {'stability': 0.5}, 'N': {'stability': 0.5}}   # natural: keeps each voice itself
 SPEED = {}
-TAKES = {0: 2, 2: 2, 4: 2, 6: 2, 9: 2, 11: 2, 13: 2, 15: 2}
-PITCH = {'M': 2.0, 9: 4.0, 11: 3.5}   # semitones up for the girl: the reference sits ~2-3 st higher (formants kept, same voice)
+TAKES = {0: 2, 2: 3, 3: 3, 4: 2, 6: 2, 9: 2, 11: 2, 13: 2, 15: 2}
+PITCH = {}   # no pitch shifting: keep the user's voices exactly   # semitones up for the girl: the reference sits ~2-3 st higher (formants kept, same voice)
 QUIET = {15}
-TEMPO = {}   # reference pace (pitch kept)
+MAXGAP = {3: 0.28, 2: 0.15}
+
+def squeeze(a, maxgap):
+    """shorten silences inside a line to maxgap seconds (no change to the voice)"""
+    hop = 441; e = np.array([np.sqrt(np.mean(a[k:k + hop] ** 2)) for k in range(0, len(a), hop)])
+    quiet = e < 0.07 * e.max(); out = []; k = 0; n = len(e)
+    while k < n:
+        j = k
+        while j < n and quiet[j] == quiet[k]: j += 1
+        seg = a[k * hop:j * hop]
+        if quiet[k] and (j - k) * hop / SR > maxgap and k > 0 and j < n:
+            keep = int(maxgap * SR); h = keep // 2; seg = np.concatenate([seg[:h], seg[-h:]])
+        out.append(seg); k = j
+    return np.concatenate(out)
+
+TARGET_D = {3: 4.2, 2: 1.5}   # reference line lengths (s)
+TEMPO = {3: 1.18, 2: 1.15}   # reference pace for these two lines (speed only, same pitch and voice)   # reference pace (pitch kept)
 FPS, SR = 24, 44100
 sp = importlib.util.spec_from_file_location('s', 'script.py'); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
 CAPTION = lambda t: re.sub(r'\s+', ' ', re.sub(r'\[[^\]]*\]', '', t)).strip().lstrip('.').strip()
@@ -43,13 +59,16 @@ def get(path, who, text, i):
     a = np.frombuffer(raw, np.float32)
     nz = np.where(np.abs(a) > 0.012)[0]
     a = a[max(0, nz[0] - 800): nz[-1] + 4000].copy()
+    a = squeeze(a, MAXGAP.get(i, 0.35))
     a[-1500:] *= np.linspace(1, 0, 1500)
     return a
 
 t = 0.4; clips = []; lines = []
 for i, (who, text, shot, act, pause) in enumerate(m.SCRIPT):
     takes = [get(f'vo4/{i:02d}_{who}_{k}.mp3', who, TTS.get(i, text), i) for k in range(TAKES.get(i, 1))]
-    if i in QUIET:
+    if i in TARGET_D:
+        a = min(takes, key=lambda x: abs(len(x) / SR - TARGET_D[i]))
+    elif i in QUIET:
         a = min(takes, key=lambda x: np.sqrt(np.mean(x ** 2)) * len(x) ** 0.25)   # quietest, flattest take
     else:
         a = max(takes, key=lambda x: f0med(x) / (len(x) / SR) ** 0.3)            # most energetic: highest pitch, quickest

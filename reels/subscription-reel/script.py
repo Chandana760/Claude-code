@@ -9,7 +9,7 @@ SCRIPT = [   # the user's script (ElevenLabs v3 tags), shot for shot with the re
   ('C', '[calm, flat, confident] Easy. Go to account, then subscriptions, then cancel.', 'claude', 'bounce', 0.45),   # 1
   ('M', "[shrill, panicked] There's no subscriptions tab!", 'maya', 'flat', 0.45),   # 2
   ('C', '[sheepish, lower, slow] They probably moved it. Try settings, then billing, then manage—', 'claude', 'tilt', 0.45),   # 3
-  ('M', "[frantic, cutting in] It's 11:55, Claude!", 'maya', 'surprised', -0.35),   # 4 overlaps "manage—"
+  ('M', "[frantic, cutting in] It's 11:55, Claude!", 'maya', 'surprised', 0.05),   # 4 overlaps "manage—"
   ('N', '[bright, brisk] Hey, up here. Click your profile picture.', 'wide2', 'flat', 1.3),   # 5 (Navi pops up beside her first)
   ('M', '[startled, rising] Wait! Who are you?', 'maya', 'surprised', 0.35),   # 6
   ('N', '[clipped, firm] No time.', 'screen', 'flat', 0.25),   # 7
@@ -26,8 +26,8 @@ SCRIPT = [   # the user's script (ElevenLabs v3 tags), shot for shot with the re
 TTS_TEXT = {
   0: "[panicked, breathless, talking fast] Claude! My free trial charges me at MIDNIGHT. How do I cancel?!",
   1: "[calm, flat, confident] Easy. Go to account, then subscriptions, then cancel.",
-  2: "[shrill, panicked, high-pitched] There's NO subscriptions tab!",
-  3: "[sheepish, lower, slow] They probably moved it. Try settings, then billing, then manage—",
+  2: "[shrill, exasperated, fast] There's NO subscriptions tab!",
+  3: "[quietly, unsure, muttering] They probably moved it. [quick, matter-of-fact] Try settings... then billing... then manag—",
   4: "[frantic, shouting, cutting in] It's ELEVEN FIFTY-FIVE, Claude!",
   5: "[bright, brisk, cheerful] Hey, up here! Click your profile picture.",
   6: "[startled, high-pitched, gasps] Wait! Who are you?!",
