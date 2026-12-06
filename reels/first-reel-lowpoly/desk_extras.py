@@ -341,7 +341,7 @@ def reference_monitor():
 
 
 # ------------------------------------------------------------------ account-settings screens
-BLUE, RED, INK, GREY = (37, 99, 235), (214, 48, 49), (24, 26, 32), (110, 114, 124)
+BLUE, RED, INK, GREY = (37, 99, 235), (214, 48, 49), (18, 20, 26), (84, 88, 98)
 NAVI_ORANGE = (236, 120, 70)
 
 
@@ -351,14 +351,14 @@ def draw_account(page, highlight, modal, clock):
     from PIL import Image, ImageDraw
     im = Image.new("RGB", (W, H), (250, 250, 252))
     d = ImageDraw.Draw(im)
-    F = lambda sz, b=False: _font(SANS_B if b else SANS, sz)
+    F = lambda sz, b=False: _font(SANS_B if b else SANS, round(sz * 1.2))   # bigger type: readable on camera
     boxes = {}
     # header
     d.rectangle((0, 0, W, 70), fill=(255, 255, 255))
     d.line((0, 70, W, 70), fill=(228, 230, 236), width=2)
     d.text((34, 22), "Account", font=F(26, True), fill=INK)
-    d.text((150, 24), "settings", font=F(24), fill=GREY)
-    pill = (W - 420, 18, W - 82, 52)
+    d.text((34 + d.textlength("Account", font=F(26, True)) + 10, 24), "settings", font=F(24), fill=GREY)
+    pill = (W - 470, 18, W - 82, 52)
     d.rounded_rectangle(pill, 17, fill=(253, 234, 234))
     d.ellipse((pill[0] + 14, 28, pill[0] + 28, 42), outline=RED, width=3)
     d.text((pill[0] + 38, 35), f"{clock}  ·  charges 12:00 AM", font=F(20, True), fill=RED, anchor="lm")
@@ -378,7 +378,7 @@ def draw_account(page, highlight, modal, clock):
     X = 290
     if page in ("home", "menu"):
         d.text((X, 104), "Welcome, Maya", font=F(44, True), fill=INK)
-        d.text((X, 162), "Manage your info, plans and security.", font=F(22), fill=GREY)
+        d.text((X, 172), "Manage your info, plans and security.", font=F(22), fill=GREY)
         for k, (t1, t2) in enumerate((("Privacy check-up", "3 suggestions available"), ("Storage", "2.1 GB of 15 GB used"))):
             y = 222 + k * 150
             d.rounded_rectangle((X, y, X + 560, y + 124), 14, fill="white", outline=(226, 228, 236), width=2)
@@ -389,9 +389,9 @@ def draw_account(page, highlight, modal, clock):
         y = 186
         d.rounded_rectangle((X, y, X + 640, y + 250), 16, fill="white", outline=(226, 228, 236), width=2)
         d.text((X + 28, y + 26), "Pro — free trial", font=F(30, True), fill=INK)
-        d.text((X + 28, y + 76), "Free until 12:00 AM tonight,", font=F(22), fill=GREY)
-        d.text((X + 28, y + 106), "then $19.99 / month", font=F(22), fill=GREY)
-        b = (X + 28, y + 160, X + 360, y + 216)
+        d.text((X + 28, y + 72), "Free until 12:00 AM tonight,", font=F(22), fill=GREY)
+        d.text((X + 28, y + 108), "then $19.99 / month", font=F(22), fill=GREY)
+        b = (X + 28, y + 160, X + 410, y + 216)
         d.rounded_rectangle(b, 12, fill=BLUE)
         d.text(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "Manage my subscription", font=F(22, True), fill="white", anchor="mm")
         boxes["manage"] = (b[0] - 8, b[1] - 8, b[2] + 8, b[3] + 8)
@@ -405,7 +405,7 @@ def draw_account(page, highlight, modal, clock):
         b = (X + 28, y + 196, X + 236, y + 252)
         d.rounded_rectangle(b, 12, outline=(200, 204, 214), width=2, fill="white")
         d.text(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), "Change plan", font=F(22, True), fill=INK, anchor="mm")
-        c = (X + 260, y + 196, X + 560, y + 252)
+        c = (X + 260, y + 196, X + 610, y + 252)
         d.rounded_rectangle(c, 12, outline=RED, width=2, fill=(255, 245, 245))
         d.text(((c[0] + c[2]) / 2, (c[1] + c[3]) / 2), "Cancel subscription", font=F(22, True), fill=RED, anchor="mm")
         boxes["cancel"] = (c[0] - 8, c[1] - 8, c[2] + 8, c[3] + 8)
@@ -414,7 +414,7 @@ def draw_account(page, highlight, modal, clock):
         d.rounded_rectangle((m[0] + 4, m[1] + 6, m[2] + 4, m[3] + 6), 14, fill=(220, 222, 228))
         d.rounded_rectangle(m, 14, fill="white", outline=(222, 224, 232), width=2)
         d.text((m[0] + 24, m[1] + 22), "Maya", font=F(24, True), fill=INK)
-        d.text((m[0] + 24, m[1] + 56), "maya@studio.mail", font=F(18), fill=GREY)
+        d.text((m[0] + 24, m[1] + 60), "maya@studio.mail", font=F(18), fill=GREY)
         for k, it in enumerate(("Your profile", "Plans", "Settings", "Sign out")):
             y = m[1] + 104 + k * 56
             d.text((m[0] + 24, y), it, font=F(24, it == "Plans"), fill=INK)
@@ -425,7 +425,7 @@ def draw_account(page, highlight, modal, clock):
             ov = Image.new("RGB", (W, H), (30, 32, 40))
             im = Image.blend(im, ov, 0.22)
             d = ImageDraw.Draw(im)
-        mw, mh = 520, 300
+        mw, mh = (600, 300) if modal == "offer" else (680, 300)
         mx, my = (W - mw) // 2, (H - mh) // 2 + 20
         d.rounded_rectangle((mx, my, mx + mw, my + mh), 18, fill="white")
         cx = mx + mw // 2
@@ -453,7 +453,7 @@ def draw_account(page, highlight, modal, clock):
         tx = min(max(b[0], 20), W - tw - 20)
         ty = b[3] + 12 if b[3] + 60 < H else b[1] - 58
         if highlight == "plans":                         # beside the dropdown, not over its items
-            tx, ty = b[0] - tw - 24, b[1] + 4
+            tx, ty = W - 400, 420                         # under the dropdown, clear of the page
         if highlight == "keep":                          # beside the offer card, not over "Cancel anyway"
             tx, ty = min(b[2] + 76, W - tw - 12), b[1] + 4
         d.rounded_rectangle((tx, ty, tx + tw, ty + 44), 10, fill=NAVI_ORANGE)
@@ -483,7 +483,7 @@ def _navi_mesh(mod=None):
     bpy.context.scene.collection.objects.link(root)
     me = bpy.data.meshes.new("Navi_Body")
     bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, segments=18, radius1=0.062, radius2=0.062, depth=0.026)
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=int(getattr(mod, "NAVI_SEGMENTS", 18)), radius1=0.062, radius2=0.062, depth=0.026)
     bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=__import__("mathutils").Matrix.Rotation(math.pi / 2, 3, "X"))
     bm.to_mesh(me); bm.free()
     body = bpy.data.objects.new("Navi_Body", me)
@@ -492,6 +492,19 @@ def _navi_mesh(mod=None):
     me.materials.append(b)
     md = body.modifiers.new("Bevel", "BEVEL"); md.width, md.segments = 0.008, 3
     body.data.polygons.foreach_set("use_smooth", [False] * len(body.data.polygons))
+    if getattr(mod, "NAVI_RIM", False):                 # coin with a raised lip round a slightly sunken face (reference)
+        prof = [(0.0, -0.0105), (0.047, -0.0105), (0.051, -0.0135), (0.056, -0.0150), (0.0605, -0.0125),
+                (0.0635, -0.0060), (0.0640, 0.0070), (0.0600, 0.0125), (0.0, 0.0130)]
+        bm = bmesh.new()
+        vs = [bm.verts.new((r, y, 0)) for r, y in prof]
+        es = [bm.edges.new((vs[i], vs[i + 1])) for i in range(len(vs) - 1)]
+        bmesh.ops.spin(bm, geom=vs + es, axis=(0, 1, 0), cent=(0, 0, 0), steps=int(getattr(mod, "NAVI_SEGMENTS", 40)),
+                       angle=2 * math.pi, use_duplicate=False)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        bm.to_mesh(me); bm.free()
+        body.modifiers.remove(md)
+        me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+        me.update()
     eyes = bpy.data.objects.new("Navi_Eyes", None)
     bpy.context.scene.collection.objects.link(eyes)
     eyes.parent = root
