@@ -65,7 +65,7 @@ DESK_PROPS = {             # name: (kind, (x, y, z) | bokeh spec, rot_z)
   "Notepad": ("notepad", (0.68, -0.22, 0.75), -8),
   "Panel":  ("panel", (0.35, -0.32, 0.38, 1.66), 0),
   "Glass":  ("glasswall", (0, 1.35, 0, (-1.45, -0.55, 0.35, 1.25, 2.15), (2.05,), (-3.0, 3.0), (0.0, 3.6), 0.62), 0),   # black bars, navy glass
-  "ArchLamp": ("archlamp", (1.18, 0.42, 0.75, 0.78, 0.14, 35), 60),   # screen-shot lamp: head over the monitor's top-left, bulb glowing
+  "ArchLamp": ("archlamp", (1.18, 0.68, 0.75, 0.72, 0.12, 35), 60),   # screen-shot lamp: head over the monitor's top-left, bulb glowing
   "Bokeh":  ("bokeh", (0, 1.75, 0, 46, (-1.2, 1.8), (0.9, 2.4)), 0),
 }
 MONITOR_LIGHT = (30, (1.0, 0.72, 0.42), (0.42, 0.50, 1.40))    # warm-white screen light on her face (reference)
@@ -93,13 +93,13 @@ _F = 0.15                      # head turn that reads as facing the camera in he
 _SCR = (0.04, 0.0, _F + 0.05)  # face stays front, only the eyes look at the screen (reference)
 HEAD_LINE_ROT = {i: (0.0, 0.0, 0.30) for i in range(16)}
 HEAD_LINE_ROT.update({2: (0.0, 0.0, 0.50), 4: (0.04, 0.0, 0.30), 6: (-0.05, 0.0, 0.45), 7: (-0.05, 0.0, 0.45),
-                      9: (0.04, 0.0, 0.40), 11: (0.04, 0.0, 0.40), 5: (-0.06, 0.0, 0.27), 13: (-0.06, 0.0, 0.27), 14: (-0.08, 0.0, 0.40)})
+                      9: (0.04, 0.0, 0.40), 11: (0.04, 0.0, 0.40), 5: (-0.14, 0.0, 0.42), 13: (-0.14, 0.0, 0.42), 14: (-0.08, 0.0, 0.40)})
 PUPIL_LINE = {2: (0.0, 0.0), 4: (0.0, 0.0), 6: (0.20, 0.10), 7: (0.20, 0.10), 9: (-0.05, -0.05), 11: (-0.05, -0.05),
-              5: (0.30, 0.16), 13: (0.30, 0.16), 14: (0.15, 0.15)}
+              5: (0.18, 0.22), 13: (0.18, 0.22), 14: (0.15, 0.15)}
 SMILE_LINES = [14]          # she smiles at Navi's intro (reference)
 ARM_DROP = (-0.25, 0.10, 0.55)   # tucked against her side, out of frame
 ARM_DROP_SHOTS = []  # near forearm out of frame so one arm reaches the keyboard (reference)
-MASCOT_SHOT_POS = {"screen": (0.28, -0.30)}   # in front of the keyboard, back to camera (reference)   # turns to watch the monitor in the screen shot (back to camera)
+MASCOT_SHOT_POS = {"screen": (0.46, -0.24)}   # in front of the keyboard, back to camera (reference)   # turns to watch the monitor in the screen shot (back to camera)
 RAIN = False
 CITY_GLOW = 4.0
 TYPING = ((-0.11, -0.62, 0.86), (0.14, -0.58, 0.85))   # hands on the keyboard, not folded (reference)
@@ -114,7 +114,7 @@ NAVI_EDGE_DROP = 0.07
 NAVI_EDGE_FRONT = 0.0   # half hidden behind the monitor edge (reference)
 NAVI_SHOT_SCALE = {"screen": 0.6, "navi": 0.80, "wide2": 1.1}   # small, peeking at the monitor edge (reference)
 NAVI_SPOTS = {"float": (0.86, -0.20, 1.565)}   # beside the monitor top, at her eye line (reference)
-NAVI_SHOT_TGT = {"wide2": (0.44, -1.62, 1.34), "navi": (0.66, -0.65, 1.42)}
+NAVI_SHOT_TGT = {"wide2": (0.40, -1.66, 1.34), "navi": (0.66, -0.65, 1.42)}
 NAVI_SHOT_POS = {"navi": (0.678, -0.24, 1.446)}   # close-up: Navi in front of her, her face soft behind-left (reference)   # faces the camera when it pops up beside her
 NAVI_FACE_C = (0.80, -0.55, 1.46)
 NAVI_FACE_B = (0.30, -1.30, 1.30)    # floats beside her, turned to camera (reference)    # turns to camera for its intro
@@ -132,13 +132,13 @@ SCREEN = [                  # (line, sec, state)
   (13, 0.0, ("account", "subscription", None, "cancelled", "11:59 PM")),
 ]
 CAMS = {
-  "Cam_Wide":   ((0.40, -1.38, 1.30), (0.66, 0.40, 1.20), 28, 2.8),   # her left of centre, monitor at the right edge
+  "Cam_Wide":   ((0.34, -1.42, 1.30), (0.58, 0.40, 1.20), 26, 2.8),   # her left of centre, monitor at the right edge
   "Cam_Human":  ((0.43, -0.62, 1.40), (0.46, 0.50, 1.29), 31, 1.8),  # head and shoulders, window bokeh behind
   "Cam_Mascot": ((0.30, -0.86, 1.00), (0.17, 0.16, 0.83), 40, 1.6),  # Claude low left, her jacket soft upper right
 }
 EXTRA_CAMS = {
   "Cam_Screen": ((-0.70, -0.14, 1.45), (1.00, -0.10, 1.16), 35, 2.4, 1.70),
-  "Cam_Wide2":  ((0.44, -1.62, 1.34), (0.64, 0.40, 1.16), 28, 2.8, 1.75),
+  "Cam_Wide2":  ((0.40, -1.66, 1.34), (0.58, 0.40, 1.16), 26, 2.8, 1.75),
   "Cam_Navi":   ((0.70, -0.65, 1.43), (0.64, 0.40, 1.43), 30, 1.4, 0.41),
 }
 CAPTION_ENV = {"CAP_Y": "272", "CAP_SIZE": "46", "CAP_LH": "58", "CAP_W": "760", "CAP_FILL": "12,12,16,165", "CAP_R": "14"}   # reference: small bold white, dark translucent box, two lines, above her head
