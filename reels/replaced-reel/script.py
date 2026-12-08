@@ -64,7 +64,7 @@ SKY_STOPS = [(0.50, (0.80, 0.30, 0.16)), (0.60, (0.55, 0.22, 0.30)), (0.70, (0.2
 EXPOSURE = -1.0
 CAMS = {"Cam_Human":  ((0.44, -0.72, 1.38), (0.43, 0.50, 1.31), 35, 1.8),   # her CU, face turned a little to frame-right
         "Cam_Mascot": ((0.16, -1.25, 0.80), (0.14, -0.20, 0.98), 60, 1.8),  # desk level, Claude low, her body soft upper right
-        "Cam_Wide":   ((0.36, -1.62, 1.40), (0.42, 0.30, 1.04), 35, 2.8)}
+        "Cam_Wide":   ((0.56, -1.95, 1.62), (0.56, 0.25, 0.97), 28, 2.8)}
 EXTRA_CAMS = {"Cam_Human2": ((0.43, -0.72, 1.40), (0.43, 0.50, 1.43), 40, 1.8, 1.10)}   # straight-on CU
 SHOT_HIDE = {"Monitor": ["claude"], "DeskLamp": ["maya", "maya2", "wide"]}
 HEAD_LINE_ROT = {i: (0.0, 0.0, 0.25) for i in range(23)}
@@ -73,7 +73,7 @@ HEAD_LINE_ROT[20] = (0.04, 0.0, 0.35)   # ref shot 19: same angle as the first s
 PUPIL_LINE = {i: (0.0, 0.0) for i in range(23)}
 PUPIL_LINE[0] = (-0.10, -0.04)   # looking at Claude (down, frame-left), not up
 PUPIL_LINE[20] = (-0.10, -0.04)
-DESK_PROPS = {"Bokeh": ("bokeh", (0, 1.75, 0, 7, (-0.7, 0.0), (1.00, 1.35)), 0)}
+DESK_PROPS = {"Panel": ("panel", (0.35, -0.32, 0.38, 1.66), 0), "Bokeh": ("bokeh", (0, 1.75, 0, 7, (-0.7, 0.0), (1.00, 1.35)), 0)}
 CITY_GLOW = 3.0
 DESK_HIDE = ["City_Far_Buildings", "City_Far_LightsBlue", "City_Far_LightsYellow", "City_Near_Buildings", "City_Near_LightsBlue", "City_Near_LightsYellow"]
 # captions: grey pill (reference), lowered into the Instagram-safe zone above her head
@@ -81,9 +81,16 @@ CAPTION_ENV = {"CAP_Y": "272", "CAP_SIZE": "48", "CAP_LH": "60", "CAP_W": "600",
 # wide (reference shots 10, 18, 21): her centred, monitor with code at frame right turned to her,
 # Claude front-left on the desk, mug in front
 MONITOR_MODEL = "reference"
-SHOT_XFORM = {"wide": {"Monitor": ((0.82, 0.30), -50, 1.05),
-                       "Mug": ((0.40, -0.22), None, None),
-                       "Mascot_Root": ((0.13, -0.16), None, None)}}
+# planned desk (reference): desk slid right so she sits left of centre with room beside her; monitor on the
+# desk at her left (frame right), screen facing the camera and turned a little to her; keyboard under her
+# hands; Claude front-left; mug front-centre. Same layout in every shot.
+DESK_SHIFT = (0.35, 0.0, 0.0)
+DESK_LAYOUT = {
+  "Monitor":     ((1.02, 0.16), -22, 1.0),
+  "Keyboard":    ((0.42, -0.06), 0, None),
+  "Mug":         ((0.78, -0.22), None, None),
+  "Mascot_Root": ((0.12, -0.18), None, None),
+}
 SCREEN = [(0, 0.0, ("terminal", 50.0))]   # lines of code on the monitor (reference)
 MAYA_LEGS = True          # seated legs under the desk (wide shots)
-CAM_MOVES = [(23, "Cam_Wide", 35, 31)]   # ending: the last wide slowly pulls back (reference)
+CAM_MOVES = [(23, "Cam_Wide", 28, 24)]   # ending: the last wide slowly pulls back (reference)
