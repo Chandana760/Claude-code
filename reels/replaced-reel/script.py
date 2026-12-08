@@ -64,7 +64,7 @@ SKY_STOPS = [(0.50, (0.80, 0.30, 0.16)), (0.60, (0.55, 0.22, 0.30)), (0.70, (0.2
 EXPOSURE = -1.0
 CAMS = {"Cam_Human":  ((0.44, -0.72, 1.38), (0.43, 0.50, 1.31), 35, 1.8),   # her CU, face turned a little to frame-right
         "Cam_Mascot": ((0.16, -1.25, 0.80), (0.14, -0.20, 0.98), 60, 1.8),  # desk level, Claude low, her body soft upper right
-        "Cam_Wide":   ((0.56, -1.95, 1.62), (0.56, 0.25, 0.97), 28, 2.8)}
+        "Cam_Wide":   ((0.50, -1.68, 1.16), (0.52, 0.40, 1.06), 25, 2.6)}   # ref: low, just above the desk, close; hands on keys
 EXTRA_CAMS = {"Cam_Human2": ((0.43, -0.72, 1.40), (0.43, 0.50, 1.43), 40, 1.8, 1.10)}   # straight-on CU
 SHOT_HIDE = {"Monitor": ["claude"], "DeskLamp": ["maya", "maya2", "wide"]}
 HEAD_LINE_ROT = {i: (0.0, 0.0, 0.25) for i in range(23)}
@@ -86,11 +86,13 @@ MONITOR_MODEL = "reference"
 # hands; Claude front-left; mug front-centre. Same layout in every shot.
 DESK_SHIFT = (0.35, 0.0, 0.0)
 DESK_LAYOUT = {
-  "Monitor":     ((1.02, 0.16), -22, 1.0),
-  "Keyboard":    ((0.42, -0.06), 0, None),
-  "Mug":         ((0.78, -0.22), None, None),
-  "Mascot_Root": ((0.12, -0.18), None, None),
+  "Monitor":     ((1.06, 0.10), -24, 1.15),
+  "Keyboard":    ((0.44, -0.04), 0, None),
+  "Mug":         ((0.62, -0.24), None, None),
+  "Mascot_Root": ((0.14, -0.20), None, None),
 }
 SCREEN = [(0, 0.0, ("terminal", 50.0))]   # lines of code on the monitor (reference)
 MAYA_LEGS = True          # seated legs under the desk (wide shots)
-CAM_MOVES = [(23, "Cam_Wide", 28, 24)]   # ending: the last wide slowly pulls back (reference)
+CAM_MOVES = [(23, "Cam_Wide", 26, 22)]   # ending: the last wide slowly pulls back (reference)
+TYPING = ((-0.11, -0.62, 0.86), (0.14, -0.58, 0.85))   # hands on the keyboard in the wide (reference)
+PROP_COLORS = {"M_WarmWood": (0.040, 0.024, 0.017), "M_WarmWoodDark": (0.022, 0.014, 0.010), "M_MonitorPlastic": (0.012, 0.012, 0.016), "M_Keycaps": (0.05, 0.06, 0.12), "M_KeycapsAccent": (0.08, 0.09, 0.16), "M_KeyboardBase": (0.03, 0.035, 0.06)}   # dark wood, dark keyboard (reference)
