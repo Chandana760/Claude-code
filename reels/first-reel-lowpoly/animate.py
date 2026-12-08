@@ -966,7 +966,10 @@ def animate():
                 wb = max(wb, ease((t - tt + 0.55) / 0.35) * (1 - ease((t - tt - 1.3) / 0.45)))
             rz += math.radians(35) * wb
         if SHOT_AT.get(f) in shot_turn:               # e.g. faces the monitor in the over-the-shoulder screen shot
-            rz += math.radians(shot_turn[SHOT_AT[f]]) - root_rz
+            if getattr(mod, "MASCOT_SHOT_ROT_ABS", False):   # exact angle for that shot, no extra turns
+                rz, jr = math.radians(shot_turn[SHOT_AT[f]]), 0.0
+            else:
+                rz += math.radians(shot_turn[SHOT_AT[f]]) - root_rz
         root.rotation_euler.z = rz + jr
         root.keyframe_insert("rotation_euler", index=2, frame=f)
         if f in POINTER_Q and pointer:                # pointer stays on the board item however Claude turns

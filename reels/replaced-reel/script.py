@@ -4,7 +4,7 @@ claude (Claude CU, low, her body soft behind) | wide (front desk shot: her, Clau
 who (M Maya, C Claude), text, shot, acting, pause before (s)."""
 SCRIPT = [   # the user's script, shot for shot with the reference
   ('M', "Claude, will I lose my job?", 'maya', 'worried', 0.4),            # 0  ref shot 1
-  ('C', "What's making you ask?", 'claude', 'tilt', 0.28),               # 1  ref 2
+  ('C', "What's making you ask?", 'claude', 'flat', 0.28),               # 1  ref 2
   ('M', "You.", 'maya2', 'flat', 0.28),                                   # 2  ref 3
   ('C', "Do you want the real answer?", 'claude', 'bounce', 0.28),        # 3  ref 4
   ('M', "Always.", 'maya2', 'flat', 0.28),                                # 4  ref 5
@@ -15,7 +15,7 @@ SCRIPT = [   # the user's script, shot for shot with the reference
   ('C', "I am. Someday I'll be right most of the time.", 'wide', 'bounce', 0.28),   # 9  ref 10 (cuts to her mid-line)
   ('M', "So that's a yes.", 'maya2', 'chin', 0.28),                      # 10 ref 11 (hand at her cheek)
   ('C', "No.", 'claude', 'flat', 0.35),                                   # 11 ref 12
-  ('C', "You stayed up for one hex code.", 'claude', 'tilt', 0.4),      # 12 ref 12
+  ('C', "You stayed up for one hex code.", 'claude', 'flat', 0.4),      # 12 ref 12
   ('M', "I was being picky.", 'maya2', 'chin', 0.28),                    # 13 ref 13
   ('C', "Nobody asked you to. You cared.", 'claude', 'flat', 0.28),       # 14 ref 14
   ('C', "I can run the workflows. I can't care.", 'claude', 'look-away', 0.45),   # 15 ref 14
@@ -24,7 +24,7 @@ SCRIPT = [   # the user's script, shot for shot with the reference
   ('M', "I hate that voice.", 'maya2', 'flat', 0.28),                    # 18 ref 17
   ('C', "You're the only one who tells me.", 'wide', 'flat', 0.28),       # 19 ref 18
   ('M', "Okay, back to work.", 'maya', 'flat', 0.28),                    # 20 ref 19
-  ('C', "Am I getting replaced?", 'claude', 'tilt', 0.28),               # 21 ref 20
+  ('C', "Am I getting replaced?", 'claude', 'flat', 0.28),               # 21 ref 20
   ('M', "Only when you hit your limit.", 'wide', 'flat', 0.28),          # 22 ref 21 (she smiles)
 ]
 # what ElevenLabs v3 reads (delivery from the reference: quiet and honest, deadpan jokes); captions use SCRIPT
@@ -68,7 +68,7 @@ CAMS = {"Cam_Human":  ((0.44, -0.72, 1.38), (0.43, 0.50, 1.31), 35, 1.8),   # he
 EXTRA_CAMS = {"Cam_Human2": ((0.43, -0.72, 1.40), (0.43, 0.50, 1.43), 40, 1.8, 1.10)}   # straight-on CU
 SHOT_HIDE = {"Monitor": ["claude"], "DeskLamp": ["maya", "maya2", "wide"]}
 HEAD_LINE_ROT = {i: (0.0, 0.0, 0.25) for i in range(23)}
-HEAD_LINE_ROT[0] = (0.04, 0.0, 0.10)
+HEAD_LINE_ROT[0] = (0.04, 0.0, 0.38)
 HEAD_LINE_ROT[20] = (0.04, 0.0, 0.35)   # ref shot 19: same angle as the first shot
 PUPIL_LINE = {i: (0.0, 0.0) for i in range(23)}
 PUPIL_LINE[0] = (0.05, -0.03)   # looking at Claude (down, frame-left), not up
@@ -98,5 +98,6 @@ PROP_COLORS = {"M_WarmWood": (0.085, 0.062, 0.048), "M_WarmWoodDark": (0.030, 0.
 SHOT_XFORM = {"wide": {"Mug": ((0.57, -0.21), 180, 1.25), "Human_Root": ((0.45, 0.50), 0, None)}}   # mug behind-right of Claude, handle to the left   # mug in front of the keyboard, well on the desk (reference)
 MASCOT_SHOT_POS = {"wide": (0.28, -0.26)}   # wide: Claude at the desk front-left, near the camera (reference)
 STICKY_COLOR = (1.0, 0.86, 0.12)   # yellow sticky notes (reference)
-MASCOT_SHOT_ROT = {"wide": 15, "claude": 0}   # close-up: Claude faces the camera square-on (ref)   # Claude angled a little inward (user brief)
+MASCOT_SHOT_ROT = {"wide": 15, "claude": 0}
+MASCOT_SHOT_ROT_ABS = True   # close-up: Claude faces the camera square-on (ref)   # Claude angled a little inward (user brief)
 TYPING = ((-0.02, -0.60, 0.86), (0.15, -0.58, 0.85))   # hands on the keyboard (reference; user asked)
