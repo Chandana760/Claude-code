@@ -86,7 +86,7 @@ MONITOR_MODEL = "reference"
 # hands; Claude front-left; mug front-centre. Same layout in every shot.
 DESK_SHIFT = (0.35, 0.0, 0.0)
 DESK_LAYOUT = {
-  "Monitor":     ((1.02, -0.06), -20, 1.10),
+  "Monitor":     ((0.99, 0.04), -20, 1.10),
   "Keyboard":    ((0.44, -0.04), 0, None),
   "Mug":         ((0.58, -0.28), None, 1.25),
   "Mascot_Root": ((0.14, -0.20), None, None),
@@ -94,7 +94,8 @@ DESK_LAYOUT = {
 SCREEN = [(0, 0.0, "code")]   # code editor on the monitor: navy page, blue/white token bars, one yellow line (reference)
 MAYA_LEGS = True          # seated legs under the desk (wide shots)
 CAM_MOVES = [(23, "Cam_Wide", 27, 23)]   # ending: the last wide slowly pulls back (reference)
-TYPING = ((-0.11, -0.62, 0.86), (0.14, -0.58, 0.85))   # hands on the keyboard in the wide (reference)
+TYPING = ((-0.02, -0.60, 0.86), (0.15, -0.58, 0.85))   # both hands together on the keys (reference)   # hands on the keyboard in the wide (reference)
 PROP_COLORS = {"M_WarmWood": (0.085, 0.062, 0.048), "M_WarmWoodDark": (0.030, 0.022, 0.018), "M_MonitorPlastic": (0.012, 0.012, 0.016), "M_Keycaps": (0.05, 0.06, 0.12), "M_KeycapsAccent": (0.08, 0.09, 0.16), "M_KeyboardBase": (0.03, 0.035, 0.06)}   # dark wood, dark keyboard (reference)
-SHOT_XFORM = {"wide": {"Mug": ((0.56, -0.19), None, 1.25)}}   # mug in front of the keyboard, well on the desk (reference)
+SHOT_XFORM = {"wide": {"Mug": ((0.56, -0.19), None, 1.25), "Human_Root": ((0.45, 0.50), 0, None)}}   # mug in front of the keyboard, well on the desk (reference)
 MASCOT_SHOT_POS = {"wide": (0.22, -0.25)}   # wide: Claude at the desk front-left, near the camera (reference)
+STICKY_COLOR = (1.0, 0.86, 0.12)   # yellow sticky notes (reference)

@@ -752,7 +752,7 @@ def desk_props(mod):
             lo = bpy.data.objects.new(f"{name}_light", ld); bpy.context.scene.collection.objects.link(lo)
             lo.parent = holder; lo.location = tuple(Vector((-arm, 0, h - 0.02)) + off * 2.2)
         elif kind == "sticky":
-            _box(f"{name}_0", holder, (0, 0, 0.002), (0.07, 0.07, 0.004), _flat_mat(f"M_{name}", (0.95, 0.42, 0.12), rough=0.7), 0)
+            _box(f"{name}_0", holder, (0, 0, 0.002), (0.07, 0.07, 0.004), _flat_mat(f"M_{name}", getattr(mod, "STICKY_COLOR", (0.95, 0.42, 0.12)), rough=0.7), 0)
         elif kind == "notepad":
             _box(f"{name}_0", holder, (0, 0, 0.003), (0.16, 0.22, 0.006), _flat_mat(f"M_{name}", (0.93, 0.92, 0.88), rough=0.8), 0.001)
             pen = _box(f"{name}_pen", holder, (0.03, 0.0, 0.010), (0.010, 0.15, 0.010), _flat_mat(f"M_{name}_pen", (0.15, 0.45, 0.42), rough=0.4), 0.003)
