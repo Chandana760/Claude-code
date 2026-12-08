@@ -67,6 +67,32 @@ def draw_site():
     return im
 
 
+def draw_code():
+    """Code editor (reference look): navy page, rows of rounded token bars in pale blue and white,
+    a gap between blocks, one row highlighted in yellow."""
+    from PIL import Image, ImageDraw
+    import random
+    rnd = random.Random(7)
+    im = Image.new("RGB", (W, H), (30, 40, 78))
+    d = ImageDraw.Draw(im)
+    blue, white, yellow = (110, 160, 230), (220, 228, 240), (214, 178, 72)
+    y, row, hl = 60, 0, 9
+    while y < H - 60:
+        if row in (7, 15):
+            y += 40; row += 1; continue
+        if row == hl:
+            d.rectangle((0, y - 10, W, y + 34), fill=(120, 104, 60))
+        x = 70 + (rnd.choice((0, 0, 60, 120)) if row not in (0, 8, 16) else 0)
+        for k in range(rnd.randint(1, 3)):
+            w = rnd.randint(90, 330)
+            if x + w > W - 80: break
+            col = yellow if row == hl and k == 0 else (blue if k % 2 == 0 else white)
+            d.rounded_rectangle((x, y, x + w, y + 24), 6, fill=col)
+            x += w + 26
+        y += 58; row += 1
+    return im
+
+
 TERM_LINES = ["Transcript generated \u2014 162 segments, 12m 04s",
               "Feedback moments detected \u2014 14",
               "Screenshots extracted \u2014 14",
@@ -168,6 +194,8 @@ def screen_sequence(mod, ep_dir, lines, last_frame, fps):
                 cur, t0 = st, tt
         if cur == "site":
             key = ("site",)
+        elif cur == "code":
+            key = ("code",)
         elif cur[0] == "account":
             key = tuple(cur)
         elif cur[0] == "terminal":
@@ -178,6 +206,8 @@ def screen_sequence(mod, ep_dir, lines, last_frame, fps):
         if key not in cache:
             if key[0] == "site":
                 im = draw_site()
+            elif key[0] == "code":
+                im = draw_code()
             elif key[0] == "account":
                 im = draw_account(*key[1:])
             elif key[0] == "terminal":

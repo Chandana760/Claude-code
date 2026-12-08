@@ -64,7 +64,7 @@ SKY_STOPS = [(0.50, (0.80, 0.30, 0.16)), (0.60, (0.55, 0.22, 0.30)), (0.70, (0.2
 EXPOSURE = -1.0
 CAMS = {"Cam_Human":  ((0.44, -0.72, 1.38), (0.43, 0.50, 1.31), 35, 1.8),   # her CU, face turned a little to frame-right
         "Cam_Mascot": ((0.16, -1.25, 0.80), (0.14, -0.20, 0.98), 60, 1.8),  # desk level, Claude low, her body soft upper right
-        "Cam_Wide":   ((0.50, -1.68, 1.16), (0.52, 0.40, 1.06), 25, 2.6)}   # ref: low, just above the desk, close; hands on keys
+        "Cam_Wide":   ((0.60, -1.40, 1.12), (0.62, 0.40, 1.10), 30, 2.4)}   # ref: low, just above the desk, close; hands on keys
 EXTRA_CAMS = {"Cam_Human2": ((0.43, -0.72, 1.40), (0.43, 0.50, 1.43), 40, 1.8, 1.10)}   # straight-on CU
 SHOT_HIDE = {"Monitor": ["claude"], "DeskLamp": ["maya", "maya2", "wide"]}
 HEAD_LINE_ROT = {i: (0.0, 0.0, 0.25) for i in range(23)}
@@ -73,9 +73,9 @@ HEAD_LINE_ROT[20] = (0.04, 0.0, 0.35)   # ref shot 19: same angle as the first s
 PUPIL_LINE = {i: (0.0, 0.0) for i in range(23)}
 PUPIL_LINE[0] = (-0.10, -0.04)   # looking at Claude (down, frame-left), not up
 PUPIL_LINE[20] = (-0.10, -0.04)
-DESK_PROPS = {"Panel": ("panel", (0.35, -0.32, 0.38, 1.66), 0), "Bokeh": ("bokeh", (0, 1.75, 0, 7, (-0.7, 0.0), (1.00, 1.35)), 0)}
+DESK_PROPS = {"Sticky": ("sticky", (0.80, -0.27, 0.75), 8), "Sticky2": ("sticky", (0.88, -0.22, 0.75), -6), "Panel": ("panel", (0.35, -0.32, 0.38, 1.66), 0), "Glass": ("glasswall", (0, 1.35, 0, (-1.45, -0.55, 0.35, 1.25, 2.15), (2.05,), (-3.0, 3.0), (0.0, 3.6), 0.62), 0), "Bokeh": ("bokeh", (0, 1.75, 0, 7, (-0.7, 0.0), (1.00, 1.35)), 0)}
 CITY_GLOW = 3.0
-DESK_HIDE = ["City_Far_Buildings", "City_Far_LightsBlue", "City_Far_LightsYellow", "City_Near_Buildings", "City_Near_LightsBlue", "City_Near_LightsYellow"]
+DESK_HIDE = ["Wall", "Window_Frame", "City_Far_Buildings", "City_Far_LightsBlue", "City_Far_LightsYellow", "City_Near_Buildings", "City_Near_LightsBlue", "City_Near_LightsYellow"]
 # captions: grey pill (reference), lowered into the Instagram-safe zone above her head
 CAPTION_ENV = {"CAP_Y": "272", "CAP_SIZE": "48", "CAP_LH": "60", "CAP_W": "600", "CAP_FILL": "62,64,72,225", "CAP_R": "26"}
 # wide (reference shots 10, 18, 21): her centred, monitor with code at frame right turned to her,
@@ -86,13 +86,15 @@ MONITOR_MODEL = "reference"
 # hands; Claude front-left; mug front-centre. Same layout in every shot.
 DESK_SHIFT = (0.35, 0.0, 0.0)
 DESK_LAYOUT = {
-  "Monitor":     ((1.06, 0.10), -24, 1.15),
+  "Monitor":     ((1.02, -0.06), -20, 1.10),
   "Keyboard":    ((0.44, -0.04), 0, None),
-  "Mug":         ((0.62, -0.24), None, None),
+  "Mug":         ((0.58, -0.28), None, 1.25),
   "Mascot_Root": ((0.14, -0.20), None, None),
 }
-SCREEN = [(0, 0.0, ("terminal", 50.0))]   # lines of code on the monitor (reference)
+SCREEN = [(0, 0.0, "code")]   # code editor on the monitor: navy page, blue/white token bars, one yellow line (reference)
 MAYA_LEGS = True          # seated legs under the desk (wide shots)
-CAM_MOVES = [(23, "Cam_Wide", 26, 22)]   # ending: the last wide slowly pulls back (reference)
+CAM_MOVES = [(23, "Cam_Wide", 30, 25)]   # ending: the last wide slowly pulls back (reference)
 TYPING = ((-0.11, -0.62, 0.86), (0.14, -0.58, 0.85))   # hands on the keyboard in the wide (reference)
-PROP_COLORS = {"M_WarmWood": (0.040, 0.024, 0.017), "M_WarmWoodDark": (0.022, 0.014, 0.010), "M_MonitorPlastic": (0.012, 0.012, 0.016), "M_Keycaps": (0.05, 0.06, 0.12), "M_KeycapsAccent": (0.08, 0.09, 0.16), "M_KeyboardBase": (0.03, 0.035, 0.06)}   # dark wood, dark keyboard (reference)
+PROP_COLORS = {"M_WarmWood": (0.085, 0.062, 0.048), "M_WarmWoodDark": (0.030, 0.022, 0.018), "M_MonitorPlastic": (0.012, 0.012, 0.016), "M_Keycaps": (0.05, 0.06, 0.12), "M_KeycapsAccent": (0.08, 0.09, 0.16), "M_KeyboardBase": (0.03, 0.035, 0.06)}   # dark wood, dark keyboard (reference)
+SHOT_XFORM = {"wide": {"Mug": ((0.70, -0.27), None, 1.25)}}
+MASCOT_SHOT_POS = {"wide": (0.41, -0.30)}   # wide: Claude at the desk front-left, near the camera (reference)

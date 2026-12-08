@@ -5,4 +5,4 @@ desk_characters.py:52: DeprecationWarning: 'Material.use_nodes' is expected to b
 Claude mascot: 211 faces (decimate ratio 0.0275)
 Characters built: hair=sleek glasses=big outfit=lavender mascot=claude/orange
 Info: Saved as "episode.blend"
-episode frames: 1181
+episode frames: 1164
