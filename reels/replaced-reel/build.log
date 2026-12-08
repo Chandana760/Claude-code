@@ -1,0 +1,8 @@
+cozy_desk_studio.py:62: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+cozy_desk_studio.py:478: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+Cozy desk studio built: ['Cam_Wide', 'Cam_Human', 'Cam_Mascot']
+desk_characters.py:52: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+Claude mascot: 211 faces (decimate ratio 0.0275)
+Characters built: hair=sleek glasses=big outfit=lavender mascot=claude/orange
+Info: Saved as "episode.blend"
+episode frames: 1289
