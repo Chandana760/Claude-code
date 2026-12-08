@@ -53,7 +53,7 @@ TTS_TEXT = {
   21: "[small, nervous, quiet] Am I getting replaced?",
   22: "[softly, warm, smiling] Only when you hit your limit. [pause]",
 }
-INSERT_SHOTS = {10: ('maya2', 1.9)}   # ref: the wide cuts to her close-up while Claude is still talking
+INSERT_SHOTS = {}   # ref holds the wide for the whole line   # ref: the wide cuts to her close-up while Claude is still talking
 SMILE_LINES = [20, 22]
 CHIN_STYLE = "cheek"            # hand up at her cheek (reference shots 11, 13, 15)
 CHEEK_TARGET = (0.16, -0.26, 1.21)
@@ -63,15 +63,15 @@ CHIN_HOLD = True
 SKY_STOPS = [(0.50, (0.80, 0.30, 0.16)), (0.60, (0.55, 0.22, 0.30)), (0.70, (0.22, 0.24, 0.42)), (0.78, (0.18, 0.20, 0.36))]   # peach-pink low -> lavender-blue high
 EXPOSURE = -1.0
 CAMS = {"Cam_Human":  ((0.44, -0.72, 1.38), (0.43, 0.50, 1.31), 35, 1.8),   # her CU, face turned a little to frame-right
-        "Cam_Mascot": ((0.16, -1.25, 0.80), (0.14, -0.20, 0.98), 60, 1.8),  # desk level, Claude low, her body soft upper right
-        "Cam_Wide":   ((0.52, -1.70, 1.16), (0.58, 0.45, 1.24), 32, 2.8)}   # chest-up, 46mm, f/2.8, her centre-left (user brief)   # ref: low, just above the desk, close; hands on keys
+        "Cam_Mascot": ((0.14, -1.25, 0.82), (0.12, -0.20, 0.93), 60, 1.8),  # desk level, Claude low, her body soft upper right
+        "Cam_Wide":   ((0.52, -1.58, 1.16), (0.58, 0.45, 1.08), 32, 2.8)}   # chest-up, 46mm, f/2.8, her centre-left (user brief)   # ref: low, just above the desk, close; hands on keys
 EXTRA_CAMS = {"Cam_Human2": ((0.43, -0.72, 1.40), (0.43, 0.50, 1.43), 40, 1.8, 1.10)}   # straight-on CU
 SHOT_HIDE = {"Monitor": ["claude"], "DeskLamp": ["maya", "maya2", "wide"]}
 HEAD_LINE_ROT = {i: (0.0, 0.0, 0.25) for i in range(23)}
-HEAD_LINE_ROT[0] = (0.04, 0.0, 0.35)
+HEAD_LINE_ROT[0] = (0.04, 0.0, 0.10)
 HEAD_LINE_ROT[20] = (0.04, 0.0, 0.35)   # ref shot 19: same angle as the first shot
 PUPIL_LINE = {i: (0.0, 0.0) for i in range(23)}
-PUPIL_LINE[0] = (-0.10, -0.04)   # looking at Claude (down, frame-left), not up
+PUPIL_LINE[0] = (0.05, -0.03)   # looking at Claude (down, frame-left), not up
 PUPIL_LINE[20] = (-0.10, -0.04)
 DESK_PROPS = {"Sticky": ("sticky", (0.66, -0.25, 0.75), 8), "Sticky2": ("sticky", (0.80, -0.14, 0.75), -6), "Panel": ("panel", (0.35, -0.32, 0.38, 1.66), 0), "Glass": ("glasswall", (0, 1.35, 0, (-1.45, -0.55, 0.35, 1.25, 2.15), (2.05,), (-3.0, 3.0), (0.0, 3.6), 0.62), 0), "Bokeh": ("bokeh", (0, 1.75, 0, 7, (-0.7, 0.0), (1.00, 1.35)), 0)}
 CITY_GLOW = 3.0
@@ -93,10 +93,10 @@ DESK_LAYOUT = {
 }
 SCREEN = [(0, 0.0, "code")]   # code editor on the monitor: navy page, blue/white token bars, one yellow line (reference)
 MAYA_LEGS = True          # seated legs under the desk (wide shots)
-CAM_MOVES = [(23, "Cam_Wide", 32, 28)]   # ending: the last wide slowly pulls back (reference)
+CAM_MOVES = [(22, "Cam_Wide", 32, 28)]   # ending: the last wide slowly pulls back (reference)
 PROP_COLORS = {"M_WarmWood": (0.085, 0.062, 0.048), "M_WarmWoodDark": (0.030, 0.022, 0.018), "M_MonitorPlastic": (0.012, 0.012, 0.016), "M_Keycaps": (0.05, 0.06, 0.12), "M_KeycapsAccent": (0.08, 0.09, 0.16), "M_KeyboardBase": (0.03, 0.035, 0.06)}   # dark wood, dark keyboard (reference)
 SHOT_XFORM = {"wide": {"Mug": ((0.57, -0.21), 180, 1.25), "Human_Root": ((0.45, 0.50), 0, None)}}   # mug behind-right of Claude, handle to the left   # mug in front of the keyboard, well on the desk (reference)
 MASCOT_SHOT_POS = {"wide": (0.28, -0.26)}   # wide: Claude at the desk front-left, near the camera (reference)
 STICKY_COLOR = (1.0, 0.86, 0.12)   # yellow sticky notes (reference)
-MASCOT_SHOT_ROT = {"wide": 15}   # Claude angled a little inward (user brief)
+MASCOT_SHOT_ROT = {"wide": 15, "claude": 0}   # close-up: Claude faces the camera square-on (ref)   # Claude angled a little inward (user brief)
 TYPING = ((-0.02, -0.60, 0.86), (0.15, -0.58, 0.85))   # hands on the keyboard (reference; user asked)
