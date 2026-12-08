@@ -6,7 +6,7 @@ VOICES = {'M': 'dzZghL9aPTcCifX82myZ', 'C': 'K6tqiJ0lVwyTVpsyAgQq'}   # the user
 # v3 stability takes 0 (creative) / 0.5 (natural) / 1 (robust)
 SET = {'M': {'stability': 0.5}, 'C': {'stability': 0.5}}   # natural: keeps each voice itself
 SPEED = {}
-TAKES = {}
+TAKES = {6: 3, 7: 3, 16: 3, 18: 3, 22: 3}   # re-voiced lines (user's request)
 PITCH = {}   # no pitch shifting: keep the user's voices exactly   # semitones up for the girl: the reference sits ~2-3 st higher (formants kept, same voice)
 QUIET = set()
 MAXGAP = {}
@@ -51,7 +51,7 @@ def from_first_word(a):
     print('  starts at', w['text'], round(st / SR, 2))
     return b
 
-TARGET_D = {}
+TARGET_D = {6: 0.6, 7: 1.7, 16: 1.1, 18: 1.4, 22: 1.8}   # reference pace
 TEMPO = {}
 FPS, SR = 24, 44100
 sp = importlib.util.spec_from_file_location('s', 'script.py'); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
