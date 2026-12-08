@@ -77,7 +77,7 @@ DESK_PROPS = {"Sticky": ("sticky", (0.66, -0.25, 0.75), 8), "Sticky2": ("sticky"
 CITY_GLOW = 3.0
 DESK_HIDE = ["Wall", "Window_Frame", "City_Far_Buildings", "City_Far_LightsBlue", "City_Far_LightsYellow", "City_Near_Buildings", "City_Near_LightsBlue", "City_Near_LightsYellow"]
 # captions: grey pill (reference), lowered into the Instagram-safe zone above her head
-CAPTION_ENV = {"CAP_Y": "272", "CAP_SIZE": "48", "CAP_LH": "60", "CAP_W": "600", "CAP_FILL": "62,64,72,225", "CAP_R": "26"}
+CAPTION_ENV = {"CAP_Y": "320", "CAP_SIZE": "46", "CAP_LH": "56", "CAP_W": "600", "CAP_FILL": "62,64,72,225", "CAP_R": "26"}
 # wide (reference shots 10, 18, 21): her centred, monitor with code at frame right turned to her,
 # Claude front-left on the desk, mug in front
 MONITOR_MODEL = "reference"
