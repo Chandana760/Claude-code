@@ -37,7 +37,7 @@ def cut_word(a, stem, keep):
     print('  cut at', w['text'], round(end / SR, 2))
     return b
 
-CHOSEN = {8: 'picks/line09_learning_3.mp3', 18: 'picks/line19_hate_4.mp3'}   # the user's picks
+CHOSEN = {8: 'picks/line09_learning_3.mp3', 18: 'picks/line19_hate_4.mp3', 22: 'picks/line23_limit_e_1.mp3'}   # the user's picks
 PICK = {}   # lowest, most deflated 'I was close' (reference ~100-160 Hz)
 BRIGHT = {}
 SKIP_GASP = set()   # drop the gasp before the first word
