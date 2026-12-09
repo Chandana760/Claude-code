@@ -63,8 +63,8 @@ CHIN_HOLD = True
 SKY_STOPS = [(0.50, (0.80, 0.30, 0.16)), (0.60, (0.55, 0.22, 0.30)), (0.70, (0.22, 0.24, 0.42)), (0.78, (0.18, 0.20, 0.36))]   # peach-pink low -> lavender-blue high
 EXPOSURE = -1.0
 CAMS = {"Cam_Human":  ((0.44, -0.72, 1.38), (0.43, 0.50, 1.40), 42, 1.8),   # her CU, face turned a little to frame-right
-        "Cam_Mascot": ((0.14, -1.25, 0.82), (0.12, -0.20, 0.93), 60, 1.8),  # desk level, Claude low, her body soft upper right
-        "Cam_Wide":   ((0.52, -1.58, 1.16), (0.58, 0.45, 1.08), 32, 2.8)}   # chest-up, 46mm, f/2.8, her centre-left (user brief)   # ref: low, just above the desk, close; hands on keys
+        "Cam_Mascot": ((0.14, -1.25, 0.82), (0.12, -0.20, 0.93), 52, 1.8),  # desk level, Claude low, her body soft upper right
+        "Cam_Wide":   ((0.46, -1.58, 1.16), (0.52, 0.45, 1.11), 32, 2.8)}   # chest-up, 46mm, f/2.8, her centre-left (user brief)   # ref: low, just above the desk, close; hands on keys
 EXTRA_CAMS = {"Cam_Human2": ((0.43, -0.72, 1.40), (0.43, 0.50, 1.43), 40, 1.8, 1.10)}   # straight-on CU
 SHOT_HIDE = {"Monitor": ["claude"], "DeskLamp": ["maya", "maya2", "wide"]}
 HEAD_LINE_ROT = {i: (0.0, 0.0, 0.25) for i in range(23)}
@@ -73,11 +73,11 @@ HEAD_LINE_ROT[20] = (0.04, 0.0, 0.35)   # ref shot 19: same angle as the first s
 PUPIL_LINE = {i: (0.0, 0.0) for i in range(23)}
 PUPIL_LINE[0] = (0.05, -0.03)   # looking at Claude (down, frame-left), not up
 PUPIL_LINE[20] = (-0.10, -0.04)
-DESK_PROPS = {"Sticky": ("sticky", (0.66, -0.25, 0.75), 8), "Sticky2": ("sticky", (0.80, -0.14, 0.75), -6), "Panel": ("panel", (0.35, -0.32, 0.38, 1.66), 0), "Glass": ("glasswall", (0, 1.35, 0, (-1.45, -0.55, 0.35, 1.25, 2.15), (2.05,), (-3.0, 3.0), (0.0, 3.6), 0.62), 0), "Bokeh": ("bokeh", (0, 1.75, 0, 7, (-0.7, 0.0), (1.00, 1.35)), 0)}
+DESK_PROPS = {"Sticky": ("sticky", (0.70, -0.10, 0.75), 8), "Sticky2": ("sticky", (0.84, -0.01, 0.75), -6), "Panel": ("panel", (0.35, -0.32, 0.38, 1.66), 0), "Glass": ("glasswall", (0, 1.35, 0, (-1.45, -0.55, 0.35, 1.25, 2.15), (2.05,), (-3.0, 3.0), (0.0, 3.6), 0.62), 0)}   # no floating window-light boxes: real city buildings outside instead (user)
 CITY_GLOW = 3.0
-DESK_HIDE = ["Wall", "Window_Frame", "City_Far_Buildings", "City_Far_LightsBlue", "City_Far_LightsYellow", "City_Near_Buildings", "City_Near_LightsBlue", "City_Near_LightsYellow"]
+DESK_HIDE = ["Wall", "Window_Frame"]   # city buildings + lit windows visible past the glass (reference)
 # captions: grey pill (reference), lowered into the Instagram-safe zone above her head
-CAPTION_ENV = {"CAP_Y": "320", "CAP_SIZE": "46", "CAP_LH": "56", "CAP_W": "600", "CAP_FILL": "62,64,72,225", "CAP_R": "26"}
+CAPTION_ENV = {"CAP_Y": "300", "CAP_SIZE": "46", "CAP_LH": "56", "CAP_W": "600", "CAP_FILL": "62,64,72,225", "CAP_R": "26"}
 # wide (reference shots 10, 18, 21): her centred, monitor with code at frame right turned to her,
 # Claude front-left on the desk, mug in front
 MONITOR_MODEL = "reference"
@@ -90,6 +90,7 @@ DESK_LAYOUT = {
   "Keyboard":    ((0.44, -0.04), 0, None),
   "Mug":         ((0.58, -0.28), None, 1.25),
   "Mascot_Root": ((0.14, -0.20), None, None),
+  "StickyNotes": ((-0.10, -0.13), None, None),   # pad + paper back from the desk edge (user)
 }
 SCREEN = [(0, 0.0, "code")]   # code editor on the monitor: navy page, blue/white token bars, one yellow line (reference)
 MAYA_LEGS = True          # seated legs under the desk (wide shots)
