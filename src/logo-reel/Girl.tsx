@@ -116,7 +116,7 @@ export const Girl: React.FC<{
   const by = -brow * 8;
   const lipDrop = 30 * m;
   return (
-    <svg width={640} height={780} viewBox="0 0 640 780" style={{ overflow: 'visible' }}>
+    <svg width={640} height={960} viewBox="0 0 640 960" style={{ overflow: 'visible' }}>
       <defs>
         <radialGradient id="g-skin" cx="0.45" cy="0.38" r="0.72">
           <stop offset="0" stopColor="#FBDCC5" />
@@ -160,10 +160,10 @@ export const Girl: React.FC<{
       </g>
 
       {/* body: blazer over white tee */}
-      <path d="M86 800 C86 600 146 502 320 490 C494 502 554 600 554 800 Z" fill="url(#g-blazer)" />
-      <path d="M262 496 C292 516 348 516 378 496 L370 800 L270 800 Z" fill="#F7F5F1" />
-      <path d="M262 492 L210 548 L246 570 L228 604 L298 790 L300 610 Z" fill={BLAZER_L} stroke="#0B0B0D" strokeWidth={3} strokeLinejoin="round" />
-      <path d={`M${mx(262)} 492 L${mx(210)} 548 L${mx(246)} 570 L${mx(228)} 604 L${mx(298)} 790 L${mx(300)} 610 Z`} fill={BLAZER_L} stroke="#0B0B0D" strokeWidth={3} strokeLinejoin="round" />
+      <path d="M80 960 C80 600 146 502 320 490 C494 502 560 600 560 960 Z" fill="url(#g-blazer)" />
+      <path d="M262 496 C292 516 348 516 378 496 L370 960 L270 960 Z" fill="#F7F5F1" />
+      <path d="M262 492 L210 548 L246 570 L228 604 L298 950 L300 610 Z" fill={BLAZER_L} stroke="#0B0B0D" strokeWidth={3} strokeLinejoin="round" />
+      <path d={`M${mx(262)} 492 L${mx(210)} 548 L${mx(246)} 570 L${mx(228)} 604 L${mx(298)} 950 L${mx(300)} 610 Z`} fill={BLAZER_L} stroke="#0B0B0D" strokeWidth={3} strokeLinejoin="round" />
 
       <g transform={`translate(0 ${bob + 26}) rotate(${tilt} 320 420)`}>
         {/* neck */}
@@ -222,9 +222,8 @@ export const Girl: React.FC<{
         <path d={`M318 146 C${mx(268)} 156 ${mx(222)} 196 ${mx(204)} 256 C${mx(194)} 290 ${mx(192)} 326 ${mx(198)} 362 C${mx(210)} 306 ${mx(230)} 246 ${mx(262)} 204 C${mx(284)} 178 ${mx(306)} 160 316 154 Z`} fill="url(#g-hair-front)" />
         <path d="M170 220 C156 330 168 450 138 620 C186 580 214 480 220 384 C224 320 212 270 204 236 Z" fill="url(#g-hair)" />
         <path d={`M${mx(170)} 220 C${mx(156)} 330 ${mx(168)} 450 ${mx(138)} 620 C${mx(186)} 580 ${mx(214)} 480 ${mx(220)} 384 C${mx(224)} 320 ${mx(212)} 270 ${mx(204)} 236 Z`} fill="url(#g-hair)" />
-        {/* AirPod + hoop peek through the hair */}
-        <rect x={160} y={262} width={20} height={22} rx={10} fill="#fff" stroke="#D8D8D8" strokeWidth={2} />
-        <rect x={164} y={278} width={10} height={34} rx={5} fill="#fff" stroke="#D8D8D8" strokeWidth={2} />
+        {/* gold hoops */}
+        <circle cx={166} cy={318} r={13} fill="none" stroke="#E2B24C" strokeWidth={4} />
         <circle cx={474} cy={318} r={13} fill="none" stroke="#E2B24C" strokeWidth={4} />
         {/* shine + balayage strands */}
         <path d="M232 92 C262 72 300 66 320 70" stroke="#8A5A36" strokeWidth={6} strokeLinecap="round" fill="none" opacity={0.6} />
@@ -232,17 +231,17 @@ export const Girl: React.FC<{
         <path d="M456 330 C464 420 470 500 488 590" stroke="#C08A55" strokeWidth={5} strokeLinecap="round" fill="none" opacity={0.55} />
         <path d="M250 186 C230 214 216 250 208 300" stroke="#7A4E2E" strokeWidth={4} strokeLinecap="round" fill="none" opacity={0.6} />
 
-        {/* sunglasses pushed up on the head */}
-        <g transform="rotate(-3 320 104)">
-          <path d="M214 108 C210 82 250 76 288 84 C300 88 302 104 296 116 C286 136 232 138 220 126 C214 120 214 114 214 108 Z" fill="url(#g-lens)" stroke="#0A0A0C" strokeWidth={4} />
-          <path d={`M${mx(214)} 108 C${mx(210)} 82 ${mx(250)} 76 ${mx(288)} 84 C${mx(300)} 88 ${mx(302)} 104 ${mx(296)} 116 C${mx(286)} 136 ${mx(232)} 138 ${mx(220)} 126 C${mx(214)} 120 ${mx(214)} 114 ${mx(214)} 108 Z`} fill="url(#g-lens)" stroke="#0A0A0C" strokeWidth={4} />
-          <path d="M296 98 Q320 88 344 98" stroke="#0A0A0C" strokeWidth={6} fill="none" strokeLinecap="round" />
-          <path d="M232 92 L262 88" stroke="#fff" strokeWidth={4} strokeLinecap="round" opacity={0.35} />
-          <path d={`M${mx(262)} 88 L${mx(232)} 92`} stroke="#fff" strokeWidth={4} strokeLinecap="round" opacity={0.35} />
-        </g>
       </g>
 
+      {/* resting arm (viewer right) */}
+      <path d="M492 545 L540 720 L486 850" stroke={BLAZER} strokeWidth={80} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M520 680 L486 850" stroke="#1F1F24" strokeWidth={70} strokeLinecap="round" fill="none" />
+      <rect x={448} y={858} width={70} height={18} rx={8} transform="rotate(25 483 867)" fill="#F7F5F1" />
+      <ellipse cx={470} cy={892} rx={34} ry={30} fill={SKIN} stroke={SKIN_D} strokeWidth={3} />
+      <ellipse cx={472} cy={548} rx={58} ry={46} fill={BLAZER} />
+
       {/* gesturing arm (blazer sleeve, gold watch) */}
+      <ellipse cx={168} cy={548} rx={58} ry={46} fill={BLAZER} />
       <g transform={`translate(150 540) rotate(${pose.a1})`}>
         <line x1={0} y1={0} x2={0} y2={-150} stroke={BLAZER} strokeWidth={84} strokeLinecap="round" />
         <g transform={`translate(0 -150) rotate(${pose.a2})`}>

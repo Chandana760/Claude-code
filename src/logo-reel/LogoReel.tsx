@@ -675,7 +675,7 @@ const Avatar: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
   const brow = active?.accent ? 1 : 0;
   const enter = spring({ frame, fps, config: { damping: 14 } });
   return (
-    <div style={{ position: 'absolute', left: 500, top: 1240 + (1 - enter) * 500 }}>
+    <div style={{ position: 'absolute', left: 560, top: 1250 + (1 - enter) * 500, transform: 'scale(0.8)', transformOrigin: '0 0' }}>
       <Girl pose={poseAt(t)} mouth={mouth} blink={blink} wink={wink} laugh={laugh} brow={brow} tilt={Math.sin(t * 1.3) * 2.5 + mouth * 1.5} bob={Math.sin(t * 2.6) * 4 - mouth * 4} />
     </div>
   );
