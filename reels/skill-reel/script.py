@@ -69,6 +69,6 @@ HEAD_LINE_ROT = {0: (0.0, 0.0, 0.35), 2: (0.0, 0.0, 0.35), 10: (0.03, 0.0, 0.38)
                  14: (0.02, 0.0, 0.36), 15: (0.0, 0.0, 0.30), 16: (0.0, 0.0, 0.35), 17: (0.0, 0.0, 0.35)}
 PUPIL_LINE = {10: (-0.22, 0.0), 12: (-0.18, 0.12), 14: (-0.22, 0.0)}
 # While Claude explains at the board she turns her head left and looks up at the board (reference shots 2, 4, 7, 9)
-HEAD_SHOT_ROT = {"board": (-0.08, 0.0, 0.85)}   # head well round to the board (it is on her left)
+HEAD_SHOT_ROT = {"board": (-0.10, 0.0, -0.28)}   # head turned to the board on her left (in this rig -z turns her toward it)
 for _i in (1, 3, 4, 5, 6, 7, 8, 11, 13):
     PUPIL_LINE[_i] = (-0.30, 0.16)
