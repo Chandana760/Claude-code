@@ -233,7 +233,7 @@ def add_arm_poses():
     Arm_Chin  - hand up at her cheek/chin (thinking, listening)
     Arm_Raise - hand raised in front of her chest (gesturing while talking)
     Only the pose changes; the sleeve, hand and outfit stay exactly the same."""
-    if bpy.context.scene.get("set", "desk") != "desk":
+    if bpy.context.scene.get("set", "desk") != "desk" and not bpy.context.scene.get("arm_poses"):
         return False
     body, hands = bpy.data.objects["Human_Body"], bpy.data.objects["Human_Hands"]
     if body.data.shape_keys and "Arm_Chin" in body.data.shape_keys.key_blocks:
@@ -637,7 +637,10 @@ def animate():
         early = {}
     # Episode-defined cameras: CAMS = {shot: (cam_name, loc, target, lens, fstop, focus_object_or_point)}
     # New angles for one episode (built from its reference) without touching the set's standard cameras.
-    for shot, (cname, loc, target, lens, fstop, focus) in (getattr(mod, "CAMS", {}) if os.path.exists(sp) else {}).items():
+    for shot, spec6 in (getattr(mod, "CAMS", {}) if os.path.exists(sp) else {}).items():
+        if len(spec6) != 6:                       # desk episodes use 4-tuples for the standard cameras
+            continue
+        cname, loc, target, lens, fstop, focus = spec6
         cam = bpy.data.objects.get(cname)
         if cam is None:
             cd = bpy.data.cameras.new(cname)
@@ -778,6 +781,19 @@ def animate():
     pose_off = tuple(bpy.context.scene.get("head_pose_offset", (0.0, 0.0, 0.0)))   # set-specific resting pose
     lid_base = float(bpy.context.scene.get("lid_base", 0.0))                       # tired: lids rest lower
     add_mouth_visemes()
+    if bpy.context.scene.get("set") == "classroom" and os.path.exists(os.path.join(EP_DIR, "script.py")):
+        import importlib.util                   # classroom episodes can opt into the hand-at-cheek pose
+        _spec = importlib.util.spec_from_file_location("ep_arms", os.path.join(EP_DIR, "script.py"))
+        _em = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_em)
+        _sc = bpy.context.scene
+        if getattr(_em, "ARM_POSES", False):
+            _sc["arm_poses"] = 1
+        if getattr(_em, "CHIN_STYLE", None):
+            _sc["chin_style"] = _em.CHIN_STYLE
+        if getattr(_em, "CHIN_HOLD", False):
+            _sc["chin_hold"] = 1
+        if getattr(_em, "CHEEK_TARGET", None):
+            _sc["cheek_target"] = _em.CHEEK_TARGET
     arms = add_arm_poses()
     arm_keys = [o.data.shape_keys.key_blocks for o in (bpy.data.objects['Human_Body'], bpy.data.objects['Human_Hands'])] if arms else []
 
