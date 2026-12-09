@@ -582,6 +582,8 @@ def classroom_board():
     tex.image_user.use_auto_refresh = True
 
     sc["board_times"] = [tt for tt, _uv in targets]           # Claude turns to the board as these are written
+    if os.path.exists(sp):                                     # episode extra aims: (line, dt, (u, v)) - point without writing
+        targets = sorted(targets + [(LINES[ln]["t"] + dt, uv) for ln, dt, uv in getattr(mod, "POINTER_AT", [])])
     # ---- pointer: swings to the newest item, taps while Claude talks
     ptr = bpy.data.objects.get("Claude_Pointer")
     if not ptr:

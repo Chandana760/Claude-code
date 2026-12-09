@@ -41,6 +41,9 @@ CAPTIONS = {0: "Claude, explain a skill like I'm five.",
             10: "Do you read every card every time?",
             17: "Nobody's figured it out."}
 
+# Claude points up-right at the recipe box in his close-ups (reference), without writing anything
+POINTER_AT = [(9, -0.3, (0.74, 0.58)), (15, -0.3, (0.74, 0.58))]
+
 # Whiteboard plan (classroom_board in animate.py). Title is up from the first frame.
 BOARD = [   # bold rounded marker text, sized like the reference board (texture 1525 x 990 px)
   (0, -2.0, "title", "What is a Claude Skill?"),
@@ -75,7 +78,7 @@ CAM_MOVES = [(i, "Cam_SkBoard", _lens(i), _lens(i + 1)) for i in range(3, 9)] + 
 CAMS = {
   "wide":   ("Cam_SkWide",   (-0.05, -3.6, 1.50), (-0.12, 0.20, 1.74), 38, 8.0, (0.20, -0.02, 1.20)),   # frontal, far back: board high-left, Claude on books, Maya small at right (matches reference)
   "board":  ("Cam_SkBoard",  (-0.55, -2.85, 1.40), (-0.20, 0.45, 1.80), 33, 6.0, (-0.20, 0.55, 1.98)),  # from in front of Claude: board big, Claude bottom-left, Maya small at the right edge facing the board
-  "claude": ("Cam_SkClaude", (-0.50, -0.90, 1.50), (-0.60, -0.04, 1.06), 38, 2.2, "Mascot_FocusTarget"),  # higher close on Claude + books: night city (not the board) behind the caption
+  "claude": ("Cam_SkClaude", (-0.86, -1.79, 1.07), (-0.62, -0.04, 1.05), 85, 2.8, "Mascot_FocusTarget"),  # eye-level, front-on close (reference): Claude + books, long lens keeps the board above the caption
   "maya":   ("Cam_SkMaya",   (0.47, -1.30, 1.40), (0.645, -0.02, 1.33), 31, 1.8, "Human_FocusTarget"),  # 3/4 close like the reference: board soft at left, caption over the dark window
   "maya2":  ("Cam_SkMaya2",  (0.42, -1.15, 1.30), (0.63, -0.02, 1.34), 33, 1.8, "Human_FocusTarget"), # tighter 3/4 close, board soft at the left
 }
