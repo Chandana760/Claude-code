@@ -193,7 +193,7 @@ def build_seated_body(root, coll):
     for sx in (1, -1):
         x = sx * 0.105
         legs.append(_tube([(x, 0.02, 0.62), (x, -0.18, 0.615), (x * 1.03, -0.34, 0.60), (x * 1.04, -0.41, 0.55),
-                           (x * 1.05, -0.43, 0.42), (x * 1.06, -0.44, 0.26), (x * 1.06, -0.45, 0.11)], 0.092, 0.07, seg=16))
+                           (x * 1.05, -0.43, 0.42), (x * 1.06, -0.44, 0.26), (x * 1.06, -0.46, 0.13)], 0.092, 0.058, seg=16))   # ankle tapers into the shoe (no cut edge)
     ob = _mesh("Human_Legs", legs, pants, coll, parent=root)
     for p in ob.data.polygons:                                           # clean trouser legs (no chipped facets)
         p.use_smooth = True
