@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, Audio, Easing, interpolate, spring, staticFile, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Audio, Easing, Img, spring, staticFile, useCurrentFrame } from 'remotion';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
@@ -8,7 +8,6 @@ import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/700.css';
 import T from './timing.json';
-import { Girl, POSES, Pose } from './Girl';
 
 export const LOGO_FPS = 30;
 const fps = LOGO_FPS;
@@ -635,48 +634,22 @@ const Caption: React.FC<{ si: number; t: number }> = ({ si, t }) => {
   );
 };
 
-// ---------- avatar timing ----------
-const SCENE_POSE: Record<string, string> = {
-  inbox: 'point', logo: 'present', free: 'point', grid: 'present', eyes: 'point', mail: 'present', how: 'point',
-  gemini: 'present', gif: 'point', account: 'present', after: 'thumb', share: 'wave', cta: 'point',
-};
-const POSE_EVENTS: { at: number; pose: string }[] = (() => {
-  const ev = SCENES.map((s) => ({ at: s.start, pose: SCENE_POSE[s.id] }));
-  const cta = SCENES[SCENES.length - 1];
-  ev.push({ at: cta.words[5].s, pose: 'thumb' });
-  return ev.sort((a, b) => a.at - b.at);
-})();
-const FREE = SCENES.find((s) => s.id === 'free')!;
-const CTA = SCENES[SCENES.length - 1];
-const WINKS = [FREE.words[9].e, T.duration - 0.2];
-const LAUGHS = [CTA.words[2].s];
-
-function poseAt(t: number): Pose {
-  let i = 0;
-  POSE_EVENTS.forEach((e, k) => { if (t >= e.at) i = k; });
-  const cur = POSES[POSE_EVENTS[i].pose];
-  const prev = POSES[POSE_EVENTS[Math.max(0, i - 1)].pose];
-  const k = i === 0 ? 1 : spring({ frame: (t - POSE_EVENTS[i].at) * fps, fps, config: { damping: 13, mass: 0.6 } });
-  const p: Pose = { a1: lerp(prev.a1, cur.a1, k), a2: lerp(prev.a2, cur.a2, k), a3: lerp(prev.a3, cur.a3, k), hand: k > 0.5 ? cur.hand : prev.hand };
-  p.a1 += Math.sin(t * 1.7) * 2.5;
-  p.a2 += Math.sin(t * 2.3 + 1) * 3;
-  if (POSE_EVENTS[i].pose === 'wave') p.a2 += Math.sin(t * 9) * 13;
-  return p;
-}
-
-const Avatar: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
-  const mouthRaw = (T.mouth as number[])[frame] ?? 0;
-  const mouth = Math.min(1, Math.max(0, (mouthRaw - 0.08) * 1.3));
-  const bt = t % 3.4;
-  const blink = bt > 3.25 ? Math.abs(bt - 3.325) / 0.075 : 1;
-  const wink = WINKS.some((x) => t > x && t < x + 0.7);
-  const laugh = LAUGHS.some((x) => t > x && t < x + 0.9);
+// ---------- avatar ----------
+// One still image, kept lively: idle sway, voice-driven bounce, nods on accent words, a hop at every scene change.
+const Avatar: React.FC<{ t: number; frame: number; sceneStart: number }> = ({ t, frame, sceneStart }) => {
+  const mouthArr = T.mouth as number[];
+  const m = (i: number) => mouthArr[Math.max(0, Math.min(mouthArr.length - 1, i))] ?? 0;
+  const voice = (m(frame - 1) + m(frame) * 2 + m(frame + 1)) / 4;
   const active = WORDS.find((w) => t >= w.s && t <= w.e);
-  const brow = active?.accent ? 1 : 0;
+  const nod = active?.accent ? Math.sin(clamp((t - active.s) / Math.max(0.2, active.e - active.s)) * Math.PI) : 0;
+  const hopK = t - sceneStart < 0.6 ? Math.sin(clamp((t - sceneStart) / 0.45) * Math.PI) : 0;
   const enter = spring({ frame, fps, config: { damping: 14 } });
+  const y = (1 - enter) * 600 - hopK * 22 - voice * 10 + Math.sin(t * 2.2) * 5 + nod * 8;
+  const rot = Math.sin(t * 1.3) * 2.2 + nod * 2.5 - hopK * 1.5;
+  const sq = 1 + voice * 0.012 - hopK * 0.01;
   return (
-    <div style={{ position: 'absolute', left: 560, top: 1250 + (1 - enter) * 500, transform: 'scale(0.8)', transformOrigin: '0 0' }}>
-      <Girl pose={poseAt(t)} mouth={mouth} blink={blink} wink={wink} laugh={laugh} brow={brow} tilt={Math.sin(t * 1.3) * 2.5 + mouth * 1.5} bob={Math.sin(t * 2.6) * 4 - mouth * 4} />
+    <div style={{ position: 'absolute', left: 520, top: 1200, width: 580, height: 771, transform: `translateY(${y}px) rotate(${rot}deg) scale(${1 / sq}, ${sq})`, transformOrigin: '50% 100%' }}>
+      <Img src={staticFile('logo-reel/girl.png')} style={{ width: '100%', height: '100%', filter: 'drop-shadow(0 10px 18px rgba(30,29,28,0.12))' }} />
     </div>
   );
 };
@@ -704,7 +677,7 @@ export const LogoReel: React.FC = () => {
       <div style={{ position: 'absolute', inset: 0, opacity: cut, transform: `scale(${0.97 + 0.03 * cut})` }}>
         <View t={lt} w={w} dur={sceneEnd(si) - sc.start} />
       </div>
-      <Avatar t={t} frame={frame} />
+      <Avatar t={t} frame={frame} sceneStart={sc.start} />
     </AbsoluteFill>
   );
 };
