@@ -186,8 +186,8 @@ def smooth_by_angle(me, deg=40.0, verts=None):
 def build_seated_body(root, coll):
     """Her lower body for sitting (hips, legs, sneakers) - the bust above is untouched."""
     pants = _mat("M_Char_Pants", hx("#3B4A6B"), rough=0.85)            # mid denim
-    shoe = _mat("M_Char_Sneaker", hx("#EEE7DA"), rough=0.6)
-    sole = _mat("M_Char_SneakerSole", hx("#B9AFA2"), rough=0.7)
+    shoe = _mat("M_Maya_Shoes", (0.80, 0.80, 0.78), rough=0.6)             # her shoes from the desk set (desk_extras.legs)
+    sole = _mat("M_Maya_Soles", (0.25, 0.25, 0.27), rough=0.8)
     legs = []
     legs.append(_box((0, 0.02, 0.63), (0.34, 0.30, 0.14), bevel=0.05))       # hips (inside the jacket)
     for sx in (1, -1):
@@ -197,12 +197,11 @@ def build_seated_body(root, coll):
     ob = _mesh("Human_Legs", legs, pants, coll, parent=root)
     for p in ob.data.polygons:                                           # clean trouser legs (no chipped facets)
         p.use_smooth = True
-    shoes = []
-    for sx in (1, -1):
-        x = sx * 0.112
-        shoes.append(_box((x, -0.52, 0.055), (0.115, 0.24, 0.09), bevel=0.03))
-    sh = _mesh("Human_Shoes", shoes, shoe, coll, parent=root)
-    _mesh("Human_ShoeSoles", [_box((sx * 0.112, -0.52, 0.012), (0.12, 0.245, 0.024), bevel=0.008) for sx in (1, -1)],
+    # same shoes as the desk set (white with a dark sole), resting ON the floor: the root sits 7.5 cm below it
+    zf = 0.075
+    _mesh("Human_Shoes", [_box((sx * 0.11, -0.50, 0.045 + zf), (0.15, 0.25, 0.08), bevel=0.02) for sx in (1, -1)],
+          shoe, coll, parent=root)
+    _mesh("Human_ShoeSoles", [_box((sx * 0.11, -0.50, 0.008 + zf), (0.155, 0.255, 0.016), bevel=0.005) for sx in (1, -1)],
           sole, coll, parent=root)
     return ob
 

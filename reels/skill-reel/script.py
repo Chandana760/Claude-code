@@ -68,3 +68,7 @@ CAMS = {
 HEAD_LINE_ROT = {0: (0.0, 0.0, 0.35), 2: (0.0, 0.0, 0.35), 10: (0.03, 0.0, 0.38), 12: (-0.10, 0.0, 0.32),
                  14: (0.02, 0.0, 0.36), 15: (0.0, 0.0, 0.30), 16: (0.0, 0.0, 0.35), 17: (0.0, 0.0, 0.35)}
 PUPIL_LINE = {10: (-0.22, 0.0), 12: (-0.18, 0.12), 14: (-0.22, 0.0)}
+# While Claude explains at the board she turns her head left and looks up at the board (reference shots 2, 4, 7, 9)
+HEAD_SHOT_ROT = {"board": (-0.06, 0.0, 0.38)}
+for _i in (1, 3, 4, 5, 6, 7, 8, 11, 13):
+    PUPIL_LINE[_i] = (-0.20, 0.16)
