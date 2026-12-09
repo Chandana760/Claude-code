@@ -193,25 +193,17 @@ def build_seated_body(root, coll):
     for sx in (1, -1):
         x = sx * 0.105
         legs.append(_tube([(x, 0.02, 0.62), (x, -0.18, 0.615), (x * 1.03, -0.34, 0.60), (x * 1.04, -0.41, 0.55),
-                           (x * 1.05, -0.43, 0.42), (x * 1.06, -0.44, 0.30), (x * 1.06, -0.45, 0.21)], 0.092, 0.066, seg=16))   # shin ends inside the sneaker collar
+                           (x * 1.05, -0.43, 0.42), (x * 1.06, -0.44, 0.26), (x * 1.06, -0.45, 0.11)], 0.092, 0.07, seg=16))
     ob = _mesh("Human_Legs", legs, pants, coll, parent=root)
     for p in ob.data.polygons:                                           # clean trouser legs (no chipped facets)
         p.use_smooth = True
-    # chunky low-poly sneakers (reference): rounded toe cap, padded heel, ankle collar, laces, thick sole
-    lace = _mat("M_Char_SneakerLace", hx("#CFC7BA"), rough=0.7)
-    shoes, soles, laces = [], [], []
-    zl = 0.105                       # the body root sits 8 cm below the floor top: lift the shoes so the soles rest ON the floor
+    shoes = []
     for sx in (1, -1):
         x = sx * 0.112
-        shoes.append(_box((x, -0.475, 0.070 + zl), (0.118, 0.15, 0.105), bevel=0.04))                 # heel + quarter
-        shoes.append(_ico((x, -0.565, 0.058 + zl), 1.0, (0.060, 0.085, 0.052), sub=2))               # rounded toe box
-        shoes.append(_cyl((x, -0.455, 0.095 + zl), (x, -0.455, 0.135 + zl), 0.072, seg=12))                # ankle collar
-        laces.append(_box((x, -0.540, 0.098 + zl), (0.050, 0.090, 0.022), bevel=0.008, rot=(-14, 0, 0)))   # tongue + laces
-        soles.append(_box((x, -0.515, 0.016 + zl), (0.124, 0.250, 0.032), bevel=0.012))             # thick sole
-        soles.append(_ico((x, -0.625, 0.022 + zl), 1.0, (0.062, 0.035, 0.022), sub=1))               # sole round at the toe
-    _mesh("Human_Shoes", shoes, shoe, coll, parent=root)
-    _mesh("Human_ShoeLaces", laces, lace, coll, parent=root)
-    _mesh("Human_ShoeSoles", soles, sole, coll, parent=root)
+        shoes.append(_box((x, -0.52, 0.055), (0.115, 0.24, 0.09), bevel=0.03))
+    sh = _mesh("Human_Shoes", shoes, shoe, coll, parent=root)
+    _mesh("Human_ShoeSoles", [_box((sx * 0.112, -0.52, 0.012), (0.12, 0.245, 0.024), bevel=0.008) for sx in (1, -1)],
+          sole, coll, parent=root)
     return ob
 
 

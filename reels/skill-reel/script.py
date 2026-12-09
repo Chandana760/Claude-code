@@ -2,14 +2,14 @@
 Shot pattern, camera moves and board build follow the user's reference reel (Claude_Skill.mp4),
 with our own set, sky and characters. who, text with ElevenLabs v3 tags, shot, acting, pause before (s)[, cut length]."""
 SCRIPT = [
-  ('M', "[flat, curious] Claude, explain a skill like I'm five.", 'wide', 'chin', 0.15),                                      # 0
+  ('M', "[flat, curious] Claude, explain a skill like I'm five.", 'wide', 'thinking', 0.15),                                      # 0
   ('C', "[bright, fast, high energy] Easy. It's a reusable folder of instructions and scripts that I load on demand whenever you ask", 'board', 'bounce', 0.35, 4.70),  # 1 cut right after "on demand" (word timings: demand ends 4.66 s)
-  ('M', "[flat, slightly annoyed] No, simpler.", 'wide', 'chin', -0.05),                                                         # 2 (cuts in)
+  ('M', "[flat, slightly annoyed] No, simpler.", 'wide', 'thinking', -0.05),                                                         # 2 (cuts in)
   ('C', "[warm, upbeat storyteller] Okay. I'm a chef. I can make almost anything, but I don't know your grandma's apple pie recipe.", 'board', 'tilt', 0.35),  # 3
   ('C', "[gentle, a little teasing] So every time, you explain it from the start.", 'board', 'tilt', 0.25),                       # 4
-  ('M', "[dry] Exactly.", 'board', 'chin', 0.25),                                                                               # 5
+  ('M', "[dry] Exactly.", 'board', 'flat', 0.25),                                                                               # 5
   ('C', "[bright, simple] So you write it on a card once and put it in my recipe box.", 'board', 'bounce', 0.3),                  # 6
-  ('M', "[curious] And next time?", 'board', 'chin', 0.3),                                                                  # 7
+  ('M', "[curious] And next time?", 'board', 'flat', 0.3),                                                                  # 7
   ('C', "[pleased, easy] You say, \"Apple pie.\" I pull the card and follow it.", 'board', 'bounce', 0.3),                       # 8
   ('C', "[calm, proud] The card is a skill.", 'claude', 'tilt', 0.35),   # 9
   ('M', "[skeptical] Do you read every card every time?", 'maya', 'thinking', 0.4),                                             # 10
@@ -18,7 +18,7 @@ SCRIPT = [
   ('C', "[warm, upbeat] Borrow one. People share theirs for free.", 'board', 'bounce', 0.35),                                    # 13
   ('M', "[interested, then hopeful] Like Anti-Slop Copywriting. [beat] Is there one for dealing with clients?", 'maya', 'surprised', 0.4),  # 14
   ('C', "[low, sheepish] I looked. [pause] Nobody's shared one.", 'claude', 'look-away', 0.45),                                   # 15
-  ('M', "[puzzled] Why not?", 'wide', 'chin', 0.4),                                                                         # 16
+  ('M', "[puzzled] Why not?", 'wide', 'thinking', 0.4),                                                                         # 16
   ('C', "[very low, deadpan] Nobody's figured it out.", 'wide', 'look-away', 0.55),                                              # 17
 ]
 CAPTIONS = {1: "Easy. It's a reusable folder of instructions and scripts that I load on demand—"}
@@ -56,19 +56,13 @@ CAM_MOVES = [(i, "Cam_SkBoard", _lens(i), _lens(i + 1)) for i in range(3, 9)] + 
 # New angles for this episode, built from the reference (not the set's standard cameras):
 # shot: (camera, location, look-at, lens, f-stop, focus)
 CAMS = {
-  "wide":   ("Cam_SkWide",   (0.75, -2.30, 1.35), (-0.10, 0.20, 1.55), 26, 6.0, (0.30, -0.02, 1.20)),   # 3/4 from front-right: board high-left, Claude on books, Maya right
+  "wide":   ("Cam_SkWide",   (0.68, -2.12, 1.32), (-0.03, 0.20, 1.52), 26, 6.0, (0.30, -0.02, 1.20)),   # 3/4 from front-right: board high-left, Claude on books, Maya right
   "board":  ("Cam_SkBoard",  (-0.30, -2.30, 1.15), (-0.12, 0.40, 1.70), 32, 6.0, (-0.10, 0.55, 1.80)),  # low, board big, Claude bottom-left, Maya at the right edge
   "claude": ("Cam_SkClaude", (-0.45, -0.95, 0.99), (-0.60, -0.04, 1.14), 42, 2.2, "Mascot_FocusTarget"),  # low close on Claude + books, pointer up-right to the board
   "maya":   ("Cam_SkMaya",   (0.66, -1.18, 1.25), (0.575, -0.02, 1.31), 29, 2.8, "Human_FocusTarget"),  # eye-level 3/4 close, shelf behind
   "maya2":  ("Cam_SkMaya2",  (0.72, -1.00, 0.98), (0.56, -0.02, 1.36), 28, 2.8, "Human_FocusTarget"), # low, more side-on, looking up
 }
 
-# Her pose like the reference: chin resting on her hand in the wide/board shots (held while Claude
-# talks), arms down on the desk in her close-ups. Pose only - hands/sleeves keep their look.
-ARM_POSES = True
-CHIN_STYLE = "cheek"
-CHIN_HOLD = True
-CHEEK_TARGET = (0.14, -0.27, 1.15)      # fist under her chin (reference), not on the cheek
 # Where she looks (reference): at Claude on her lines (head turned left toward him, eyes left);
 # "And if I don't have a card?" looks up-left. +z turns her head toward Claude, -x tips it up.
 HEAD_LINE_ROT = {0: (0.0, 0.0, 0.35), 2: (0.0, 0.0, 0.35), 10: (0.03, 0.0, 0.38), 12: (-0.10, 0.0, 0.32),
