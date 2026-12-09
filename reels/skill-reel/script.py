@@ -1,0 +1,64 @@
+"""Classroom lesson: "Explain a skill like I'm five" (render with --set classroom).
+Shot pattern, camera moves and board build follow the user's reference reel (Claude_Skill.mp4),
+with our own set, sky and characters. who, text with ElevenLabs v3 tags, shot, acting, pause before (s)[, cut length]."""
+SCRIPT = [
+  ('M', "[flat, curious] Claude, explain a skill like I'm five.", 'wide', 'thinking', 0.15),                                      # 0
+  ('C', "[bright, fast, high energy] Easy. It's a reusable folder of instructions and scripts that I load on demand whenever you ask", 'board', 'bounce', 0.35, 4.70),  # 1 cut right after "on demand" (word timings: demand ends 4.66 s)
+  ('M', "[flat, slightly annoyed] No, simpler.", 'wide', 'flat', -0.05),                                                         # 2 (cuts in)
+  ('C', "[warm, upbeat storyteller] Okay. I'm a chef. I can make almost anything, but I don't know your grandma's apple pie recipe.", 'board', 'tilt', 0.35),  # 3
+  ('C', "[gentle, a little teasing] So every time, you explain it from the start.", 'board', 'tilt', 0.25),                       # 4
+  ('M', "[dry] Exactly.", 'board', 'flat', 0.25),                                                                               # 5
+  ('C', "[bright, simple] So you write it on a card once and put it in my recipe box.", 'board', 'bounce', 0.3),                  # 6
+  ('M', "[curious] And next time?", 'board', 'thinking', 0.3),                                                                  # 7
+  ('C', "[pleased, easy] You say, \"Apple pie.\" I pull the card and follow it.", 'board', 'bounce', 0.3),                       # 8
+  ('C', "[calm, proud] The card is a skill.", 'claude', 'tilt', 0.35),   # 9
+  ('M', "[skeptical] Do you read every card every time?", 'maya', 'thinking', 0.4),                                             # 10
+  ('C', "[matter-of-fact] No, just the labels. I only open the one I need.", 'board', 'bounce', 0.35),                           # 11
+  ('M', "[curious] And if I don't have a card?", 'maya2', 'thinking', 0.4),                                                      # 12
+  ('C', "[warm, upbeat] Borrow one. People share theirs for free.", 'board', 'bounce', 0.35),                                    # 13
+  ('M', "[interested, then hopeful] Like Anti-Slop Copywriting. [beat] Is there one for dealing with clients?", 'maya', 'surprised', 0.4),  # 14
+  ('C', "[low, sheepish] I looked. [pause] Nobody's shared one.", 'claude', 'look-away', 0.45),                                   # 15
+  ('M', "[puzzled] Why not?", 'wide', 'thinking', 0.4),                                                                         # 16
+  ('C', "[very low, deadpan] Nobody's figured it out.", 'wide', 'look-away', 0.55),                                              # 17
+]
+CAPTIONS = {1: "Easy. It's a reusable folder of instructions and scripts that I load on demand—"}
+STABILITY = {}
+
+# Whiteboard plan (classroom_board in animate.py). Title is up from the first frame.
+BOARD = [
+  (0, -2.0, "title", "What is a Claude Skill?"),
+  (1, 1.4, "write", "w_folder", "folder of instructions", (0.06, 0.265), "blue", 84),
+  (2, 0.10, "strike", "w_folder"),
+  (3, 1.0, "draw", "me", "stick", (0.11, 0.55), 105, "black"),
+  (3, 2.2, "write", "w_me", "ME", (0.075, 0.71), "black", 60),
+  (4, 0.6, "write", "w_again", "explain... again... again", (0.25, 0.40), "red", 66),
+  (6, 0.8, "draw", "card", "card", (0.40, 0.55), 70, "blue"),
+  (6, 2.0, "arrow", "a_box", (0.48, 0.55), (0.62, 0.55), "black"),
+  (6, 2.6, "draw", "box", "box", (0.74, 0.55), 92, "black"),
+  (6, 3.2, "write", "w_box", "recipe box", (0.655, 0.72), "black", 56),
+  (8, 1.6, "arrow", "a_back", (0.64, 0.80), (0.20, 0.80), "green"),
+  (8, 2.6, "write", "w_skill", "card = skill", (0.06, 0.90), "green", 76),   # written before his close-up, so he faces camera on "The card is a skill."
+  (11, 0.8, "write", "w_labels", "labels only", (0.66, 0.36), "blue", 60),
+  (13, 1.0, "write", "w_free", "free cards", (0.70, 0.90), "green", 66),
+  (14, 1.2, "write", "w_slop", "anti-slop", (0.40, 0.90), "blue", 62),
+  (17, 0.4, "write", "w_cli", "clients ???", (0.69, 0.97), "red", 62),
+]
+
+# Camera moves like the reference: one long, slow push-in on the board across lines 3-8 (one continuous
+# shot, no lens jumps between lines); the last two lines pull back to the wide.
+import json as _json, os as _os
+_L = _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "lines.json")))["lines"]
+_t0, _t1 = _L[3]["t"], _L[9]["t"]
+_lens = lambda i: 32 * (1.0 + 0.10 * (_L[i]["t"] - _t0) / (_t1 - _t0))
+CAM_MOVES = [(i, "Cam_SkBoard", _lens(i), _lens(i + 1)) for i in range(3, 9)] + [
+  (16, "Cam_SkWide", 26 * 1.0, 26 * 0.90), (17, "Cam_SkWide", 26 * 0.90, 26 * 0.70)]
+
+# New angles for this episode, built from the reference (not the set's standard cameras):
+# shot: (camera, location, look-at, lens, f-stop, focus)
+CAMS = {
+  "wide":   ("Cam_SkWide",   (0.75, -2.30, 1.35), (-0.10, 0.20, 1.55), 26, 6.0, (0.30, -0.02, 1.20)),   # 3/4 from front-right: board high-left, Claude on books, Maya right
+  "board":  ("Cam_SkBoard",  (-0.30, -2.30, 1.15), (-0.12, 0.40, 1.70), 32, 6.0, (-0.10, 0.55, 1.80)),  # low, board big, Claude bottom-left, Maya at the right edge
+  "claude": ("Cam_SkClaude", (-0.37, -0.90, 1.00), (-0.58, -0.04, 1.15), 40, 2.2, "Mascot_FocusTarget"),  # low close on Claude + books, pointer up-right to the board
+  "maya":   ("Cam_SkMaya",   (0.00, -1.15, 1.25), (0.50, -0.02, 1.33), 38, 2.8, "Human_FocusTarget"),  # eye-level 3/4 close, shelf behind
+  "maya2":  ("Cam_SkMaya2",  (0.20, -1.08, 1.00), (0.50, -0.02, 1.36), 32, 2.8, "Human_FocusTarget"), # low, more side-on, looking up
+}

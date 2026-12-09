@@ -469,6 +469,11 @@ def classroom_board():
                                                      cx + sgn * r * 1.18, cy + (-0.30 + 0.48 * k) * r)))
                 elif it["kind"] == "circle":
                     strokes = [("ell", (cx - r, cy - r, cx + r, cy + r))]
+                elif it["kind"] == "card":                  # index card: rectangle with two text lines
+                    strokes = [("ln", (cx - r, cy - r * 0.6, cx + r, cy - r * 0.6)), ("ln", (cx + r, cy - r * 0.6, cx + r, cy + r * 0.6)),
+                               ("ln", (cx + r, cy + r * 0.6, cx - r, cy + r * 0.6)), ("ln", (cx - r, cy + r * 0.6, cx - r, cy - r * 0.6)),
+                               ("ln", (cx - r * 0.65, cy - r * 0.15, cx + r * 0.65, cy - r * 0.15)),
+                               ("ln", (cx - r * 0.65, cy + r * 0.22, cx + r * 0.35, cy + r * 0.22))]
                 else:                                       # check mark
                     strokes = [("ln", (cx - r, cy, cx - r * 0.3, cy + r * 0.7)), ("ln", (cx - r * 0.3, cy + r * 0.7, cx + r, cy - r * 0.8))]
                 n = max(1, int(round(len(strokes) * p)))
@@ -630,6 +635,30 @@ def animate():
         early = getattr(mod, "CUT_EARLY", {})       # cut to a line's shot sooner (e.g. the screen before it's read)
     else:
         early = {}
+    # Episode-defined cameras: CAMS = {shot: (cam_name, loc, target, lens, fstop, focus_object_or_point)}
+    # New angles for one episode (built from its reference) without touching the set's standard cameras.
+    for shot, (cname, loc, target, lens, fstop, focus) in (getattr(mod, "CAMS", {}) if os.path.exists(sp) else {}).items():
+        cam = bpy.data.objects.get(cname)
+        if cam is None:
+            cd = bpy.data.cameras.new(cname)
+            cam = bpy.data.objects.new(cname, cd)
+            sc.collection.objects.link(cam)
+            ref = bpy.data.objects["Cam_Wide"].data
+            cd.sensor_fit, cd.sensor_width, cd.sensor_height = ref.sensor_fit, ref.sensor_width, ref.sensor_height
+            cd.clip_start, cd.clip_end = ref.clip_start, ref.clip_end
+        cam.location = loc
+        cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+        cam.data.lens = lens
+        cam.data.dof.use_dof = True
+        cam.data.dof.aperture_fstop = fstop
+        if isinstance(focus, str):
+            cam.data.dof.focus_object = bpy.data.objects.get(focus)
+        else:
+            cam.data.dof.focus_object = None
+            cam.data.dof.focus_distance = (Vector(focus) - Vector(loc)).length
+        if "base_lens" in cam:
+            del cam["base_lens"]
+        SHOT_CAM[shot] = cname
     inserts = getattr(mod, "INSERT_SHOTS", {}) if os.path.exists(sp) else {}
     segs = []
     for i, l in enumerate(LINES):
