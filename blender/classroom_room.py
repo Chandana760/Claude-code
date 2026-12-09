@@ -136,6 +136,9 @@ DESK_X = -0.48                                  # desk slides left; Maya's chair
 PODIUM = Vector((-0.62, -0.04, 0.77))           # Claude's step podium, nearer Maya so the wide holds board + both (reference)
 BOARD = Vector((-0.10, 0.55, 1.86))             # whiteboard centre (on its easel)
 BOARD_W, BOARD_H = 1.24, 0.86
+if os.environ.get("CLASS_BOARD"):                # episode override "w,h,cx,cz" (bigger board for some reels)
+    _bw, _bh, _bx, _bz = (float(v) for v in os.environ["CLASS_BOARD"].split(","))
+    BOARD_W, BOARD_H, BOARD = _bw, _bh, Vector((_bx, 0.55, _bz))
 MAYA = Vector((0.54, -0.02, -0.075))                # her chair
 MAYA_YAW = -62                                  # turned toward the board / Claude
 FONT_HAND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "PatrickHand-Regular.ttf")
@@ -366,7 +369,10 @@ def apply_classroom_set():
     me.materials.append(bm_mat)
     room.objects.link(bpy.data.objects.new("Board_Face", me))
     sc["board_geom"] = (BOARD.x, BOARD.y - 0.004, BOARD.z, bw, bh)
-    sc["board_font"] = FONT_HAND
+    sc["board_font"] = os.environ.get("CLASS_BOARD_FONT") or FONT_HAND
+    if os.environ.get("CLASS_BOARD_TITLE_FONT"):
+        sc["board_title_font"] = os.environ["CLASS_BOARD_TITLE_FONT"]
+        sc["board_title_size"] = int(os.environ.get("CLASS_BOARD_TITLE_SIZE", "104"))
 
     # 4. Maya: seated properly in her chair at the right, turned to the board
     root = bpy.data.objects["Human_Root"]

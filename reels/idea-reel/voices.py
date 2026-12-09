@@ -29,6 +29,9 @@ if os.path.exists('script.py'):  # an episode folder can bring its own script (r
     _m = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(_m); SCRIPT = _m.SCRIPT
 STABILITY = getattr(_m, 'STABILITY', {}) if '_m' in dir() else {}
 CAPTIONS = getattr(_m, 'CAPTIONS', {}) if '_m' in dir() else {}   # per-line caption text when the spoken text differs   # per-line: 0.0 = most expressive (v3 Creative)
+MAX_GAP = getattr(_m, 'MAX_GAP', {}) if '_m' in dir() else {}
+CUT_AFTER = getattr(_m, 'CUT_AFTER', {}) if '_m' in dir() else {}   # line -> word the speaker is cut off after   # per-line cap on pauses inside a take (s); key 'default' for all
+
 CAPTION = lambda t: re.sub(r'\s+', ' ', re.sub(r'\[[^\]]*\]', '', t)).strip()
 SR = 44100
 os.makedirs('vo3', exist_ok=True)
@@ -46,8 +49,24 @@ def tts(i, who, text):
 t = 0.4; clips = []; lines = []
 for i, (who, text, shot, act, pause, *cut) in enumerate(SCRIPT):
     a = tts(i, who, text)
-    nz = np.where(np.abs(a) > 0.012)[0]
-    a = a[max(0, nz[0] - 800): nz[-1] + 2000]
+    stt = f'vo3/{i:02d}_{who}.stt.json'
+    if os.path.exists(stt) and MAX_GAP:       # word timings (ElevenLabs STT): exact trims, tight inner pauses, clean cut-offs
+        ws = [w for w in json.load(open(stt))['words'] if w['type'] == 'word']
+        cw = CUT_AFTER.get(i)
+        if cw:
+            k = next(j for j, w in enumerate(ws) if cw in w['text'].lower()); ws = ws[:k + 1]
+        cap = MAX_GAP.get(i, MAX_GAP.get('default'))
+        segs, s0 = [], max(0.0, ws[0]['start'] - 0.06)
+        for w0, w1 in zip(ws, ws[1:]):
+            if w1['start'] - w0['end'] > cap:
+                segs.append((s0, w0['end'] + cap / 2)); s0 = w1['start'] - cap / 2
+        segs.append((s0, ws[-1]['end'] + (0.03 if cw else 0.18)))
+        a = np.concatenate([a[int(x * SR):int(y * SR)] for x, y in segs])
+        if cw: f = int(0.012 * SR); a = a.copy(); a[-f:] *= np.linspace(1, 0, f)   # snapped off: she talks over him
+        cut = []
+    else:
+        nz = np.where(np.abs(a) > 0.012)[0]
+        a = a[max(0, nz[0] - 800): nz[-1] + 2000]
     a = a * (0.11 / max(1e-6, float(np.sqrt(np.mean(a[np.abs(a) > 0.02] ** 2)))))   # every line at the same loudness
     if cut:                                   # interrupted line: cut it off with a 30 ms fade
         n = int(cut[0] * SR); a = a[:n].copy(); f = int(0.03 * SR); a[-f:] *= np.linspace(1, 0, f)

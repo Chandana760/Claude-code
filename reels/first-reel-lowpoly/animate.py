@@ -60,6 +60,12 @@ def build():
     if SET == "sofa":
         os.environ["HAIR_FALL"] = "0.12"       # lying down: back hair tucks behind the pillow
         os.environ["HAIR_FRAME"] = "1"         # middle part, face-framing strands curving in, back tucked
+    _sp_ep = os.path.join(EP_DIR, "script.py")             # episode can tune the set (e.g. board size) via SET_ENV
+    if os.path.exists(_sp_ep):
+        import importlib.util as _ilu
+        _spec = _ilu.spec_from_file_location("ep_setenv", _sp_ep); _m = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_m)
+        for _k, _v in getattr(_m, "SET_ENV", {}).items():
+            os.environ[_k] = str(_v)
     try:
         for fn in ("cozy_desk_studio.py", "desk_characters.py"):
             src = open(os.path.join(BLENDER_DIR, fn)).read()
@@ -382,14 +388,21 @@ def classroom_board():
         mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
         events = list(getattr(mod, "BOARD", []))
     from PIL import Image, ImageDraw, ImageFont
-    W, H = 1400, 990
+    H = 990
+    _bg = sc.get("board_geom")
+    W = int(round(H * _bg[3] / _bg[4])) if _bg else 1400      # texture matches the board's aspect (no stretch)
     font_path = sc.get("board_font")
+    title_path = sc.get("board_title_font") or font_path   # episodes can set a bold title face (reference)
     fonts = {}
 
-    def font(size):
-        if size not in fonts:
-            fonts[size] = ImageFont.truetype(font_path, size)
-        return fonts[size]
+    def font(size, path=None):
+        key = (size, path or font_path)
+        if key not in fonts:
+            fonts[key] = ImageFont.truetype(key[1], size)
+        return fonts[key]
+
+    def ifont(it):
+        return font(it["size"], title_path if it["op"] == "title" else None)
 
     # ---- timeline of states: each event becomes a few reveal steps
     steps = []                                   # (time, op, args, progress)
@@ -412,7 +425,7 @@ def classroom_board():
 
     def bbox(it):
         if it["op"] in ("write", "title"):
-            f = font(it["size"])
+            f = ifont(it)
             x0, y0, x1, y1 = f.getbbox(it["text"])
             cx, cy = it["xy"]
             if it["op"] == "title":
@@ -434,7 +447,7 @@ def classroom_board():
             p = it["p"]
             col = MARKER.get(it.get("col", "black"), MARKER["black"])
             if it["op"] in ("write", "title"):
-                f = font(it["size"])
+                f = ifont(it)
                 layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
                 ld = ImageDraw.Draw(layer)
                 anchor = "mm" if it["op"] == "title" else "lm"
@@ -511,7 +524,7 @@ def classroom_board():
     for k, (t, op, args, p) in enumerate(steps):
         band = None
         if op == "title":
-            it = items.setdefault("_title", {"op": "title", "text": args[0], "size": 104, "xy": (W / 2, 105), "p": 0})
+            it = items.setdefault("_title", {"op": "title", "text": args[0], "size": int(sc.get("board_title_size", 104)), "xy": (W / 2, 105), "p": 0})
             if "_title" not in order:
                 order.insert(0, "_title")
             it["p"] = p
