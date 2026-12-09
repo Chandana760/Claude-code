@@ -8,7 +8,7 @@ SCRIPT = [   # delivery after the user's notes + the reference's pacing (tight ~
   ('C', "[settling in, patient, like starting a bedtime story] Okay... [warm, storytelling] I'm a chef. I can make almost anything, but I don't know your grandma's apple pie recipe.", 'board', 'tilt', 0.3),  # 3
   ('C', "[low, sheepish, stressing it] So EVERY time... you explain it from the start.", 'board', 'tilt', 0.15),               # 4
   ('M', "[dry, knowing, deadpan] Exactly.", 'board', 'flat', 0.25),                                                             # 5
-  ('C', "[bright, warm, idea] So you write it on a card ONCE... [softer, low] and put it in my recipe box.", 'board', 'bounce', 0.25),  # 6
+  ('C', "[bright, warm, idea] Instead... you write it on a card ONCE... [softer, low] and put it in my recipe box.", 'board', 'bounce', 0.25),  # 6
   ('M', "[intrigued, okay then what, rising] And next time?", 'board', 'thinking', 0.25),                                       # 7
   ('C', "[matter-of-fact, steady, confident] You say, \"Apple pie.\" I pull the card... and follow it.", 'board', 'bounce', 0.25),  # 8
   ('C', "[quiet, slow, a beat of reveal] The card... is a skill.", 'claude', 'tilt', 0.3),                                       # 9
@@ -34,7 +34,7 @@ CAPTIONS = {0: "Claude, explain a skill like I'm five.",
             1: "Easy! It's a reusable folder of instructions and scripts that I load on demand—",
             3: "Okay. I'm a chef. I can make almost anything, but I don't know your grandma's apple pie recipe.",
             4: "So every time, you explain it from the start.",
-            6: "So you write it on a card once and put it in my recipe box.",
+            6: "Instead, you write it on a card once and put it in my recipe box.",
             8: "You say, \"Apple pie.\" I pull the card and follow it.",
             9: "The card is a skill.",
             10: "Do you read every card every time?",
