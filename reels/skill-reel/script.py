@@ -49,7 +49,7 @@ BOARD = [
 import json as _json, os as _os
 _L = _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "lines.json")))["lines"]
 _t0, _t1 = _L[3]["t"], _L[9]["t"]
-_lens = lambda i: 32 * (1.0 + 0.10 * (_L[i]["t"] - _t0) / (_t1 - _t0))
+_lens = lambda i: 35 * (1.0 + 0.10 * (_L[i]["t"] - _t0) / (_t1 - _t0))
 CAM_MOVES = [(i, "Cam_SkBoard", _lens(i), _lens(i + 1)) for i in range(3, 9)] + [
   (16, "Cam_SkWide", 26 * 1.0, 26 * 0.90), (17, "Cam_SkWide", 26 * 0.90, 26 * 0.70)]
 
@@ -57,7 +57,7 @@ CAM_MOVES = [(i, "Cam_SkBoard", _lens(i), _lens(i + 1)) for i in range(3, 9)] + 
 # shot: (camera, location, look-at, lens, f-stop, focus)
 CAMS = {
   "wide":   ("Cam_SkWide",   (0.68, -2.12, 1.32), (-0.03, 0.20, 1.52), 26, 6.0, (0.30, -0.02, 1.20)),   # 3/4 from front-right: board high-left, Claude on books, Maya right
-  "board":  ("Cam_SkBoard",  (-0.30, -2.30, 1.15), (-0.12, 0.40, 1.70), 32, 6.0, (-0.10, 0.55, 1.80)),  # low, board big, Claude bottom-left, Maya at the right edge
+  "board":  ("Cam_SkBoard",  (-0.65, -2.60, 1.30), (-0.12, 0.45, 1.62), 35, 6.0, (-0.10, 0.55, 1.80)),  # from in front of Claude: board big, Claude bottom-left, Maya small at the right edge facing the board
   "claude": ("Cam_SkClaude", (-0.45, -0.95, 0.99), (-0.60, -0.04, 1.14), 42, 2.2, "Mascot_FocusTarget"),  # low close on Claude + books, pointer up-right to the board
   "maya":   ("Cam_SkMaya",   (0.66, -1.18, 1.25), (0.575, -0.02, 1.31), 29, 2.8, "Human_FocusTarget"),  # eye-level 3/4 close, shelf behind
   "maya2":  ("Cam_SkMaya2",  (0.72, -1.00, 0.98), (0.56, -0.02, 1.36), 28, 2.8, "Human_FocusTarget"), # low, more side-on, looking up
