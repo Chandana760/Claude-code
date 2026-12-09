@@ -1,0 +1,18 @@
+{
+  "voice": "cgSgspJ2msm6clMCkdW9",
+  "scenes": [
+    {"id":"inbox",    "tag":"01 — your inbox",            "meta":"UNREAD 6",      "text":"Look at this *inbox.* Which email did you see *first?*"},
+    {"id":"logo",     "tag":"02 — the one that moves",    "meta":"MOVING 1",      "text":"The one with the logo that *moves,* right?"},
+    {"id":"free",     "tag":"02 — the one that moves",    "meta":"COST $0",       "text":"And you can do this for your *business,* for *free.*"},
+    {"id":"grid",     "tag":"03 — everyone looks the same","meta":"SENDERS 26",   "text":"Your customer's inbox is a wall of letters and *empty* circles."},
+    {"id":"eyes",     "tag":"04 — where the eyes go",     "meta":"LOOKING ALL",   "text":"So when one little logo starts moving, that's where every *eye* goes."},
+    {"id":"mail",     "tag":"05 — noticed, then opened",  "meta":"EMAIL OPENED",  "text":"The email that gets *noticed* is the one that gets *opened.*"},
+    {"id":"how",      "tag":"06 — make yours",            "meta":"STEPS 3",       "text":"Here's how to make *yours.*"},
+    {"id":"gemini",   "tag":"07 — step one",              "meta":"STEP 1/3",      "text":"Drop your logo into *Gemini* and ask it to *animate* it."},
+    {"id":"gif",      "tag":"08 — step two",              "meta":"STEP 2/3",      "text":"Download the video, search *MP4 to GIF,* and *convert* it."},
+    {"id":"account",  "tag":"09 — step three",            "meta":"STEP 3/3",      "text":"Go to *myaccount.google.com,* tap the *camera* icon, and upload your *GIF.*"},
+    {"id":"after",    "tag":"10 — same email",            "meta":"SAME SUBJECT",  "text":"Now every time you land in someone's inbox, your logo is the one *moving.*"},
+    {"id":"share",    "tag":"11 — send it",               "meta":"SEND 1 FRIEND", "text":"Send this to a friend who owns a *business.*"},
+    {"id":"cta",      "tag":"12 — comment logo",          "meta":"COMMENT LOGO",  "text":"And comment *LOGO* for the *free* step-by-step."}
+  ]
+}
