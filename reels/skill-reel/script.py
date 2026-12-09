@@ -21,14 +21,14 @@ SCRIPT = [   # delivery after the user's notes + the reference's pacing (tight ~
   ('M', "[short, curious, rising] Why not?", 'wide', 'thinking', 0.35),                                                         # 16
   ('C', "[quiet, musing, slow] ...Nobody's figured it out.", 'wide', 'look-away', 0.6),                                         # 17
 ]
-MAX_GAP = {'default': 0.30, 3: 0.45}
+# lines 0 2 4 9-13 15-17 (and the 2nd half of 14) are the reference's own readings re-voiced in our voices
+# (ElevenLabs speech-to-speech), so they carry its exact modulation; keep their natural pauses
+STS_LINES = (0, 2, 4, 9, 10, 11, 12, 13, 15, 16, 17)
+MAX_GAP = {'default': 0.30, 3: 0.45, 14: 0.45, **{i: 0.9 for i in STS_LINES}}
 CUT_AFTER = {1: 'demand'}      # reference pacing: short beats; a bigger one after "Okay..."
 STABILITY = {i: 0.0 for i in range(18)}   # v3 "Creative": most expressive reads
 # bigger, straight-on board like the reference (bold rounded title); classroom default stays for other reels
-SET_ENV = {"CLASS_BOARD": "1.62,1.05,-0.20,1.98",
-           "CLASS_BOARD_TITLE_FONT": "/usr/share/fonts/opentype/comic-neue/ComicNeue-Bold.otf",
-           "CLASS_BOARD_TITLE_SIZE": 92,
-           "CLASS_BOARD_FONT": "/usr/share/fonts/opentype/comic-neue/ComicNeue-Bold.otf"}
+SET_ENV = {}   # board size + bold font are now the classroom standard (blender/classroom_room.py)
 
 CAPTIONS = {0: "Claude, explain a skill like I'm five.",
             1: "Easy! It's a reusable folder of instructions and scripts that I load on demand—",
@@ -72,11 +72,11 @@ CAM_MOVES = [(i, "Cam_SkBoard", _lens(i), _lens(i + 1)) for i in range(3, 9)] + 
 # New angles for this episode, built from the reference (not the set's standard cameras):
 # shot: (camera, location, look-at, lens, f-stop, focus)
 CAMS = {
-  "wide":   ("Cam_SkWide",   (-0.05, -3.6, 1.50), (-0.12, 0.20, 1.62), 38, 8.0, (0.20, -0.02, 1.20)),   # frontal, far back: board high-left, Claude on books, Maya small at right (matches reference)
-  "board":  ("Cam_SkBoard",  (-0.55, -2.85, 1.40), (-0.20, 0.45, 1.74), 33, 6.0, (-0.20, 0.55, 1.98)),  # from in front of Claude: board big, Claude bottom-left, Maya small at the right edge facing the board
-  "claude": ("Cam_SkClaude", (-0.45, -0.95, 0.99), (-0.60, -0.04, 1.14), 42, 2.2, "Mascot_FocusTarget"),  # low close on Claude + books, pointer up-right to the board
-  "maya":   ("Cam_SkMaya",   (0.66, -1.18, 1.25), (0.575, -0.02, 1.31), 29, 2.8, "Human_FocusTarget"),  # eye-level 3/4 close, shelf behind
-  "maya2":  ("Cam_SkMaya2",  (0.72, -1.00, 0.98), (0.56, -0.02, 1.36), 28, 2.8, "Human_FocusTarget"), # low, more side-on, looking up
+  "wide":   ("Cam_SkWide",   (-0.05, -3.6, 1.50), (-0.12, 0.20, 1.74), 38, 8.0, (0.20, -0.02, 1.20)),   # frontal, far back: board high-left, Claude on books, Maya small at right (matches reference)
+  "board":  ("Cam_SkBoard",  (-0.55, -2.85, 1.40), (-0.20, 0.45, 1.80), 33, 6.0, (-0.20, 0.55, 1.98)),  # from in front of Claude: board big, Claude bottom-left, Maya small at the right edge facing the board
+  "claude": ("Cam_SkClaude", (-0.50, -0.90, 1.50), (-0.60, -0.04, 1.06), 38, 2.2, "Mascot_FocusTarget"),  # higher close on Claude + books: night city (not the board) behind the caption
+  "maya":   ("Cam_SkMaya",   (0.47, -1.30, 1.40), (0.645, -0.02, 1.33), 31, 1.8, "Human_FocusTarget"),  # 3/4 close like the reference: board soft at left, caption over the dark window
+  "maya2":  ("Cam_SkMaya2",  (0.42, -1.15, 1.30), (0.63, -0.02, 1.34), 33, 1.8, "Human_FocusTarget"), # tighter 3/4 close, board soft at the left
 }
 
 # Where she looks (reference): at Claude on her lines (head turned left toward him, eyes left);
