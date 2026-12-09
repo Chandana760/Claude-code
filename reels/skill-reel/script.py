@@ -89,3 +89,4 @@ PUPIL_LINE = {10: (-0.22, 0.0), 12: (-0.18, 0.12), 14: (-0.22, 0.0)}
 HEAD_SHOT_ROT = {"board": (-0.10, 0.0, -0.28)}   # head turned to the board on her left (in this rig -z turns her toward it)
 for _i in (1, 3, 4, 5, 6, 7, 8, 11, 13):
     PUPIL_LINE[_i] = (-0.30, 0.16)
+EXPOSURE = -1.65   # set default -1.4; a quarter stop darker matches the reference night mood (not dull)

@@ -646,6 +646,8 @@ def animate():
         mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
         moves = {i: (a, b) for i, _cam, a, b in getattr(mod, "CAM_MOVES", [])}
         early = getattr(mod, "CUT_EARLY", {})       # cut to a line's shot sooner (e.g. the screen before it's read)
+        if hasattr(mod, "EXPOSURE"):                # episode exposure (any set), e.g. a darker night mood
+            sc.view_settings.exposure = mod.EXPOSURE
     else:
         early = {}
     # Episode-defined cameras: CAMS = {shot: (cam_name, loc, target, lens, fstop, focus_object_or_point)}
