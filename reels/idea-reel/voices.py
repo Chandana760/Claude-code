@@ -30,6 +30,7 @@ if os.path.exists('script.py'):  # an episode folder can bring its own script (r
 STABILITY = getattr(_m, 'STABILITY', {}) if '_m' in dir() else {}
 CAPTIONS = getattr(_m, 'CAPTIONS', {}) if '_m' in dir() else {}   # per-line caption text when the spoken text differs   # per-line: 0.0 = most expressive (v3 Creative)
 MAX_GAP = getattr(_m, 'MAX_GAP', {}) if '_m' in dir() else {}
+LEVEL = getattr(_m, 'LEVEL', {}) if '_m' in dir() else {}   # per-line loudness in dB (e.g. measured from a reference reading)
 CUT_AFTER = getattr(_m, 'CUT_AFTER', {}) if '_m' in dir() else {}   # line -> word the speaker is cut off after   # per-line cap on pauses inside a take (s); key 'default' for all
 
 CAPTION = lambda t: re.sub(r'\s+', ' ', re.sub(r'\[[^\]]*\]', '', t)).strip()
@@ -68,6 +69,7 @@ for i, (who, text, shot, act, pause, *cut) in enumerate(SCRIPT):
         nz = np.where(np.abs(a) > 0.012)[0]
         a = a[max(0, nz[0] - 800): nz[-1] + 2000]
     a = a * (0.11 / max(1e-6, float(np.sqrt(np.mean(a[np.abs(a) > 0.02] ** 2)))))   # every line at the same loudness
+    a = a * (10 ** (LEVEL.get(i, 0.0) / 20))                                          # ...then the line's own level (quiet / grim / bright)
     if cut:                                   # interrupted line: cut it off with a 30 ms fade
         n = int(cut[0] * SR); a = a[:n].copy(); f = int(0.03 * SR); a[-f:] *= np.linspace(1, 0, f)
     t += pause; d = len(a) / SR

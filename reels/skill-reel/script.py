@@ -8,7 +8,7 @@ SCRIPT = [   # delivery after the user's notes + the reference's pacing (tight ~
   ('C', "[settling in, patient, like starting a bedtime story] Okay... [warm, storytelling] I'm a chef. I can make almost anything, but I don't know your grandma's apple pie recipe.", 'board', 'tilt', 0.3),  # 3
   ('C', "[low, sheepish, stressing it] So EVERY time... you explain it from the start.", 'board', 'tilt', 0.15),               # 4
   ('M', "[dry, knowing, deadpan] Exactly.", 'board', 'flat', 0.25),                                                             # 5
-  ('C', "[bright, warm, idea] Instead... you write it on a card ONCE... [softer, low] and put it in my recipe box.", 'board', 'bounce', 0.25),  # 6
+  ('C', "[warm, simple, matter-of-fact] Instead, you write it on a card... [emphasizes] once... [softer, quick] and put it in my recipe box.", 'board', 'bounce', 0.25),  # 6 (take sped up 15%, pitch kept)
   ('M', "[intrigued, okay then what, rising] And next time?", 'board', 'thinking', 0.25),                                       # 7
   ('C', "[matter-of-fact, steady, confident] You say, \"Apple pie.\" I pull the card... and follow it.", 'board', 'bounce', 0.25),  # 8
   ('C', "[quiet, slow, a beat of reveal] The card... is a skill.", 'claude', 'tilt', 0.3),                                       # 9
@@ -24,8 +24,9 @@ SCRIPT = [   # delivery after the user's notes + the reference's pacing (tight ~
 # lines 0 2 4 9-13 15-17 (and the 2nd half of 14) are the reference's own readings re-voiced in our voices
 # (ElevenLabs speech-to-speech), so they carry its exact modulation; keep their natural pauses
 STS_LINES = (0, 2, 4, 9, 10, 11, 12, 13, 15, 16, 17)
-MAX_GAP = {'default': 0.30, 3: 0.45, 14: 0.45, **{i: 0.9 for i in STS_LINES}}
+MAX_GAP = {'default': 0.30, 3: 0.45, 6: 0.5, 14: 0.45, **{i: 0.9 for i in STS_LINES}}
 CUT_AFTER = {1: 'demand'}      # reference pacing: short beats; a bigger one after "Okay..."
+LEVEL = {0: 0.7, 2: -2.0, 4: -0.7, 9: 0.2, 10: -0.7, 11: 0.2, 12: -1.6, 13: 1.8, 15: 0.6, 16: 0.0, 17: -3.9}   # dB, from the reference's own readings
 STABILITY = {i: 0.0 for i in range(18)}   # v3 "Creative": most expressive reads
 # bigger, straight-on board like the reference (bold rounded title); classroom default stays for other reels
 SET_ENV = {}   # board size + bold font are now the classroom standard (blender/classroom_room.py)
