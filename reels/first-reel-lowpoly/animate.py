@@ -1031,11 +1031,12 @@ def animate():
         root["hop"], root["tilt"], root["squash"] = clamp(hop), clamp(tilt, -1, 1), clamp(squash, -1, 1)
         for p in ("hop", "tilt", "squash"):
             root.keyframe_insert(f'["{p}"]', frame=f)
-        if board_times and getattr(mod, "CLAUDE_TURNS_TO_BOARD", True):   # classroom: turns to the board while it's written, else faces camera
+        bturn = getattr(mod, "CLAUDE_BOARD_TURN_DEG", 35 if getattr(mod, "CLAUDE_TURNS_TO_BOARD", True) else 0)
+        if board_times and bturn:                     # classroom: turns to the board while it's written, else faces camera
             wb = 0.0
             for tt in board_times:
                 wb = max(wb, ease((t - tt + 0.55) / 0.35) * (1 - ease((t - tt - 1.3) / 0.45)))
-            rz += math.radians(35) * wb
+            rz += math.radians(bturn) * wb
         if SHOT_AT.get(f) in shot_turn:               # e.g. faces the monitor in the over-the-shoulder screen shot
             if getattr(mod, "MASCOT_SHOT_ROT_ABS", False):   # exact angle for that shot, no extra turns
                 rz, jr = math.radians(shot_turn[SHOT_AT[f]]), 0.0

@@ -46,18 +46,18 @@ POINTER_AT = [(15, -0.3, (0.71, 0.55))]
 # Whiteboard plan (classroom_board in animate.py), laid out like the reference board: small neat marker
 # writing with lots of white space. Every item starts on the word it belongs to (word times from the takes'
 # STT), and Claude's pointer goes to each item as it is written.
-SET_ENV = {"CLASS_BOARD_TITLE_SIZE": "74"}
+SET_ENV = {"CLASS_BOARD_TITLE_SIZE": "74", "CLASS_PODIUM": "-0.85,-0.04", "CLASS_CLAUDE_YAW": "30"}   # Claude beside the board's left edge (reference)
 BOARD_PEN, BOARD_TEXT_WEIGHT = 7, 2
-CLAUDE_TURNS_TO_BOARD = False     # reference: he stays facing the camera / Maya and points with the stick
+CLAUDE_BOARD_TURN_DEG = 10        # reference: he faces Maya / the camera and turns only lightly to the board as it's written
 BOARD = [   # texture 1525 x 990 px
   (0, -2.0, "title", "What is a Claude Skill?"),
-  (1, 1.60, "write", "w_folder", "folder of instructions", (0.10, 0.25), "blue", 46),      # "folder"
+  (1, 1.00, "write", "w_folder", "reusable folder of instructions", (0.08, 0.25), "blue", 46),   # starts on "reusable"
   (2, 0.12, "strike", "w_folder"),                                                          # "No"
-  (3, 1.00, "draw", "me", "stick", (0.115, 0.49), 66, "black"),                             # "I'm a chef"
-  (3, 1.45, "write", "w_me", "ME", (0.098, 0.615), "black", 38),
+  (3, 1.00, "draw", "me", "stick", (0.115, 0.49), 80, "black"),                             # "I'm a chef"
+  (3, 1.45, "write", "w_me", "ME", (0.096, 0.635), "black", 44),
   (4, 1.22, "write", "w_again", "explain... again... again.", (0.27, 0.39), "red", 40),     # "explain"
-  (6, 1.42, "draw", "card", "card", (0.40, 0.55), 46, "blue"),                              # "card"
-  (6, 3.30, "arrow", "a_box", (0.45, 0.55), (0.565, 0.55), "black"),                        # "put it in"
+  (6, 1.42, "draw", "card", "card", (0.39, 0.55), 64, "blue"),                              # "card"
+  (6, 3.30, "arrow", "a_box", (0.455, 0.55), (0.565, 0.55), "black"),                        # "put it in"
   (6, 3.80, "draw", "box", "rect", (0.71, 0.55), 180, "black"),                             # "recipe box"
   (6, 4.20, "write", "w_box", "recipe box", (0.645, 0.485), "black", 34),
   (8, 1.60, "arrow", "a_back", (0.58, 0.72), (0.19, 0.72), "green"),                        # "pull the card"
@@ -82,8 +82,8 @@ CAM_MOVES = [(i, "Cam_SkBoard", _lens(i), _lens(i + 1)) for i in range(3, 10)] +
 # shot: (camera, location, look-at, lens, f-stop, focus)
 CAMS = {
   "wide":   ("Cam_SkWide",   (-0.05, -3.6, 1.50), (-0.12, 0.20, 1.74), 38, 8.0, (0.20, -0.02, 1.20)),   # frontal, far back: board high-left, Claude on books, Maya small at right (matches reference)
-  "board":  ("Cam_SkBoard",  (-0.55, -2.85, 1.40), (-0.20, 0.45, 1.80), 33, 6.0, (-0.20, 0.55, 1.98)),  # from in front of Claude: board big, Claude bottom-left, Maya small at the right edge facing the board
-  "claude": ("Cam_SkClaude", (-0.86, -1.79, 1.07), (-0.62, -0.04, 1.05), 85, 2.8, "Mascot_FocusTarget"),  # eye-level, front-on close (reference): Claude + books, long lens keeps the board above the caption
+  "board":  ("Cam_SkBoard",  (-0.60, -2.85, 1.40), (-0.25, 0.45, 1.80), 33, 6.0, (-0.20, 0.55, 1.98)),  # from in front of Claude: board big, Claude bottom-left, Maya small at the right edge facing the board
+  "claude": ("Cam_SkClaude", (-1.05, -1.79, 1.07), (-0.81, -0.04, 1.05), 85, 2.8, "Mascot_FocusTarget"),  # eye-level, front-on close (reference): Claude + books, long lens keeps the board above the caption
   "maya":   ("Cam_SkMaya",   (0.40, -1.34, 1.30), (0.57, -0.10, 1.26), 35, 2.0, "Human_FocusTarget"),  # reference close: eye level, in front of her a little to her left; she looks screen-left at Claude, board soft top-left
   "maya2":  ("Cam_SkMaya2",  (0.40, -1.30, 1.30), (0.57, -0.10, 1.27), 38, 2.0, "Human_FocusTarget"), # same angle, a touch tighter
 }

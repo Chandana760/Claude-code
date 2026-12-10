@@ -139,6 +139,9 @@ BOARD_W, BOARD_H = 1.62, 1.05                   # standard board for every class
 if os.environ.get("CLASS_BOARD"):                # episode override "w,h,cx,cz" (bigger board for some reels)
     _bw, _bh, _bx, _bz = (float(v) for v in os.environ["CLASS_BOARD"].split(","))
     BOARD_W, BOARD_H, BOARD = _bw, _bh, Vector((_bx, 0.55, _bz))
+if os.environ.get("CLASS_PODIUM"):               # episode override "x,y": Claude's spot on the desk
+    _px, _py = (float(v) for v in os.environ["CLASS_PODIUM"].split(","))
+    PODIUM = Vector((_px, _py, PODIUM.z))
 MAYA = Vector((0.54, -0.02, -0.075))                # her chair
 MAYA_YAW = -62                                  # turned toward the board / Claude
 FONT_HAND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts", "PatrickHand-Regular.ttf")
@@ -303,14 +306,14 @@ def apply_classroom_set():
     top = PODIUM.z + PH
     mroot = bpy.data.objects["Mascot_Root"]
     mroot.location = (PODIUM.x, PODIUM.y, top)
-    mroot.rotation_euler = (0, 0, R(28))                 # turned toward Maya, like the reference
+    mroot.rotation_euler = (0, 0, R(float(os.environ.get("CLASS_CLAUDE_YAW", "28"))))   # episode can set how he faces (reference: camera, a touch toward Maya)
     bounce = bpy.data.objects.get("Mascot_Bounce") or mroot
     bpy.context.view_layer.update()
     # pointer pivots at his right side; animate.py swings it to whatever is being written
     ptr_m = _mat("M_Pointer", hx("#FFF4DE"), rough=0.4, emit=0.6)     # bright stick that reads in the wide (reference)
     ptr = _mesh("Claude_Pointer", [_cyl((0, 0, 0), (0, 0, 0.84), 0.011, seg=8),
                                    _cyl((0, 0, 0.84), (0, 0, 0.86), 0.014, seg=8)], ptr_m, room)
-    pivot_world = mroot.matrix_world @ Vector((0.11, -0.05, 0.10))   # held right at his side
+    pivot_world = mroot.matrix_world @ Vector((0.075, -0.12, 0.07))   # held at his right side, in front of his body at eye height (reference)
     ptr.parent = bounce
     ptr.matrix_parent_inverse = bounce.matrix_world.inverted()
     ptr.location = pivot_world
