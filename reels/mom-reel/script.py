@@ -42,17 +42,17 @@ DESK_LAYOUT = {
   }
 # Standard set look (purple window, lights, monitor, lamp, plant) is kept as is; only rain is added on the glass
 RAIN = True
-SCREEN = [(0, 0.0, "code")]       # lit navy code page across the whole screen (reference)
+SCREEN = [(0, 0.0, "dash")]       # slate page with thick bright-blue bars and white blocks (reference)
 SCREEN_GLOW = 2.5
 RAIN_STRENGTH = 5.5                # brighter streaks, like the reference
 MASCOT_ROT_Z = -4                  # Claude faces the camera
 MASCOT_SHOT_ROT = {"claude": 2}   # in his close-up he turns to face that camera (from the front right)
 DESK_HIDE = ["DeskLamp"]           # no lamp on the desk (reference)
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
-PHONE_TARGET = (-0.07, -0.55, 1.07)
+PHONE_TARGET = (-0.07, -0.55, 0.98)
 PHONE_OFFSET = (0.025, 0.012, 0.07)      # her fist holds its lower-left corner, phone rising up-right (reference)
 PHONE_COLOR = (0.012, 0.012, 0.016)   # black phone: reads against her lavender jacket
-PHONE_SIZE = (0.082, 0.011, 0.168)
+PHONE_SIZE = (0.078, 0.010, 0.158)
 DESK_RAISE = 0.10                  # taller table: desk top at her lower chest (reference)
 TYPING = ((-0.06, -0.60, 0.96), (0.14, -0.58, 0.95))   # hands rest on the keyboard, not folded (reference)
 PHONE_UNTIL = 14
@@ -70,7 +70,7 @@ MASCOT_SHOT_POS = {"wide2": (0.505, -0.22)}        # end: Claude slides toward h
 SHOT_HIDE = {"Monitor": ["maya", "maya2"]}       # clean background in her close-ups (reference)
 CAMS = {                            # new angles from the reference
   "Cam_Wide":   ((0.37, -1.32, 1.20), (0.37, 0.30, 0.93), 26, 2.8),   # C: front, desk top in the lower half
-  "Cam_Human":  ((0.38, -0.65, 1.32), (0.38, 0.30, 1.30), 31, 2.0),   # A: front, eye level, phone at her chest
+  "Cam_Human":  ((0.38, -0.65, 1.32), (0.38, 0.30, 1.27), 31, 2.0),   # A: front, eye level, phone at her chest
   "Cam_Mascot": ((0.66, -1.10, 1.08), (0.63, -0.21, 0.91), 56, 1.4),  # B: low, desk level, Claude facing camera
 }
 EXTRA_CAMS = {                      # (loc, target, lens, fstop, focus distance)
@@ -79,5 +79,5 @@ EXTRA_CAMS = {                      # (loc, target, lens, fstop, focus distance)
 }
 CAM_MOVES = [(22, "Cam_Wide2", 26, 22)]
 SHOT_XFORM = {"claude": {"StickyNotes": ((0.45, -0.27), None, None)},
-              "wide":  {"Monitor": ((-0.10, 0.12), 8, 0.9)},   # wides: monitor almost facing camera (reference)
-              "wide2": {"Monitor": ((-0.10, 0.12), 8, 0.9)}}
+              "wide":  {"Monitor": ((-0.14, -0.05), 12, 0.95)},   # wides: monitor almost facing camera (reference)
+              "wide2": {"Monitor": ((-0.14, -0.05), 12, 0.95)}}

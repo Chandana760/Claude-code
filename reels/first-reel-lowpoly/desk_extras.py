@@ -93,6 +93,24 @@ def draw_code():
     return im
 
 
+def draw_dash():
+    """Chat/dashboard page (reference wide): slate-blue page, a few thick bright-blue bars and white
+    blocks, left-aligned, big enough to read from across the room."""
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (W, H), (34, 48, 76))
+    d = ImageDraw.Draw(im)
+    blue, white = (78, 140, 232), (226, 232, 242)
+    rows = [(blue, 0.70), (blue, 0.55), None, (white, 0.80), (white, 0.60), None, (blue, 0.75), (blue, 0.62), (white, 0.50)]
+    y = int(H * 0.12)
+    for r in rows:
+        if r is None:
+            y += int(H * 0.06); continue
+        col, frac = r
+        d.rectangle((int(W * 0.06), y, int(W * (0.06 + frac)), y + int(H * 0.055)), fill=col)
+        y += int(H * 0.09)
+    return im
+
+
 TERM_LINES = ["Transcript generated \u2014 162 segments, 12m 04s",
               "Feedback moments detected \u2014 14",
               "Screenshots extracted \u2014 14",
@@ -194,8 +212,8 @@ def screen_sequence(mod, ep_dir, lines, last_frame, fps):
                 cur, t0 = st, tt
         if cur == "site":
             key = ("site",)
-        elif cur == "code":
-            key = ("code",)
+        elif cur in ("code", "dash"):
+            key = (cur,)
         elif cur[0] == "account":
             key = tuple(cur)
         elif cur[0] == "terminal":
@@ -208,6 +226,8 @@ def screen_sequence(mod, ep_dir, lines, last_frame, fps):
                 im = draw_site()
             elif key[0] == "code":
                 im = draw_code()
+            elif key[0] == "dash":
+                im = draw_dash()
             elif key[0] == "account":
                 im = draw_account(*key[1:])
             elif key[0] == "terminal":

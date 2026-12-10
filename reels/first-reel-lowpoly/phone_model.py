@@ -58,8 +58,8 @@ def build_phone(name="Phone", size=(0.074, 0.009, 0.152), color=(0.012, 0.012, 0
         _mat("M_PhoneBack", tuple(color), 0.0, 0.2),                        # 1 glass back
         _mat("M_PhoneScreen", (0.01, 0.012, 0.02), 0.0, 0.08, (0.25, 0.35, 0.6), 0.5),  # 2 screen
         _mat("M_PhoneLens", (0.004, 0.004, 0.007), 0.3, 0.05),             # 3 lens glass
-        _mat("M_PhoneRing", (0.35, 0.35, 0.38), 1.0, 0.25),                # 4 lens rings
-        _mat("M_PhoneFlash", (0.95, 0.9, 0.75), 0.0, 0.3),                 # 5 flash
+        _mat("M_PhoneRing", (0.05, 0.05, 0.06), 1.0, 0.35),                # 4 lens rings
+        _mat("M_PhoneFlash", (0.25, 0.23, 0.2), 0.0, 0.4),                 # 5 flash
     ]
     if skin is not None:
         mats.append(skin)
