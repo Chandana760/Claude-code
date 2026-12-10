@@ -24,7 +24,7 @@ import random
 import sys
 
 import bpy
-from mathutils import Matrix, Quaternion, Vector
+from mathutils import Euler, Matrix, Quaternion, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLENDER_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "blender"))
@@ -290,6 +290,39 @@ def add_arm_poses():
         H = E + (Vector(typing[0]) - E).normalized() * (H - E).length
         L1 = L0 + (Vector(typing[1]) - L0).normalized() * (L1 - L0).length
 
+    phone_t = bpy.context.scene.get("phone_target")
+    if phone_t:
+        # Arm_Phone: the top forearm swings up about its elbow so the hand holds a phone at her chest
+        # (reference); the phone itself is a separate slab placed in that hand and shown with the pose
+        pf = piece(body, (E + H) / 2, (H - E).normalized())
+        ph = piece(hands, H)
+        q = (H - E).rotation_difference(Vector(phone_t) - E)
+        for ob, sel in ((body, pf), (hands, ph)):
+            if not ob.data.shape_keys:
+                ob.shape_key_add(name="Basis", from_mix=False)
+            kb = ob.shape_key_add(name="Arm_Phone", from_mix=False)
+            for i, v in enumerate(ob.data.vertices):
+                kb.data[i].co = E + q @ (v.co - E) if i in sel else v.co
+        hand = E + (Vector(phone_t) - E).normalized() * (H - E).length
+        po = bpy.context.scene.get("phone_offset", (0.0, 0.0, 0.06))
+        me = bpy.data.meshes.new("Phone")
+        import bmesh as _bm2
+        bm = _bm2.new()
+        _bm2.ops.create_cube(bm, size=1.0)
+        for v in bm.verts:
+            v.co = Vector((v.co.x * 0.074, v.co.y * 0.010, v.co.z * 0.150))
+        _bm2.ops.bevel(bm, geom=list(bm.edges), offset=0.004, segments=2, affect="EDGES")
+        bm.to_mesh(me); bm.free()
+        ph_ob = bpy.data.objects.new("Phone", me)
+        bpy.context.scene.collection.objects.link(ph_ob)
+        m = bpy.data.materials.new("M_Phone"); m.use_nodes = True
+        bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        bsdf.inputs["Base Color"].default_value = (0.025, 0.022, 0.03, 1)
+        bsdf.inputs["Roughness"].default_value = 0.35
+        me.materials.append(m)
+        ph_ob.matrix_world = body.matrix_world @ Matrix.LocRotScale(
+            hand + Vector(po), Euler([math.radians(a) for a in bpy.context.scene.get("phone_rot", (-18, 0, 8))]), None)
+        ph_ob.hide_render = True
     if bpy.context.scene.get("chin_style") == "cheek":
         # cheek: the *lower* forearm stands up on its elbow, fist against the side of her face
         # (reference pose); the top forearm stays lying across the desk
@@ -825,6 +858,9 @@ def animate():
         if getattr(_em, "CHEEK_TARGET", None):
             _sc["cheek_target"] = _em.CHEEK_TARGET
     arms = add_arm_poses()
+    phone_ob = bpy.data.objects.get("Phone")
+    _pu = bpy.context.scene.get("phone_until")
+    phone_until = (int(round((LINES[_pu]["t"] - CUT_LEAD) * FPS)) + 1) if _pu is not None else 1
     arm_keys = [o.data.shape_keys.key_blocks for o in (bpy.data.objects['Human_Body'], bpy.data.objects['Human_Hands'])] if arms else []
 
     # Natural blinks for Maya (every 2.5-4.5 s) and the mascot (every 3-6 s)
@@ -955,6 +991,12 @@ def animate():
                 kb["Arm_Raise"].keyframe_insert("value", frame=f)
                 kb["Arm_Drop"].value = 1.0 if SHOT_AT.get(f) in arm_drop_shots else 0.0
                 kb["Arm_Drop"].keyframe_insert("value", frame=f)
+                if "Arm_Phone" in kb:                     # phone up until the cut set by PHONE_UNTIL (reference)
+                    kb["Arm_Phone"].value = 1.0 if f < phone_until else 0.0
+                    kb["Arm_Phone"].keyframe_insert("value", frame=f)
+            if phone_ob is not None and (f == 1 or f == phone_until):
+                phone_ob.hide_render = f >= phone_until
+                phone_ob.keyframe_insert("hide_render", frame=f)
         lid = max(lid, lid_base)
         lids["Blink"].value = clamp(lid)
         lids["Blink"].keyframe_insert("value", frame=f)

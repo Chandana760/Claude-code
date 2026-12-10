@@ -298,7 +298,7 @@ def rain(mod, ep_dir, last_frame):
     tex.interpolation = "Linear"
     em = nt.nodes.new("ShaderNodeEmission")
     em.inputs["Color"].default_value = (0.75, 0.82, 1.0, 1)
-    em.inputs["Strength"].default_value = 1.4
+    em.inputs["Strength"].default_value = float(getattr(mod, "RAIN_STRENGTH", 1.4))
     tr = nt.nodes.new("ShaderNodeBsdfTransparent")
     mix = nt.nodes.new("ShaderNodeMixShader")
     nt.links.new(tc.outputs["UV"], mp.inputs["Vector"])
@@ -751,6 +751,16 @@ def desk_props(mod):
             ld = bpy.data.lights.new(f"{name}_light", "POINT"); ld.energy = 25; ld.color = (1.0, 0.62, 0.3); ld.shadow_soft_size = 0.03
             lo = bpy.data.objects.new(f"{name}_light", ld); bpy.context.scene.collection.objects.link(lo)
             lo.parent = holder; lo.location = tuple(Vector((-arm, 0, h - 0.02)) + off * 2.2)
+        elif kind == "lunch":                              # two-tier lunch box with a cloth knot on top (reference: lunch from mom)
+            red = _flat_mat(f"M_{name}_box", (0.80, 0.22, 0.08), rough=0.45)
+            lid = _flat_mat(f"M_{name}_lid", (0.95, 0.55, 0.12), rough=0.5)
+            leaf = _flat_mat(f"M_{name}_leaf", (0.18, 0.50, 0.20), rough=0.6)
+            _box(f"{name}_0", holder, (0, 0, 0.025), (0.18, 0.12, 0.05), red, 0.008)
+            _box(f"{name}_1", holder, (0, 0, 0.055), (0.185, 0.125, 0.012), lid, 0.004)
+            _box(f"{name}_2", holder, (0, 0, 0.085), (0.17, 0.11, 0.045), red, 0.008)
+            _box(f"{name}_3", holder, (0, 0, 0.112), (0.175, 0.115, 0.012), lid, 0.004)
+            _box(f"{name}_4", holder, (0.02, 0.0, 0.128), (0.05, 0.035, 0.02), leaf, 0.006)
+            _box(f"{name}_5", holder, (-0.02, 0.01, 0.126), (0.035, 0.03, 0.016), leaf, 0.006)
         elif kind == "sticky":
             _box(f"{name}_0", holder, (0, 0, 0.002), (0.07, 0.07, 0.004), _flat_mat(f"M_{name}", getattr(mod, "STICKY_COLOR", (0.95, 0.42, 0.12)), rough=0.7), 0)
         elif kind == "notepad":
@@ -874,6 +884,12 @@ def extra_cams(mod):
         sc["typing"] = [list(p) for p in mod.TYPING]
     if getattr(mod, "CHIN_HOLD", False):
         sc["chin_hold"] = 1
+    if getattr(mod, "PHONE_TARGET", None):                    # Maya holds a phone (reference)
+        sc["phone_target"] = list(mod.PHONE_TARGET)
+        sc["phone_until"] = int(getattr(mod, "PHONE_UNTIL", 0))
+        for k in ("PHONE_OFFSET", "PHONE_ROT"):
+            if getattr(mod, k, None):
+                sc[k.lower()] = list(getattr(mod, k))
     if getattr(mod, "CHEEK_TARGET", None):
         sc["cheek_target"] = mod.CHEEK_TARGET
     if getattr(mod, "MASCOT_ROT_Z", None) is not None:          # episode turns Claude (pose only)
