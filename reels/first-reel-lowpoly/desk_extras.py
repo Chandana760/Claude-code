@@ -963,6 +963,10 @@ def extra_cams(mod):
             sc["phone_hide_shots"] = list(mod.PHONE_HIDE_SHOTS)
         if getattr(mod, "PHONE_PLAIN", False):
             sc["phone_plain"] = True
+        if getattr(mod, "PHONE_REACH", None):
+            sc["phone_reach"] = float(mod.PHONE_REACH)
+        if getattr(mod, "PHONE_HAND_SCALE", None):
+            sc["phone_hand_scale"] = float(mod.PHONE_HAND_SCALE)
         for k in ("PHONE_OFFSET", "PHONE_ROT", "PHONE_COLOR", "PHONE_SIZE", "PHONE_GLOW"):
             if getattr(mod, k, None):
                 sc[k.lower()] = list(getattr(mod, k))

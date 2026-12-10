@@ -36,7 +36,7 @@ CAPTIONS = {}
 STABILITY = {}
 
 DESK_LAYOUT = {
-  "Monitor":     ((-0.14, 0.08), 40, 0.90),     # far-left, angled in: its right part (blue/white bars) frames the left edge, window gap before her shoulder
+  "Monitor":     ((-0.24, 0.08), 78, 0.90),     # far-left, angled in: its right part (blue/white bars) frames the left edge, window gap before her shoulder
   "Keyboard":    ((0.30, -0.06), 0, None),      # dark keyboard in front of her, behind the mug
   "Mug":         ((0.26, -0.245), 180, None),   # white mug centre-front, handle to the left, on the notepad
   "StickyNotes": ((0.23, -0.235), None, None),  # white notepad under the mug, yellow sticky to its right
@@ -62,9 +62,11 @@ PROP_COLORS = {"M_Char_Tee": (0.0091, 0.0091, 0.0116),   # #18181C inner shirt (
                "M_Keycaps": (0.06, 0.06, 0.08), "M_KeycapsAccent": (0.10, 0.10, 0.13)}   # dark keyboard
 DESK_HIDE = ["DeskLamp", "Window_Frame"]   # no lamp; deep box frame replaced by thin glass-wall bars (reference)           # no lamp on the desk (reference)
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
-PHONE_TARGET = (0.06, -0.55, 0.98)
-PHONE_OFFSET = (0.04, -0.02, 0.10)   # dead-centre in front of her collarbone
-PHONE_ROT = (-12, 0, 0)
+PHONE_TARGET = (0.068, -0.30, 1.03)     # fist on her chest, just left of and behind the phone
+PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
+PHONE_OFFSET = (-0.015, -0.075, 0.025)   # phone centred on her chest (x 0.46), top edge just below her chin
+PHONE_ROT = (0, 0, 0)                   # upright
+PHONE_HAND_SCALE = 0.85                 # smaller fist, tucked behind the phone's left side
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.010, 0.010, 0.012)   # matte black
 PHONE_SIZE = (0.065, 0.010, 0.130)   # spec size
@@ -79,10 +81,10 @@ DESK_EXTEND_FRONT = 0.45           # deeper desk: room in front of Claude for th
 DESK_EXTEND_RIGHT = 0.40           # room right of Claude: no desk end in his low close-up
 # Head faces the camera, a touch toward screen-left (her right) like the reference; lower hz = more to screen-left
 # Pose B (lines 0-13, phone up): head ~10 deg down to the phone; Pose A (14+): level, eyes slightly down to the desk
-HEAD_LINE_ROT = {i: ((0.14 if i < 14 else 0.0), -0.06, (0.16 if i < 14 else 0.12)) for i in range(23)}
+HEAD_LINE_ROT = {i: ((0.05 if i < 14 else 0.0), -0.06, (0.16 if i < 14 else 0.12)) for i in range(23)}
 for i, hz in ((8, 0.05), (19, 0.12), (22, 0.12)):
     HEAD_LINE_ROT[i] = (HEAD_LINE_ROT[i][0], -0.06, hz)
-PUPIL_LINE = {i: ((-0.12, -0.55) if i < 14 else (0.06, -0.04)) for i in range(23)}   # B: on the phone, A: slightly down to Claude/desk
+PUPIL_LINE = {i: ((0.0, -0.13) if i < 14 else (0.06, -0.04)) for i in range(23)}   # B: on the phone, A: slightly down to Claude/desk
 DESK_PROPS = {
   "DeskFront": ("panel", (0.075, -0.795, 0.396, 2.35, 0.792), 0),  # closed desk front: no legs or chair under it (reference)
   "BookStack": ("books", (0.76, -0.12, 0.85, [(0.10, 0.09, 0.26), (0.80, 0.13, 0.08)]), -8),   # far right: dark blue-purple book under a coral-red one
@@ -96,7 +98,7 @@ SHOT_HIDE = {"Monitor": ["maya", "maya2"], "Mug": ["claude"], "BookStack": ["cla
 CAMS = {
   "Cam_Wide":   ((0.32, -2.15, 1.27), (0.32, 0.30, 1.05), 45, 2.2),   # medium-wide ~40mm, her centre-right, window headroom
   "Cam_Human":  ((0.42, -0.66, 1.30), (0.40, 0.30, 1.24), 31, 2.2),   # tight chest-up, face + raised phone
-  "Cam_Mascot": ((0.68, -0.72, 0.96), (0.76, -0.02, 1.00), 42, 2.2),  # Claude lower-right; her shoulder/torso upper-left, face out of frame
+  "Cam_Mascot": ((0.668, -0.825, 0.954), (0.78, -0.02, 1.00), 42, 2.2),   # pulled back 15%  # Claude lower-right; her shoulder/torso upper-left, face out of frame
 }
 EXTRA_CAMS = {                      # (loc, target, lens, fstop, focus distance)
   "Cam_Human2": ((0.39, -0.65, 1.36), (0.39, 0.30, 1.33), 36, 2.2, 0.97),   # same framing as Cam_Maya_Phone

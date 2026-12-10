@@ -297,13 +297,25 @@ def add_arm_poses():
         pf = piece(body, (E + H) / 2, (H - E).normalized())
         ph = piece(hands, H)
         q = (H - E).rotation_difference(Vector(phone_t) - E)
+        hs = float(bpy.context.scene.get("phone_hand_scale", 1.0))   # <1: smaller fist tucked behind the phone
+        rk = float(bpy.context.scene.get("phone_reach", 1.0))        # <1: forearm foreshortened along its axis (phone close to her chest)
+        ua = (Vector(phone_t) - E).normalized()
+        def _reach(co):
+            d = co - E
+            return E + ua * (d.dot(ua) * rk) + (d - ua * d.dot(ua))
+        hc = None
+        if ph and hs != 1.0:
+            hc = sum((_reach(E + q @ (hands.data.vertices[i].co - E)) for i in ph), Vector()) / len(ph)
         for ob, sel in ((body, pf), (hands, ph)):
             if not ob.data.shape_keys:
                 ob.shape_key_add(name="Basis", from_mix=False)
             kb = ob.shape_key_add(name="Arm_Phone", from_mix=False)
             for i, v in enumerate(ob.data.vertices):
-                kb.data[i].co = E + q @ (v.co - E) if i in sel else v.co
-        hand = E + (Vector(phone_t) - E).normalized() * (H - E).length
+                co = _reach(E + q @ (v.co - E)) if i in sel else v.co
+                if hc is not None and ob is hands and i in sel:
+                    co = hc + (co - hc) * hs
+                kb.data[i].co = co
+        hand = E + (Vector(phone_t) - E).normalized() * (H - E).length * rk
         po = bpy.context.scene.get("phone_offset", (0.0, 0.0, 0.06))
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from phone_model import build_phone        # modelled in Blender: rounded body, glass back, camera module
