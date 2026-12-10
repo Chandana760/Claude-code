@@ -76,7 +76,7 @@ _L = _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),
 _t0, _t1 = _L[3]["t"], _L[9]["t"]
 _lens = lambda i: 33 * (1.0 + 0.10 * (_L[i]["t"] - _t0) / (_t1 - _t0))
 CAM_MOVES = [(i, "Cam_SkBoard", _lens(i), _lens(i + 1)) for i in range(3, 10)] + [
-  (10, "Cam_SkMaya", 35, 37), (12, "Cam_SkMaya2", 38, 40), (14, "Cam_SkMaya", 35, 37),   # slow push on her close-ups
+  (10, "Cam_SkMaya", 29, 31), (12, "Cam_SkMaya2", 30, 32), (14, "Cam_SkMaya", 29, 31),   # slow push in on her close-ups (reference)
   (16, "Cam_SkWide", 38 * 1.0, 38 * 0.92), (17, "Cam_SkWide", 38 * 0.92, 38 * 0.74)]
 
 # New angles for this episode, built from the reference (not the set's standard cameras):
@@ -85,8 +85,8 @@ CAMS = {
   "wide":   ("Cam_SkWide",   (-0.05, -3.6, 1.50), (-0.12, 0.20, 1.74), 38, 8.0, (0.20, -0.02, 1.20)),   # frontal, far back: board high-left, Claude on books, Maya small at right (matches reference)
   "board":  ("Cam_SkBoard",  (-0.60, -2.85, 1.40), (-0.25, 0.45, 1.80), 33, 6.0, (-0.20, 0.55, 1.98)),  # from in front of Claude: board big, Claude bottom-left, Maya small at the right edge facing the board
   "claude": ("Cam_SkClaude", (-1.05, -1.79, 1.07), (-0.81, -0.04, 1.05), 85, 2.8, "Mascot_FocusTarget"),  # eye-level, front-on close (reference): Claude + books, long lens keeps the board above the caption
-  "maya":   ("Cam_SkMaya",   (0.40, -1.34, 1.30), (0.57, -0.10, 1.26), 35, 2.0, "Human_FocusTarget"),  # reference close: eye level, in front of her a little to her left; she looks screen-left at Claude, board soft top-left
-  "maya2":  ("Cam_SkMaya2",  (0.40, -1.30, 1.30), (0.57, -0.10, 1.27), 38, 2.0, "Human_FocusTarget"), # same angle, a touch tighter
+  "maya":   ("Cam_SkMaya",   (0.40, -1.34, 1.30), (0.57, -0.10, 1.18), 29, 2.0, "Human_FocusTarget"),  # reference close: eye level, in front of her a little to her left; she looks screen-left at Claude, board soft top-left
+  "maya2":  ("Cam_SkMaya2",  (0.68, -1.24, 1.12), (0.55, -0.05, 1.22), 30, 2.0, "Human_FocusTarget"), # reference: lower and more from her side, her face turned toward Claude
 }
 
 # Where she looks (reference): at Claude on her lines (head turned left toward him, eyes left);
