@@ -291,6 +291,21 @@ def add_arm_poses():
         L1 = L0 + (Vector(typing[1]) - L0).normalized() * (L1 - L0).length
 
     phone_t = bpy.context.scene.get("phone_target")
+    slate = None
+    if bpy.context.scene.get("phone_pos"):
+        # Phone placed in world space with its own small hand; the forearm reaches the wrist exactly
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from phone_model import build_phone_slate
+        sc_ = bpy.context.scene
+        slate, wrist_local = build_phone_slate("Phone", tuple(sc_["phone_size"]), tuple(sc_["phone_color"]),
+                                               tuple(sc_.get("phone_hand_color", (0.888, 0.479, 0.330))))
+        slate.matrix_world = Matrix.LocRotScale(Vector(sc_["phone_pos"]),
+                                                Euler([math.radians(a) for a in sc_.get("phone_rot", (0, 0, 0))]), None)
+        bpy.context.view_layer.update()
+        wrist_body = body.matrix_world.inverted() @ (slate.matrix_world @ Vector(wrist_local))
+        phone_t = list(wrist_body)
+        bpy.context.scene["phone_reach"] = (wrist_body - E).length / (H - E).length
+        bpy.context.scene["phone_hand_scale"] = 0.0            # her own fist folds away inside the cuff
     if phone_t:
         # Arm_Phone: the top forearm swings up about its elbow so the hand holds a phone at her chest
         # (reference); the phone itself is a separate slab placed in that hand and shown with the pose
@@ -316,15 +331,20 @@ def add_arm_poses():
                     co = hc + (co - hc) * hs
                 kb.data[i].co = co
         hand = E + (Vector(phone_t) - E).normalized() * (H - E).length * rk
-        po = bpy.context.scene.get("phone_offset", (0.0, 0.0, 0.06))
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        from phone_model import build_phone        # modelled in Blender: rounded body, glass back, camera module
-        ph_ob = build_phone("Phone", tuple(bpy.context.scene.get("phone_size", (0.074, 0.009, 0.152))),
-                            tuple(bpy.context.scene.get("phone_color", (0.012, 0.012, 0.016))),
-                            camera=not bpy.context.scene.get("phone_plain", False))
-        ph_ob.matrix_world = body.matrix_world @ Matrix.LocRotScale(
-            hand + Vector(po), Euler([math.radians(a) for a in bpy.context.scene.get("phone_rot", (-18, 0, 8))]), None)
+        if slate is not None:
+            ph_ob = slate
+        else:
+            po = bpy.context.scene.get("phone_offset", (0.0, 0.0, 0.06))
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            from phone_model import build_phone        # modelled in Blender: rounded body, glass back, camera module
+            ph_ob = build_phone("Phone", tuple(bpy.context.scene.get("phone_size", (0.074, 0.009, 0.152))),
+                                tuple(bpy.context.scene.get("phone_color", (0.012, 0.012, 0.016))),
+                                camera=not bpy.context.scene.get("phone_plain", False))
+            ph_ob.matrix_world = body.matrix_world @ Matrix.LocRotScale(
+                hand + Vector(po), Euler([math.radians(a) for a in bpy.context.scene.get("phone_rot", (-18, 0, 8))]), None)
         ph_ob.hide_render = True
+        for c in ph_ob.children:
+            c.hide_render = True
         glow = bpy.context.scene.get("phone_glow")
         if glow:                                   # soft cool-white light from the screen onto her chin and glasses
             ld = bpy.data.lights.new("PhoneGlow", "POINT")
@@ -888,6 +908,8 @@ def animate():
     _pu = bpy.context.scene.get("phone_until")
     phone_until = (int(round((LINES[_pu]["t"] - CUT_LEAD) * FPS)) + 1) if _pu is not None else 1
     phone_hide = set(bpy.context.scene.get("phone_hide_shots", []))
+    static_rig = bool(bpy.context.scene.get("static_rig", False))
+    pupil_phone_dz = float(bpy.context.scene.get("pupil_phone_dz", 0.0))
     phone_prev = None
     arm_keys = [o.data.shape_keys.key_blocks for o in (bpy.data.objects['Human_Body'], bpy.data.objects['Human_Hands'])] if arms else []
 
@@ -1028,7 +1050,7 @@ def animate():
             if phone_ob is not None:
                 _hid = f >= phone_until or SHOT_AT.get(f) in phone_hide
                 if _hid != phone_prev:                   # phone shown only while held, and not in PHONE_HIDE_SHOTS
-                    for _o in (phone_ob, bpy.data.objects.get("PhoneGlow")):
+                    for _o in (phone_ob, bpy.data.objects.get("PhoneGlow"), bpy.data.objects.get("PhoneHand")):
                         if _o is not None:
                             _o.hide_render = _hid
                             _o.keyframe_insert("hide_render", frame=f)
@@ -1052,11 +1074,16 @@ def animate():
         ht = tuple(x + y for x, y in zip(ht, hl))
         pg = [p + (c - p) * a for p, c in zip(_look(pupil_line, li - 1, 2), _look(pupil_line, li, 2))]
         gaze = Matrix.Rotation(pg[0], 3, "Z") @ Matrix.Rotation(-pg[1], 3, "X")   # eyeball-style: (yaw right, up)
-        pupils.location = gaze @ pupil_base
-        pupils.rotation_euler = gaze.to_euler()
+        if static_rig:                                 # head locked straight; pupils only drop while she reads the phone
+            pupils.location = pupil_base + Vector((0.0, 0.0, pupil_phone_dz if f < phone_until else 0.0))
+            pupils.rotation_euler = (0.0, 0.0, 0.0)
+            head.rotation_euler = (0.0, 0.0, 0.0)
+        else:
+            pupils.location = gaze @ pupil_base
+            pupils.rotation_euler = gaze.to_euler()
+            head.rotation_euler = (hx + 0.07 + pose_off[0] + ht[0], hy + 0.06 + pose_off[1] + ht[1], hz - 0.12 + pose_off[2] + ht[2])
         pupils.keyframe_insert("location", frame=f)
         pupils.keyframe_insert("rotation_euler", frame=f)
-        head.rotation_euler = (hx + 0.07 + pose_off[0] + ht[0], hy + 0.06 + pose_off[1] + ht[1], hz - 0.12 + pose_off[2] + ht[2])
         head.keyframe_insert("rotation_euler", frame=f)
 
         # ---------------- Claude mascot ----------------
@@ -1107,8 +1134,13 @@ def animate():
         if cact == "tilt" and last_c:                # brief curious head-tilt, then upright
             w = ease(csince / 0.3) * (1 - ease((csince - 0.9) / 0.4))
             tilt = 0.22 * w
-        eye_z *= 1 - 0.18 * ce                        # eyes flex with the voice
-        eye_z *= 1 - 0.72 * blink_amount(t, mascot_blinks, 0.16)   # blink: eyes squash to small squares
+        if static_rig:                                 # Claude stands still on the desk: no hop, squash, lean or jitter
+            hop = tilt = squash = 0.0
+            jx = jy = jr = 0.0
+            rz = root_rz
+        else:
+            eye_z *= 1 - 0.18 * ce                    # eyes flex with the voice
+            eye_z *= 1 - 0.72 * blink_amount(t, mascot_blinks, 0.16)   # blink: eyes squash to small squares
 
         root["hop"], root["tilt"], root["squash"] = clamp(hop), clamp(tilt, -1, 1), clamp(squash, -1, 1)
         for p in ("hop", "tilt", "squash"):
@@ -1119,7 +1151,7 @@ def animate():
             for tt in board_times:
                 wb = max(wb, ease((t - tt + 0.55) / 0.35) * (1 - ease((t - tt - 1.3) / 0.45)))
             rz += math.radians(bturn) * wb
-        if SHOT_AT.get(f) in shot_turn:               # e.g. faces the monitor in the over-the-shoulder screen shot
+        if SHOT_AT.get(f) in shot_turn and not static_rig:   # e.g. faces the monitor in the over-the-shoulder screen shot
             if getattr(mod, "MASCOT_SHOT_ROT_ABS", False):   # exact angle for that shot, no extra turns
                 rz, jr = math.radians(shot_turn[SHOT_AT[f]]), 0.0
             else:
@@ -1133,7 +1165,7 @@ def animate():
             pointer.scale = (1.0, 1.0, POINTER_S[f])
             pointer.keyframe_insert("scale", frame=f)
         base_loc = root_loc
-        if SHOT_AT.get(f) in shot_pos:                 # cheated position for one shot (e.g. in front of the keyboard)
+        if SHOT_AT.get(f) in shot_pos and not static_rig:   # cheated position for one shot (e.g. in front of the keyboard)
             px, py = shot_pos[SHOT_AT[f]]
             base_loc = Vector((px, py, root_loc.z))
         root.location = base_loc + Vector((jx, jy, 0.0))

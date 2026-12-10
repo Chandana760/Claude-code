@@ -14,13 +14,13 @@ SCRIPT = [   # (who, text, shot, act, start frame of its shot) -- exact cuts fro
   ('M', "[deadpan, reading] She asked if you've eaten.", 'maya', 'flat', 217),   # 4
   ('C', "[simple, honest] I haven't.", 'claude', 'bounce', 265),   # 5
   ('M', '[deadpan, reading] She asked what your parents do.', 'maya', 'flat', 313),   # 6
-  ('C', "[hesitant, slow] ...It's complicated.", 'claude', 'squint', 361),   # 7
+  ('C', "[hesitant, slow] ...It's complicated.", 'claude', 'bounce', 361),   # 7
   ('M', "[flat, a little amused] She asked if you're single.", 'wide', 'flat', 409),   # 8
   ('C', '[matter-of-fact] Technically there are millions of me.', 'claude', 'bounce', 457),   # 9
   ('M', "[quick, flat] I'm not telling her that.", 'maya', 'flat', 505),   # 10
   ('C', "[calm, gentle] Tell her I'm a computer program.", 'claude', 'bounce', 553),   # 11
   ('M', '[flat] I did. [softer, quoting her mom] She said, "Still. Is he kind to you?"', 'maya', 'flat', 601),   # 12
-  ('C', '[pause, unsure, quiet] ...Am I?', 'claude', 'squint', 721),   # 13
+  ('C', '[pause, unsure, quiet] ...Am I?', 'claude', 'bounce', 721),   # 13
   ('M', "[dry, teasing] You say I'm absolutely right forty times a day.", 'maya2', 'flat', 751),   # 14
   ('C', "[careful, honest] That's not the same thing.", 'claude', 'bounce', 817),   # 15
   ('M', "[softer] No. ...You asked if I'd slept.", 'maya2', 'flat', 865),   # 16
@@ -28,7 +28,7 @@ SCRIPT = [   # (who, text, shot, act, start frame of its shot) -- exact cuts fro
   ('M', '[flat, deadpan] No.', 'maya2', 'flat', 961),   # 18
   ('C', '[gentle, firm] Tell her I said sleep.', 'wide', 'bounce', 1009),   # 19
   ('M', "[warm, casual] She's sending you food.", 'maya2', 'flat', 1033),   # 20
-  ('C', "[simple, gentle] I can't eat.", 'claude', 'bounce', 1057),   # 21
+  ('C', "[simple, gentle] I can't eat.", 'claude', 'squint', 1057),   # 21 -- the only squint (shot 7)
   ('M', '[pleased, little smile] More for me.', 'wide2', 'flat', 1105),   # 22
 ]
 SHOT_FRAMES = [r[4] for r in SCRIPT]   # each line's shot starts on this frame (24 fps, 1176 frames)
@@ -36,11 +36,11 @@ CAPTIONS = {}
 STABILITY = {}
 
 DESK_LAYOUT = {
-  "Monitor":     ((-0.24, 0.08), 78, 0.90),     # far-left, angled in: its right part (blue/white bars) frames the left edge, window gap before her shoulder
+  "Monitor":     ((-0.05, 0.08), 62, 0.90),     # far-left, angled in: its right part (blue/white bars) frames the left edge, window gap before her shoulder
   "Keyboard":    ((0.30, -0.06), 0, None),      # dark keyboard in front of her, behind the mug
   "Mug":         ((0.26, -0.245), 180, None),   # white mug centre-front, handle to the left, on the notepad
   "StickyNotes": ((0.23, -0.235), None, None),  # white notepad under the mug, yellow sticky to its right
-  "Mascot_Root": ((0.56, -0.23), None, None),   # Claude just right of the mug, in front of her left hand (reference)
+  "Mascot_Root": ((0.64, -0.18), None, None),   # Claude just right of the mug, in front of her left hand (reference)
   "City_Near_Buildings":    ((0.0, 2.0), None, None),   # near city block pushed back ~2 m: no rooftop "box" behind her head,
   "City_Near_LightsBlue":   ((0.0, 2.0), None, None),   # it blurs into the night skyline instead (reference)
   "City_Near_LightsYellow": ((0.0, 2.0), None, None),
@@ -65,18 +65,22 @@ DESK_HIDE = ["DeskLamp", "Window_Frame"]   # no lamp; deep box frame replaced by
 PHONE_TARGET = (0.068, -0.30, 1.03)     # fist on her chest, just left of and behind the phone
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
 PHONE_OFFSET = (-0.015, -0.075, 0.025)   # phone centred on her chest (x 0.46), top edge just below her chin
-PHONE_ROT = (0, 0, 0)                   # upright
+PHONE_ROT = (-12, 0, -15)               # 12 deg back, 15 deg turned in toward her face
 PHONE_HAND_SCALE = 0.85                 # smaller fist, tucked behind the phone's left side
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
-PHONE_COLOR = (0.010, 0.010, 0.012)   # matte black
-PHONE_SIZE = (0.065, 0.010, 0.130)   # spec size
+PHONE_COLOR = (0.0129, 0.0144, 0.0176)   # #1E2024 charcoal-slate, roughness 0.35, metallic 0.4
+PHONE_SIZE = (0.075, 0.012, 0.145)
+PHONE_POS = (0.42, 0.13, 1.05)        # world: slightly left of her centre, in front of her chest, top just below her chin
+PHONE_HAND_COLOR = (0.888, 0.479, 0.330)   # #F2B89B small flat-shaded hand on the lower-left edge
+STATIC_RIG = True                      # head locked straight, Claude grounded and still (no hops)
+PUPIL_PHONE_DZ = -0.012                # pupils drop 0.012 inside her eyes while she reads the phone
 PHONE_GLOW = (0.72, 0.86, 1.0, 0.25)   # #DDEEFF screen glow on her chin and glasses, low power
 DESK_EXTEND_LEFT = 0.25            # desk reaches further left (-X) for the monitor
 DESK_RAISE = 0.10                  # taller table: desk top at her lower chest (reference)
 TYPING = ((-0.06, -0.60, 0.96), (0.14, -0.58, 0.95))   # hands rest on the keyboard, not folded (reference)
 PHONE_UNTIL = 14
 PHONE_HIDE_SHOTS = ["claude"]        # Claude close-ups: phone away, her arm resting (reference)
-MASCOT_SHOT_POS = {"claude": (0.76, -0.02)}   # close-up cheat: Claude just in front of her left shoulder
+MASCOT_SHOT_POS = {}   # close-up cheat: Claude just in front of her left shoulder
 DESK_EXTEND_FRONT = 0.45           # deeper desk: room in front of Claude for the low close-up
 DESK_EXTEND_RIGHT = 0.40           # room right of Claude: no desk end in his low close-up
 # Head faces the camera, a touch toward screen-left (her right) like the reference; lower hz = more to screen-left
@@ -96,16 +100,16 @@ SHOT_HIDE = {"Monitor": ["maya", "maya2"], "Mug": ["claude"], "BookStack": ["cla
 #   Cam_Human = Cam_Maya_Phone (REF 1), Cam_Mascot = Cam_Claude (REF 2), Cam_Wide = Cam_Wide (REF 3, 5),
 #   Cam_Human2 = Cam_Maya_Close (REF 4), Cam_Wide2 = Cam_End_Pullback (REF 6)
 CAMS = {
-  "Cam_Wide":   ((0.32, -2.15, 1.27), (0.32, 0.30, 1.05), 45, 2.2),   # medium-wide ~40mm, her centre-right, window headroom
+  "Cam_Wide":   ((0.42, -2.15, 1.27), (0.42, 0.30, 1.05), 44, 2.2),   # medium-wide ~40mm, her centre-right, window headroom
   "Cam_Human":  ((0.42, -0.66, 1.30), (0.40, 0.30, 1.24), 31, 2.2),   # tight chest-up, face + raised phone
-  "Cam_Mascot": ((0.668, -0.825, 0.954), (0.78, -0.02, 1.00), 42, 2.2),   # pulled back 15%  # Claude lower-right; her shoulder/torso upper-left, face out of frame
+  "Cam_Mascot": ((0.40, -0.84, 0.975), (0.60, -0.18, 0.985), 36, 2.2),   # low, a little left: keyboard edge mid-left  # Claude lower-right; her shoulder/torso upper-left, face out of frame
 }
 EXTRA_CAMS = {                      # (loc, target, lens, fstop, focus distance)
   "Cam_Human2": ((0.39, -0.65, 1.36), (0.39, 0.30, 1.33), 36, 2.2, 0.97),   # same framing as Cam_Maya_Phone
-  "Cam_Wide2":  ((0.32, -2.15, 1.27), (0.32, 0.30, 1.05), 45, 2.2, 2.38),   # end: starts on the Cam_Wide framing
+  "Cam_Wide2":  ((0.42, -2.15, 1.27), (0.42, 0.30, 1.05), 44, 2.2, 2.38),   # end: starts on the Cam_Wide framing
 }
-SHOT_XFORM = {"claude": {"StickyNotes": ((0.62, -0.26), None, None)}}   # close-up: note edge in the bottom-left (reference)
-CAM_PATH = {22: (36, (0.28, -2.35, 1.30), (0.28, 0.30, 1.10), 34)}   # last 36 frames: pull back to ~30mm, more desk + window
+SHOT_XFORM = {"claude": {"StickyNotes": ((0.50, -0.40), None, None), "Keyboard": ((0.36, -0.12), None, None)}}   # close-up: note edge in the bottom-left (reference)
+CAM_PATH = {22: (36, (0.42, -2.25, 1.29), (0.42, 0.30, 1.07), 35)}   # ~20% wider, stays close   # last 36 frames: pull back to ~30mm, more desk + window
 SMILE_LINES = [22]                  # "More for me." with a smile
 BLINK_EVERY = 70                    # Maya blinks about every 70 frames
 SQUINT_Z = 0.35                     # Claude's squint: eyes scale to 0.35 in Z
