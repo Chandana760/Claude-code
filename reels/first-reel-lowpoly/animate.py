@@ -382,6 +382,7 @@ def classroom_board():
         return
     sp = os.path.join(EP_DIR, "script.py")
     events = []
+    mod = None
     if os.path.exists(sp):
         import importlib.util
         spec = importlib.util.spec_from_file_location("ep_board", sp)
@@ -394,6 +395,8 @@ def classroom_board():
     font_path = sc.get("board_font")
     title_path = sc.get("board_title_font") or font_path   # episodes can set a bold title face (reference)
     fonts = {}
+    PEN = getattr(mod, "BOARD_PEN", 11)          # marker line width (px); episodes can use a finer, neater pen
+    TXT_W = getattr(mod, "BOARD_TEXT_WEIGHT", 3)
 
     def font(size, path=None):
         key = (size, path or font_path)
@@ -451,7 +454,7 @@ def classroom_board():
                 layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
                 ld = ImageDraw.Draw(layer)
                 anchor = "mm" if it["op"] == "title" else "lm"
-                ld.text(it["xy"], it["text"], font=f, fill=(*col, 255), anchor=anchor, stroke_width=3, stroke_fill=(*col, 255))   # marker weight
+                ld.text(it["xy"], it["text"], font=f, fill=(*col, 255), anchor=anchor, stroke_width=TXT_W, stroke_fill=(*col, 255))   # marker weight
                 x0, y0, x1, y1 = bbox(it)
                 cut = int(x0 + (x1 - x0) * min(1.0, p * 1.05))
                 if p < 1:
@@ -460,9 +463,9 @@ def classroom_board():
                 if it["op"] == "title":
                     ux = 120 + (W - 240) * min(1.0, max(0.0, p * 1.4 - 0.4))
                     if ux > 120:
-                        d.line((120, y1 + 18, ux, y1 + 18), fill=MARKER["black"], width=12)
+                        d.line((120, y1 + 18, ux, y1 + 18), fill=MARKER["black"], width=PEN + 1)
             elif it["op"] == "draw":
-                cx, cy = it["xy"]; r = it["size"]; w = 11
+                cx, cy = it["xy"]; r = it["size"]; w = PEN
                 if it["kind"] == "stick":
                     strokes = [("ell", (cx - r * 0.28, cy - r, cx + r * 0.28, cy - r * 0.45)),
                                ("ln", (cx, cy - r * 0.45, cx, cy + r * 0.35)),
@@ -480,6 +483,12 @@ def classroom_board():
                             strokes.append(("poly", (cx + sgn * r * 0.38, cy + (-0.24 + 0.20 * k) * r,
                                                      cx + sgn * r * 0.85, cy + (-0.78 + 0.36 * k) * r,
                                                      cx + sgn * r * 1.18, cy + (-0.30 + 0.48 * k) * r)))
+                elif it["kind"] == "rect":                  # wide box (reference "BOX"): half-width r, half-height 0.62 r
+                    hh = r * 0.62
+                    strokes = [("ln", (cx - r, cy - hh, cx + r, cy - hh)), ("ln", (cx + r, cy - hh, cx + r, cy + hh)),
+                               ("ln", (cx + r, cy + hh, cx - r, cy + hh)), ("ln", (cx - r, cy + hh, cx - r, cy - hh))]
+                elif it["kind"] == "lines":                 # label lines drawn inside a box
+                    strokes = [("ln", (cx - r, cy - r * 0.16, cx + r, cy - r * 0.16)), ("ln", (cx - r, cy + r * 0.16, cx + r, cy + r * 0.16))]
                 elif it["kind"] == "circle":
                     strokes = [("ell", (cx - r, cy - r, cx + r, cy + r))]
                 elif it["kind"] == "card":                  # index card: rectangle with two text lines
@@ -498,15 +507,15 @@ def classroom_board():
             elif it["op"] == "arrow":
                 (x0, y0), (x1, y1) = it["p0"], it["p1"]
                 ex, ey = x0 + (x1 - x0) * p, y0 + (y1 - y0) * p
-                d.line((x0, y0, ex, ey), fill=col, width=11)
+                d.line((x0, y0, ex, ey), fill=col, width=PEN)
                 if p >= 1:
                     ang = math.atan2(y1 - y0, x1 - x0)
                     for da in (2.6, -2.6):
-                        d.line((x1, y1, x1 + 42 * math.cos(ang + da), y1 + 42 * math.sin(ang + da)), fill=col, width=11)
+                        d.line((x1, y1, x1 + 3.8 * PEN * math.cos(ang + da), y1 + 3.8 * PEN * math.sin(ang + da)), fill=col, width=PEN)
             if it.get("strike", 0) > 0:
                 x0, y0, x1, y1 = bbox(it)
                 ym = (y0 + y1) / 2
-                d.line((x0 - 8, ym, x0 - 8 + (x1 - x0 + 16) * it["strike"], ym), fill=MARKER["red"], width=12)
+                d.line((x0 - 8, ym, x0 - 8 + (x1 - x0 + 16) * it["strike"], ym), fill=MARKER["red"], width=PEN + 1)
         if wipe_band is not None:                           # eraser sweeping across
             d.rectangle((0, 0, int(W * wipe_band), H), fill=(250, 250, 250))
         img.save(path)
@@ -1022,7 +1031,7 @@ def animate():
         root["hop"], root["tilt"], root["squash"] = clamp(hop), clamp(tilt, -1, 1), clamp(squash, -1, 1)
         for p in ("hop", "tilt", "squash"):
             root.keyframe_insert(f'["{p}"]', frame=f)
-        if board_times:                               # classroom: turns to the board while it's written, else faces camera
+        if board_times and getattr(mod, "CLAUDE_TURNS_TO_BOARD", True):   # classroom: turns to the board while it's written, else faces camera
             wb = 0.0
             for tt in board_times:
                 wb = max(wb, ease((t - tt + 0.55) / 0.35) * (1 - ease((t - tt - 1.3) / 0.45)))
