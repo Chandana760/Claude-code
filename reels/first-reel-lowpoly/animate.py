@@ -312,6 +312,15 @@ def add_arm_poses():
         ph_ob.matrix_world = body.matrix_world @ Matrix.LocRotScale(
             hand + Vector(po), Euler([math.radians(a) for a in bpy.context.scene.get("phone_rot", (-18, 0, 8))]), None)
         ph_ob.hide_render = True
+        glow = bpy.context.scene.get("phone_glow")
+        if glow:                                   # soft cool-white light from the screen onto her chin and glasses
+            ld = bpy.data.lights.new("PhoneGlow", "POINT")
+            ld.color = tuple(glow[:3]); ld.energy = glow[3]; ld.shadow_soft_size = 0.04
+            lo = bpy.data.objects.new("PhoneGlow", ld)
+            bpy.context.scene.collection.objects.link(lo)
+            lo.parent = ph_ob
+            lo.location = (0.0, 0.05, 0.02)        # just in front of the screen side (+Y), toward her face
+            lo.hide_render = True
     if bpy.context.scene.get("chin_style") == "cheek":
         # cheek: the *lower* forearm stands up on its elbow, fist against the side of her face
         # (reference pose); the top forearm stays lying across the desk
@@ -984,8 +993,10 @@ def animate():
                     kb["Arm_Phone"].value = 1.0 if f < phone_until else 0.0
                     kb["Arm_Phone"].keyframe_insert("value", frame=f)
             if phone_ob is not None and (f == 1 or f == phone_until):
-                phone_ob.hide_render = f >= phone_until
-                phone_ob.keyframe_insert("hide_render", frame=f)
+                for _o in (phone_ob, bpy.data.objects.get("PhoneGlow")):
+                    if _o is not None:
+                        _o.hide_render = f >= phone_until
+                        _o.keyframe_insert("hide_render", frame=f)
         lid = max(lid, lid_base)
         lids["Blink"].value = clamp(lid)
         lids["Blink"].keyframe_insert("value", frame=f)
