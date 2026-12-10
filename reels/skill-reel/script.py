@@ -76,6 +76,7 @@ _L = _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),
 _t0, _t1 = _L[3]["t"], _L[9]["t"]
 _lens = lambda i: 33 * (1.0 + 0.10 * (_L[i]["t"] - _t0) / (_t1 - _t0))
 CAM_MOVES = [(i, "Cam_SkBoard", _lens(i), _lens(i + 1)) for i in range(3, 10)] + [
+  (1, "Cam_SkBoard", 33, 35), (11, "Cam_SkBoard", 33, 34), (13, "Cam_SkBoard", 33, 37),   # reference: gentle push on the first board shot, near-still on labels, clear push in on "free cards"
   (10, "Cam_SkMaya", 29, 31), (12, "Cam_SkMaya2", 30, 32), (14, "Cam_SkMaya", 29, 31),   # slow push in on her close-ups (reference)
   (16, "Cam_SkWide", 38 * 1.0, 38 * 0.92), (17, "Cam_SkWide", 38 * 0.92, 38 * 0.74)]
 
