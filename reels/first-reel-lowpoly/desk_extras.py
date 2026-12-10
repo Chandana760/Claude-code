@@ -824,6 +824,17 @@ def desk_layout(mod):
         desk = bpy.data.objects["Desk"]
         desk.scale.x *= (1.70 + dl) / 1.70
         desk.location.x -= dl / 2
+    dr = float(getattr(mod, "DESK_EXTEND_RIGHT", 0.0))
+    if dr:                                                           # longer desk toward +X; left end stays put
+        desk = bpy.data.objects["Desk"]
+        cur = 1.70 * desk.scale.x                                    # current width (after DESK_EXTEND_LEFT)
+        desk.scale.x *= (cur + dr) / cur
+        desk.location.x += dr / 2
+    df = float(getattr(mod, "DESK_EXTEND_FRONT", 0.0))
+    if df:                                                           # deeper desk toward the camera (-Y); back edge stays put
+        desk = bpy.data.objects["Desk"]
+        desk.scale.y *= (0.70 + df) / 0.70
+        desk.location.y -= df / 2
     dz = float(getattr(mod, "DESK_RAISE", 0.0))                     # taller table: desk scales up from the floor,
     if dz:                                                             # everything standing on it rises with it
         desk = bpy.data.objects["Desk"]
