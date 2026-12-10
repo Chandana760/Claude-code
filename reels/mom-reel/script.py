@@ -34,11 +34,11 @@ CAPTIONS = {}
 STABILITY = {}
 
 DESK_LAYOUT = {
-  "Monitor":     ((-0.30, 0.02), 75, 1.0),      # left side of the desk, turned sharply inward: only its right edge peeks in (reference)
-  "Keyboard":    ((0.40, -0.06), 0, None),      # dark keyboard centred in front of her
-  "Mug":         ((0.30, -0.245), 180, None),   # white mug centre-front, handle to the left, on the notepad
-  "StickyNotes": ((0.33, -0.235), None, None),  # white notepad under the mug, yellow sticky sticking out to its right
-  "Mascot_Root": ((0.63, -0.21), None, None),   # Claude on the right, in front of her left shoulder
+  "Monitor":     ((-0.29, 0.05), 20, 1.0),      # big monitor at left, nearly facing camera, cut by the frame edge (reference)
+  "Keyboard":    ((0.30, -0.06), 0, None),      # dark keyboard in front of her, behind the mug
+  "Mug":         ((0.26, -0.245), 180, None),   # white mug centre-front, handle to the left, on the notepad
+  "StickyNotes": ((0.23, -0.235), None, None),  # white notepad under the mug, yellow sticky to its right
+  "Mascot_Root": ((0.56, -0.23), None, None),   # Claude just right of the mug, in front of her left hand (reference)
   }
 # Standard set look (purple window, lights, monitor, lamp, plant) is kept as is; only rain is added on the glass
 RAIN = True
@@ -51,20 +51,20 @@ PROP_COLORS = {"M_NoteOrange": (1.0, 0.80, 0.12), "M_Paper": (0.92, 0.92, 0.90),
                "M_Keycaps": (0.06, 0.06, 0.08), "M_KeycapsAccent": (0.10, 0.10, 0.13)}   # dark keyboard
 DESK_HIDE = ["DeskLamp"]           # no lamp on the desk (reference)
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
-PHONE_TARGET = (-0.07, -0.55, 1.05)
-PHONE_OFFSET = (0.025, 0.012, 0.07)      # her fist holds its lower-left corner, phone rising up-right (reference)
+PHONE_TARGET = (-0.10, -0.55, 1.00)
+PHONE_OFFSET = (0.03, 0.012, 0.085)      # her fist holds its lower-left corner, phone rising up-right (reference)
 PHONE_COLOR = (0.010, 0.010, 0.012)   # matte black
-PHONE_SIZE = (0.065, 0.010, 0.130)
+PHONE_SIZE = (0.095, 0.012, 0.190)   # cartoon scale: her head is ~0.4 m wide, so the phone matches the reference size
 PHONE_GLOW = (0.72, 0.86, 1.0, 0.25)   # #DDEEFF screen glow on her chin and glasses, low power
 DESK_RAISE = 0.10                  # taller table: desk top at her lower chest (reference)
 TYPING = ((-0.06, -0.60, 0.96), (0.14, -0.58, 0.95))   # hands rest on the keyboard, not folded (reference)
 PHONE_UNTIL = 14
 # Head faces the camera, a touch toward screen-left (her right) like the reference; lower hz = more to screen-left
 # Pose B (lines 0-13, phone up): head ~10 deg down to the phone; Pose A (14+): level, eyes slightly down to the desk
-HEAD_LINE_ROT = {i: ((0.17 if i < 14 else 0.0), -0.06, (0.08 if i < 14 else 0.12)) for i in range(23)}
+HEAD_LINE_ROT = {i: ((0.15 if i < 14 else 0.0), -0.06, (0.08 if i < 14 else 0.12)) for i in range(23)}
 for i, hz in ((8, 0.05), (19, 0.12), (22, 0.12)):
     HEAD_LINE_ROT[i] = (HEAD_LINE_ROT[i][0], -0.06, hz)
-PUPIL_LINE = {i: ((0.0, -0.25) if i < 14 else (0.05, -0.12)) for i in range(23)}   # B: on the phone, A: slightly down to Claude/desk
+PUPIL_LINE = {i: ((0.0, -0.35) if i < 14 else (0.05, -0.12)) for i in range(23)}   # B: on the phone, A: slightly down to Claude/desk
 DESK_PROPS = {
   "Lunch": ("lunch", (0.745, -0.17, 0.85), -8),              # her mom's lunch, end wide only
   "DeskFront": ("panel", (0.0, -0.345, 0.396, 1.70, 0.792), 0),  # closed desk front: no legs or chair under it (reference)
@@ -77,12 +77,12 @@ SHOT_HIDE = {"Monitor": ["maya", "maya2"]}       # clean background in her close
 #   Cam_Human2 = Cam_Maya_Close (REF 4), Cam_Wide2 = Cam_End_Pullback (REF 6)
 CAMS = {
   "Cam_Wide":   ((0.24, -2.15, 1.27), (0.24, 0.30, 1.02), 40, 2.2),   # medium-wide ~40mm, her centre-right, window headroom
-  "Cam_Human":  ((0.38, -0.65, 1.32), (0.38, 0.30, 1.27), 31, 2.2),   # tight chest-up, face + raised phone
-  "Cam_Mascot": ((0.70, -1.10, 1.08), (0.62, -0.21, 0.91), 56, 2.2),  # tight on Claude, her blurred torso upper-left
+  "Cam_Human":  ((0.37, -0.66, 1.30), (0.37, 0.30, 1.24), 31, 2.2),   # tight chest-up, face + raised phone
+  "Cam_Mascot": ((0.60, -1.10, 1.22), (0.56, -0.23, 0.99), 56, 2.2),  # tight on Claude, her blurred torso upper-left
 }
 EXTRA_CAMS = {                      # (loc, target, lens, fstop, focus distance)
   "Cam_Human2": ((0.38, -0.65, 1.32), (0.38, 0.30, 1.27), 31, 2.2, 0.97),   # same framing as Cam_Maya_Phone
   "Cam_Wide2":  ((0.25, -2.05, 1.33), (0.25, 0.30, 1.05), 33, 2.2, 2.38),   # end pull-back to ~30mm
 }
 CAM_MOVES = [(22, "Cam_Wide2", 33, 30)]
-SHOT_XFORM = {"claude": {"StickyNotes": ((0.45, -0.27), None, None)}}
+SHOT_XFORM = {"claude": {"StickyNotes": ((0.31, -0.27), None, None)}}   # close-up: note edge in the bottom-left (reference)
