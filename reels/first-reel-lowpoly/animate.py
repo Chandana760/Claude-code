@@ -309,17 +309,29 @@ def add_arm_poses():
         import bmesh as _bm2
         bm = _bm2.new()
         _bm2.ops.create_cube(bm, size=1.0)
+        psz = bpy.context.scene.get("phone_size", (0.074, 0.010, 0.150))
         for v in bm.verts:
-            v.co = Vector((v.co.x * 0.074, v.co.y * 0.010, v.co.z * 0.150))
-        _bm2.ops.bevel(bm, geom=list(bm.edges), offset=0.004, segments=2, affect="EDGES")
+            v.co = Vector((v.co.x * psz[0], v.co.y * psz[1], v.co.z * psz[2]))
+        _bm2.ops.bevel(bm, geom=list(bm.edges), offset=0.006, segments=2, affect="EDGES")
+        # thumb across the lower front of the phone, so it reads as held (reference)
+        th = _bm2.ops.create_icosphere(bm, subdivisions=1, radius=1.0)["verts"]
+        c0 = Vector((psz[0] * 0.22, -psz[1] / 2 - 0.004, -psz[2] * 0.28))
+        for v in th:                                   # rounded fingertip, angled up-left across the corner
+            v.co = Matrix.Rotation(math.radians(-35), 3, "Y") @ Vector((v.co.x * 0.026, v.co.y * 0.009, v.co.z * 0.014)) + c0
+        thf = {f for v in th for f in v.link_faces}
+        for f in thf:
+            f.material_index = 1
         bm.to_mesh(me); bm.free()
         ph_ob = bpy.data.objects.new("Phone", me)
         bpy.context.scene.collection.objects.link(ph_ob)
         m = bpy.data.materials.new("M_Phone"); m.use_nodes = True
         bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-        bsdf.inputs["Base Color"].default_value = (0.025, 0.022, 0.03, 1)
+        bsdf.inputs["Base Color"].default_value = (*bpy.context.scene.get("phone_color", (0.025, 0.022, 0.03)), 1)
         bsdf.inputs["Roughness"].default_value = 0.35
         me.materials.append(m)
+        me.materials.append(bpy.data.objects["Human_Hands"].data.materials[0])   # her skin
+        for poly in me.polygons:
+            poly.use_smooth = False
         ph_ob.matrix_world = body.matrix_world @ Matrix.LocRotScale(
             hand + Vector(po), Euler([math.radians(a) for a in bpy.context.scene.get("phone_rot", (-18, 0, 8))]), None)
         ph_ob.hide_render = True

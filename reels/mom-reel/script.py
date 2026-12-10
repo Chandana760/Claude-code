@@ -34,35 +34,42 @@ CAPTIONS = {}
 STABILITY = {}
 
 DESK_LAYOUT = {
-  "Monitor":     ((-0.24, 0.12), 14, 1.12),     # screen-left, angled toward her and the camera (reference)
+  "Monitor":     ((-0.14, 0.08), 25, 1.0),     # screen-left, angled toward her and the camera (reference)
   "Keyboard":    ((0.40, -0.06), 0, None),      # straight in front of her
-  "Mug":         ((0.15, -0.24), None, None),   # front-left, on the paper
-  "StickyNotes": ((0.22, -0.29), None, None),
-  "Mascot_Root": ((0.64, -0.20), None, None),   # on the desk right of her hands, facing camera
-  "DeskLamp":    ((1.10, 0.32), None, None),    # back right corner, clear of her and Claude
-}
+  "Mug":         ((0.16, -0.225), None, None),  # front-left, on the paper
+  "StickyNotes": ((0.18, -0.215), None, None),  # paper + sticky note fully on the desk (front edge y -0.35)
+  "Mascot_Root": ((0.63, -0.21), None, None),   # on the desk right of her hands, facing camera
+  }
 # Standard set look (purple window, lights, monitor, lamp, plant) is kept as is; only rain is added on the glass
 RAIN = True
+SCREEN = [(0, 0.0, "code")]       # lit navy code page across the whole screen (reference)
+SCREEN_GLOW = 2.5
 RAIN_STRENGTH = 5.5                # brighter streaks, like the reference
 MASCOT_ROT_Z = -4                  # Claude faces the camera
+MASCOT_SHOT_ROT = {"claude": 2}   # in his close-up he turns to face that camera (from the front right)
+DESK_HIDE = ["DeskLamp"]           # no lamp on the desk (reference)
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
 PHONE_TARGET = (0.0, -0.55, 1.07)
-PHONE_OFFSET = (0.0, 0.0, 0.035)
+PHONE_OFFSET = (-0.055, 0.016, 0.075)    # hand grips its bottom-right corner, phone at the left of her chest (reference)
+PHONE_COLOR = (0.012, 0.012, 0.016)   # black phone: reads against her lavender jacket
+PHONE_SIZE = (0.082, 0.011, 0.168)
+TYPING = ((-0.06, -0.60, 0.86), (0.14, -0.58, 0.85))   # hands rest on the keyboard, not folded (reference)
 PHONE_UNTIL = 14
-HEAD_LINE_ROT = {i: (0.10, 0.0, 0.0) for i in range(14)}     # head tipped down toward the phone
+HEAD_LINE_ROT = {i: (0.08, -0.06, 0.12) for i in range(14)}   # head upright, facing forward, tipped down to the phone
 PUPIL_LINE = {i: (0.0, -0.25) for i in range(14)}            # eyes on the phone
 DESK_PROPS = {
-  "Lunch": ("lunch", (0.86, -0.16, 0.75), -12),              # her mom's lunch, end wide only
+  "Lunch": ("lunch", (0.73, 0.10, 0.75), -12),              # her mom's lunch, end wide only
 }
 SHOT_ONLY = {"Lunch": ["wide2"]}
 SHOT_HIDE = {"Monitor": ["maya", "maya2"]}       # clean background in her close-ups (reference)
 CAMS = {                            # new angles from the reference
-  "Cam_Wide":   ((0.38, -1.55, 1.34), (0.40, 0.30, 1.04), 32, 2.8),   # C: front, desk top in the lower half
-  "Cam_Human":  ((0.40, -0.62, 1.28), (0.39, 0.30, 1.22), 34, 2.0),   # A: front, eye level, phone at her chest
-  "Cam_Mascot": ((0.61, -0.80, 0.87), (0.64, -0.10, 0.86), 43, 1.4),  # B: low, desk level, Claude facing camera
+  "Cam_Wide":   ((0.37, -1.42, 1.38), (0.37, 0.30, 1.08), 25, 2.8),   # C: front, desk top in the lower half
+  "Cam_Human":  ((0.38, -0.65, 1.32), (0.38, 0.30, 1.30), 31, 2.0),   # A: front, eye level, phone at her chest
+  "Cam_Mascot": ((0.66, -1.10, 0.98), (0.63, -0.21, 0.81), 56, 1.4),  # B: low, desk level, Claude facing camera
 }
 EXTRA_CAMS = {                      # (loc, target, lens, fstop, focus distance)
-  "Cam_Human2": ((0.40, -0.60, 1.36), (0.39, 0.30, 1.29), 40, 2.0, 0.95),   # D: tighter front close-up
-  "Cam_Wide2":  ((0.38, -1.55, 1.34), (0.40, 0.30, 1.04), 32, 2.8, 1.90),   # end: pulls back
+  "Cam_Human2": ((0.39, -0.65, 1.33), (0.39, 0.30, 1.30), 36, 2.0, 0.97),   # D: tighter front close-up
+  "Cam_Wide2":  ((0.37, -1.42, 1.38), (0.37, 0.30, 1.08), 25, 2.8, 1.80),   # end: pulls back
 }
-CAM_MOVES = [(22, "Cam_Wide2", 32, 26)]   # ending: slow pull back (reference)
+CAM_MOVES = [(22, "Cam_Wide2", 25, 21)]
+SHOT_XFORM = {"claude": {"StickyNotes": ((0.45, -0.27), None, None)}}   # sticky note at the bottom-left of his close-up (reference)   # ending: slow pull back (reference)
