@@ -859,6 +859,8 @@ def animate():
     phone_ob = bpy.data.objects.get("Phone")
     _pu = bpy.context.scene.get("phone_until")
     phone_until = (int(round((LINES[_pu]["t"] - CUT_LEAD) * FPS)) + 1) if _pu is not None else 1
+    phone_hide = set(bpy.context.scene.get("phone_hide_shots", []))
+    phone_prev = None
     arm_keys = [o.data.shape_keys.key_blocks for o in (bpy.data.objects['Human_Body'], bpy.data.objects['Human_Hands'])] if arms else []
 
     # Natural blinks for Maya (every 2.5-4.5 s) and the mascot (every 3-6 s)
@@ -990,13 +992,16 @@ def animate():
                 kb["Arm_Drop"].value = 1.0 if SHOT_AT.get(f) in arm_drop_shots else 0.0
                 kb["Arm_Drop"].keyframe_insert("value", frame=f)
                 if "Arm_Phone" in kb:                     # phone up until the cut set by PHONE_UNTIL (reference)
-                    kb["Arm_Phone"].value = 1.0 if f < phone_until else 0.0
+                    kb["Arm_Phone"].value = 1.0 if (f < phone_until and SHOT_AT.get(f) not in phone_hide) else 0.0
                     kb["Arm_Phone"].keyframe_insert("value", frame=f)
-            if phone_ob is not None and (f == 1 or f == phone_until):
-                for _o in (phone_ob, bpy.data.objects.get("PhoneGlow")):
-                    if _o is not None:
-                        _o.hide_render = f >= phone_until
-                        _o.keyframe_insert("hide_render", frame=f)
+            if phone_ob is not None:
+                _hid = f >= phone_until or SHOT_AT.get(f) in phone_hide
+                if _hid != phone_prev:                   # phone shown only while held, and not in PHONE_HIDE_SHOTS
+                    for _o in (phone_ob, bpy.data.objects.get("PhoneGlow")):
+                        if _o is not None:
+                            _o.hide_render = _hid
+                            _o.keyframe_insert("hide_render", frame=f)
+                    phone_prev = _hid
         lid = max(lid, lid_base)
         lids["Blink"].value = clamp(lid)
         lids["Blink"].keyframe_insert("value", frame=f)

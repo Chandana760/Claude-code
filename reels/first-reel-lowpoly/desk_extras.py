@@ -323,7 +323,14 @@ def rain(mod, ep_dir, last_frame):
     mix = nt.nodes.new("ShaderNodeMixShader")
     nt.links.new(tc.outputs["UV"], mp.inputs["Vector"])
     nt.links.new(mp.outputs[0], tex.inputs["Vector"])
-    nt.links.new(tex.outputs["Color"], mix.inputs["Fac"])
+    op = float(getattr(mod, "RAIN_OPACITY", 1.0))                # fainter streaks
+    if op != 1.0:
+        mul = nt.nodes.new("ShaderNodeMath"); mul.operation = "MULTIPLY"
+        mul.inputs[1].default_value = op
+        nt.links.new(tex.outputs["Color"], mul.inputs[0])
+        nt.links.new(mul.outputs[0], mix.inputs["Fac"])
+    else:
+        nt.links.new(tex.outputs["Color"], mix.inputs["Fac"])
     nt.links.new(tr.outputs[0], mix.inputs[1])
     nt.links.new(em.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], outn.inputs["Surface"])
@@ -812,6 +819,11 @@ def desk_layout(mod):
             ob.rotation_euler.z = math.radians(rz)
         if scl:
             ob.scale = (scl, scl, scl)
+    dl = float(getattr(mod, "DESK_EXTEND_LEFT", 0.0))
+    if dl:                                                           # longer desk toward -X; right end stays put
+        desk = bpy.data.objects["Desk"]
+        desk.scale.x *= (1.70 + dl) / 1.70
+        desk.location.x -= dl / 2
     dz = float(getattr(mod, "DESK_RAISE", 0.0))                     # taller table: desk scales up from the floor,
     if dz:                                                             # everything standing on it rises with it
         desk = bpy.data.objects["Desk"]
@@ -849,6 +861,10 @@ def desk_layout(mod):
                 lo.location = loc
             if tgt:
                 lo.rotation_euler = (Vector(tgt) - lo.location).to_track_quat("-Z", "Y").to_euler()
+    for name, sz in getattr(mod, "LIGHT_SIZE", {}).items():          # bigger area light -> softer shadows
+        lo = bpy.data.objects.get(name)
+        if lo and lo.type == "LIGHT" and hasattr(lo.data, "size"):
+            lo.data.size = sz
     for name, col in getattr(mod, "LIGHT_COLORS", {}).items():
         if bpy.data.objects.get(name):
             bpy.data.objects[name].data.color = col
@@ -918,6 +934,8 @@ def extra_cams(mod):
     if getattr(mod, "PHONE_TARGET", None):                    # Maya holds a phone (reference)
         sc["phone_target"] = list(mod.PHONE_TARGET)
         sc["phone_until"] = int(getattr(mod, "PHONE_UNTIL", 0))
+        if getattr(mod, "PHONE_HIDE_SHOTS", None):
+            sc["phone_hide_shots"] = list(mod.PHONE_HIDE_SHOTS)
         for k in ("PHONE_OFFSET", "PHONE_ROT", "PHONE_COLOR", "PHONE_SIZE", "PHONE_GLOW"):
             if getattr(mod, k, None):
                 sc[k.lower()] = list(getattr(mod, k))
