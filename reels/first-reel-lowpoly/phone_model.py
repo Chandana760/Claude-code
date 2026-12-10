@@ -50,7 +50,7 @@ def _disc(bm, r, depth, center, mi, segs=24):
         f.material_index = mi
 
 
-def build_phone(name="Phone", size=(0.074, 0.009, 0.152), color=(0.012, 0.012, 0.016), skin=None):
+def build_phone(name="Phone", size=(0.074, 0.009, 0.152), color=(0.012, 0.012, 0.016), skin=None, camera=True):
     W, T, H = size
     me = bpy.data.meshes.new(name)
     mats = [
@@ -71,16 +71,17 @@ def build_phone(name="Phone", size=(0.074, 0.009, 0.152), color=(0.012, 0.012, 0
     _slab(bm, W, T * 0.80, H, r, (0, 0, 0), 0)                                         # frame
     _slab(bm, W - 0.0012, 0.0010, H - 0.0012, r - 0.0006, (0, -T * 0.40 - 0.0004, 0), 1)  # back glass
     _slab(bm, W - 0.0012, 0.0010, H - 0.0012, r - 0.0006, (0, T * 0.40 + 0.0004, 0), 2)   # screen
-    # camera module: top corner of the back, on +X (reads top-left from in front of her)
+    # camera module: top corner of the back, on +X (reads top-left from in front of her); camera=False: clean flat back
     cs = W * 0.40
     cx, cz = W / 2 - cs / 2 - W * 0.07, H / 2 - cs / 2 - W * 0.07
     yb = -T * 0.40 - 0.0009
-    _slab(bm, cs, 0.0016, cs, cs * 0.24, (cx, yb - 0.0008, cz), 1)
-    lr = cs * 0.17
-    for dx, dz in ((-cs * 0.22, cs * 0.22), (-cs * 0.22, -cs * 0.22), (cs * 0.22, 0.0)):
-        _disc(bm, lr * 1.28, 0.0014, (cx + dx, yb - 0.0022, cz + dz), 4)
-        _disc(bm, lr, 0.0010, (cx + dx, yb - 0.0030, cz + dz), 3)
-    _disc(bm, lr * 0.45, 0.0008, (cx + cs * 0.22, yb - 0.0020, cz + cs * 0.30), 5, 12)
+    if camera:
+        _slab(bm, cs, 0.0016, cs, cs * 0.24, (cx, yb - 0.0008, cz), 1)
+        lr = cs * 0.17
+        for dx, dz in ((-cs * 0.22, cs * 0.22), (-cs * 0.22, -cs * 0.22), (cs * 0.22, 0.0)):
+            _disc(bm, lr * 1.28, 0.0014, (cx + dx, yb - 0.0022, cz + dz), 4)
+            _disc(bm, lr, 0.0010, (cx + dx, yb - 0.0030, cz + dz), 3)
+        _disc(bm, lr * 0.45, 0.0008, (cx + cs * 0.22, yb - 0.0020, cz + cs * 0.30), 5, 12)
     # side buttons
     for x, z, h in ((W / 2, H * 0.20, H * 0.08), (W / 2, H * 0.09, H * 0.08), (-W / 2, H * 0.14, H * 0.12)):
         res = bmesh.ops.create_cube(bm, size=1.0)

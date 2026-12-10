@@ -308,7 +308,8 @@ def add_arm_poses():
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from phone_model import build_phone        # modelled in Blender: rounded body, glass back, camera module
         ph_ob = build_phone("Phone", tuple(bpy.context.scene.get("phone_size", (0.074, 0.009, 0.152))),
-                            tuple(bpy.context.scene.get("phone_color", (0.012, 0.012, 0.016))))
+                            tuple(bpy.context.scene.get("phone_color", (0.012, 0.012, 0.016))),
+                            camera=not bpy.context.scene.get("phone_plain", False))
         ph_ob.matrix_world = body.matrix_world @ Matrix.LocRotScale(
             hand + Vector(po), Euler([math.radians(a) for a in bpy.context.scene.get("phone_rot", (-18, 0, 8))]), None)
         ph_ob.hide_render = True

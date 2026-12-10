@@ -719,7 +719,7 @@ def desk_props(mod):
         bpy.context.scene.collection.objects.link(holder)
         holder.location, holder.rotation_euler.z = tuple(loc[:3]), math.radians(rz)
         if kind == "books":
-            cols = [(0.85, 0.55, 0.12), (0.18, 0.32, 0.55), (0.80, 0.30, 0.18), (0.25, 0.45, 0.35)]
+            cols = list(loc[3]) if len(loc) > 3 else [(0.85, 0.55, 0.12), (0.18, 0.32, 0.55), (0.80, 0.30, 0.18), (0.25, 0.45, 0.35)]
             z = 0
             for k, col in enumerate(cols):
                 h = 0.028 + 0.006 * (k % 2)
@@ -730,7 +730,9 @@ def desk_props(mod):
             n, (x0, x1), (z0, z1) = loc[3], loc[4], loc[5]
             rr = random.Random(3)
             mats = []
-            for k, col in enumerate(((1.0, 0.72, 0.32), (0.40, 0.65, 1.0), (1.0, 0.85, 0.55))):
+            bcols = list(loc[6]) if len(loc) > 6 else [(1.0, 0.72, 0.32), (0.40, 0.65, 1.0), (1.0, 0.85, 0.55)]
+            bsz = loc[7] if len(loc) > 7 else 1.0                  # size multiplier for the glowing rectangles
+            for k, col in enumerate(bcols):
                 m = bpy.data.materials.new(f"M_Bokeh{k}"); m.use_nodes = True
                 nt = m.node_tree; nt.nodes.clear()
                 o = nt.nodes.new("ShaderNodeOutputMaterial"); em = nt.nodes.new("ShaderNodeEmission")
@@ -738,9 +740,9 @@ def desk_props(mod):
                 nt.links.new(em.outputs[0], o.inputs["Surface"]); mats.append(m)
             holder.location = (0, loc[1], 0)
             for k in range(n):
-                sz = rr.uniform(0.025, 0.05)
+                sz = rr.uniform(0.025, 0.05) * bsz
                 _box(f"{name}_{k}", holder, (rr.uniform(x0, x1), rr.uniform(-0.1, 0.4), rr.uniform(z0, z1)), (sz, 0.01, sz * 1.3),
-                     mats[k % 3] if rr.random() > 0.25 else mats[1], 0)
+                     mats[k % len(mats)] if (len(loc) > 6 or rr.random() > 0.25) else mats[1], 0)
         elif kind == "panel":                              # dark modesty panel under the desk front (reference)
             w = loc[3] if len(loc) > 3 else 1.6
             ph = loc[4] if len(loc) > 4 else 0.64
@@ -886,6 +888,15 @@ def desk_layout(mod):
         for v in bz.data.vertices:
             v.co.x *= sx
             v.co.z = cz + (v.co.z - cz) * sz - (chin if v.co.z < cz else 0.0)
+    for oname, col in getattr(mod, "OBJ_COLORS", {}).items():       # own material for one object (e.g. her collar)
+        ob = bpy.data.objects.get(oname)
+        if ob and ob.data.materials:
+            m = ob.data.materials[0].copy(); m.name = f"M_{oname}_own"
+            for n in m.node_tree.nodes:
+                if n.type == "BSDF_PRINCIPLED":
+                    n.inputs["Base Color"].default_value = (*col, 1)
+            for i in range(len(ob.data.materials)):
+                ob.data.materials[i] = m
     for mname, col in getattr(mod, "PROP_COLORS", {}).items():      # e.g. dark keycaps (reference)
         m = bpy.data.materials.get(mname)
         if m and m.use_nodes:
@@ -950,6 +961,8 @@ def extra_cams(mod):
                 sc[k.lower()] = getattr(mod, k)
         if getattr(mod, "PHONE_HIDE_SHOTS", None):
             sc["phone_hide_shots"] = list(mod.PHONE_HIDE_SHOTS)
+        if getattr(mod, "PHONE_PLAIN", False):
+            sc["phone_plain"] = True
         for k in ("PHONE_OFFSET", "PHONE_ROT", "PHONE_COLOR", "PHONE_SIZE", "PHONE_GLOW"):
             if getattr(mod, k, None):
                 sc[k.lower()] = list(getattr(mod, k))
