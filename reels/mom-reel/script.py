@@ -56,10 +56,14 @@ PHONE_SIZE = (0.082, 0.011, 0.168)
 DESK_RAISE = 0.10                  # taller table: desk top at her lower chest (reference)
 TYPING = ((-0.06, -0.60, 0.96), (0.14, -0.58, 0.95))   # hands rest on the keyboard, not folded (reference)
 PHONE_UNTIL = 14
-HEAD_LINE_ROT = {i: (0.08, -0.06, 0.12) for i in range(14)}   # head upright, facing forward, tipped down to the phone
+# Head faces the camera, a touch toward screen-left (her right) like the reference; lower hz = more to screen-left
+HEAD_LINE_ROT = {i: ((0.08 if i < 14 else 0.0), -0.06, (0.08 if i < 14 else 0.12)) for i in range(23)}   # tipped down to the phone until line 14
+for i, hz in ((8, 0.05), (19, 0.12), (22, 0.12)):
+    HEAD_LINE_ROT[i] = (HEAD_LINE_ROT[i][0], -0.06, hz)
 PUPIL_LINE = {i: (0.0, -0.25) for i in range(14)}            # eyes on the phone
 DESK_PROPS = {
   "Lunch": ("lunch", (0.745, -0.17, 0.85), -8),              # her mom's lunch, end wide only
+  "DeskFront": ("panel", (0.0, -0.345, 0.396, 1.70, 0.792), 0),  # closed desk front: no legs or chair under it (reference)
 }
 SHOT_ONLY = {"Lunch": ["wide2"]}
 MASCOT_SHOT_POS = {"wide2": (0.505, -0.22)}        # end: Claude slides toward her hand to make room for the lunch
@@ -75,5 +79,5 @@ EXTRA_CAMS = {                      # (loc, target, lens, fstop, focus distance)
 }
 CAM_MOVES = [(22, "Cam_Wide2", 26, 22)]
 SHOT_XFORM = {"claude": {"StickyNotes": ((0.45, -0.27), None, None)},
-              "wide":  {"Monitor": ((-0.12, 0.10), 28, None)},     # wides: monitor cheated in beside her (reference)
-              "wide2": {"Monitor": ((-0.12, 0.10), 28, None)}}
+              "wide":  {"Monitor": ((-0.10, 0.12), 8, 0.9)},   # wides: monitor almost facing camera (reference)
+              "wide2": {"Monitor": ((-0.10, 0.12), 8, 0.9)}}

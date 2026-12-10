@@ -716,8 +716,9 @@ def desk_props(mod):
                      mats[k % 3] if rr.random() > 0.25 else mats[1], 0)
         elif kind == "panel":                              # dark modesty panel under the desk front (reference)
             w = loc[3] if len(loc) > 3 else 1.6
+            ph = loc[4] if len(loc) > 4 else 0.64
             holder.location = loc[:3]
-            _box(f"{name}_0", holder, (0, 0, 0), (w, 0.02, 0.64), _flat_mat(f"M_{name}", (0.035, 0.025, 0.022), rough=0.8, spec=0.2), 0.004)
+            _box(f"{name}_0", holder, (0, 0, 0), (w, 0.02, ph), _flat_mat(f"M_{name}", (0.035, 0.025, 0.022), rough=0.8, spec=0.2), 0.004)
         elif kind == "glasswall":                          # floor-to-ceiling window: thin black bars, dark sill (reference)
             xs, zs, (x0, x1), (z0, z1), sill = loc[3:]
             blk = _flat_mat(f"M_{name}", (0.008, 0.008, 0.010), rough=0.6, spec=0.2)
