@@ -748,6 +748,20 @@ def animate():
         if i in moves:                            # hold the camera's normal lens on its other shots
             cam.data.lens = base
             cam.data.keyframe_insert("lens", frame=start - 1)
+        cpath = getattr(mod, "CAM_PATH", {}).get(i) if os.path.exists(sp) else None
+        if cpath:                                 # hold the framing, then move to a new one over the last N frames
+            n, to_loc, to_tgt, to_lens = cpath
+            f0 = max(start, end - n)
+            cam.data.lens = lens0
+            cam.data.keyframe_insert("lens", frame=f0)
+            cam.data.lens = to_lens
+            cam.data.keyframe_insert("lens", frame=end)
+            cam.keyframe_insert("location", frame=f0)
+            cam.keyframe_insert("rotation_euler", frame=f0)
+            cam.location = to_loc
+            cam.rotation_euler = (Vector(to_tgt) - Vector(to_loc)).to_track_quat("-Z", "Y").to_euler()
+            cam.keyframe_insert("location", frame=end)
+            cam.keyframe_insert("rotation_euler", frame=end)
     sc.camera = bpy.data.objects[SHOT_CAM[segs[0][1]]]
     global SHOT_AT
     SHOT_AT = {}
@@ -839,6 +853,7 @@ def animate():
     eyes.location = c
 
     vis = analyze_voice()
+    no_voice = {k: not any(v[0] for v in vis[k].values()) for k in ("M", "C")}   # placeholder audio: use line envelopes
     pose_off = tuple(bpy.context.scene.get("head_pose_offset", (0.0, 0.0, 0.0)))   # set-specific resting pose
     lid_base = float(bpy.context.scene.get("lid_base", 0.0))                       # tired: lids rest lower
     add_mouth_visemes()
@@ -866,9 +881,10 @@ def animate():
     # Natural blinks for Maya (every 2.5-4.5 s) and the mascot (every 3-6 s)
     rnd = random.Random(7)
     maya_blinks, t = [], 1.5
+    _be = bpy.context.scene.get("blink_every")          # episode: blink every N frames (with a little jitter)
     while t < AUDIO_LEN:
         maya_blinks.append(t)
-        t += rnd.uniform(2.5, 4.5)
+        t += (_be / FPS + rnd.uniform(-0.15, 0.15)) if _be else rnd.uniform(2.5, 4.5)
     mascot_blinks, t = [], 2.7
     while t < AUDIO_LEN:
         mascot_blinks.append(t)
@@ -896,6 +912,8 @@ def animate():
         fade_in = ease(since / 0.35) if last_m else 0.0
 
         o, wd, rd = vis["M"].get(f, (0.0, 0.0, 0.0))
+        if no_voice["M"]:                                # no voice audio yet: open/close from the line's envelope
+            o, wd, rd = env_at(t, "M"), 0.0, 0.0
         talk = clamp(0.95 * o * (1 - 0.5 * wd) * (1 - 0.6 * rd))  # "ah" (subtle, like the reference)
         talk_w = clamp(0.8 * o * wd)                         # "ee" / "s"
         talk_o = clamp(0.8 * o * rd)                         # "oo" / "oh"
@@ -1029,7 +1047,7 @@ def animate():
         head.keyframe_insert("rotation_euler", frame=f)
 
         # ---------------- Claude mascot ----------------
-        ce = vis["C"].get(f, (0.0, 0.0, 0.0))[0]
+        ce = env_at(t, "C") if no_voice["C"] else vis["C"].get(f, (0.0, 0.0, 0.0))[0]
         cl_line = cl
         last_c = last_line_of(t, "C")
         cact = last_c["act"] if last_c else ""
@@ -1072,7 +1090,7 @@ def animate():
             rz = root_rz - math.radians(25) * w      # turns away, no lean
         if cact == "squint" and last_c:
             w = ease((csince - 0.1) / 0.3) * (1 - ease((csince - last_c["d"] - 0.4) / 0.3))
-            eye_z = 1 - 0.7 * w
+            eye_z = 1 - (1 - bpy.context.scene.get("squint_z", 0.30)) * w
         if cact == "tilt" and last_c:                # brief curious head-tilt, then upright
             w = ease(csince / 0.3) * (1 - ease((csince - 0.9) / 0.4))
             tilt = 0.22 * w
@@ -1153,6 +1171,16 @@ if __name__ == "__main__":
     build()
     animate()
     blend = arg("--blend")
+    _sp = os.path.join(EP_DIR, "script.py")
+    if os.path.exists(_sp):                      # episode camera names (e.g. Cam_Maya_Phone), applied after the build
+        import importlib.util
+        _spec = importlib.util.spec_from_file_location("ep_rename", _sp)
+        _m = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_m)
+        for _old, _new in getattr(_m, "CAM_RENAME", {}).items():
+            _o = bpy.data.objects.get(_old)
+            if _o is not None:
+                _o.name = _new
+                _o.data.name = _new
     if blend:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(blend))
     frames = arg("--frames")

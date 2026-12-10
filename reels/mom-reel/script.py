@@ -4,37 +4,39 @@ claude (B: low desk-level close-up, Claude faces camera, her shoulder soft behin
 wide  (C: front, monitor left, mug + paper front-left, Claude right of her hands)
 maya2 (D: tighter front close-up, phone put away)
 wide2 (end: wide that slowly pulls back, lunch on the desk)
-who, text with ElevenLabs v3 tags, shot, acting, pause before (s)."""
-SCRIPT = [
-  ('M', "[amused, matter-of-fact, quiet] Claude, my mom actually thinks you're a person.", 'maya', 'flat', 0.3),   # 0
-  ('C', '[pause, curious, careful] What did you say?', 'claude', 'tilt', 0.35),   # 1
-  ('M', '[flat, casual] That I work with Claude all night.', 'maya', 'flat', 0.35),   # 2
-  ('C', '[thoughtful, dry] Well, that does sound like a person.', 'claude', 'look-away', 0.35),   # 3
-  ('M', "[deadpan, reading] She asked if you've eaten.", 'maya', 'flat', 0.4),   # 4
-  ('C', "[simple, honest] I haven't.", 'claude', 'bounce', 0.3),   # 5
-  ('M', '[deadpan, reading] She asked what your parents do for a living.', 'maya', 'flat', 0.4),   # 6
-  ('C', "[hesitant, slow] That's a little complicated.", 'claude', 'squint', 0.35),   # 7
-  ('M', "[flat, a little amused] She also asked if you're single.", 'wide', 'flat', 0.45),   # 8
-  ('C', '[matter-of-fact, careful] Technically, there are millions of me.', 'claude', 'tilt', 0.4),   # 9
-  ('M', "[quick, flat] I'm not telling her that.", 'maya', 'flat', 0.35),   # 10
-  ('C', "[calm, gentle] Tell her I'm an AI.", 'claude', 'bounce', 0.35),   # 11
-  ('M', '[flat] I told her. [softer, quoting her mom] She said, "Still, is he nice to you?"', 'maya', 'flat', 0.4),   # 12
-  ('C', '[pause, unsure, quiet] Am I?', 'claude', 'look-away', 0.5),   # 13
-  ('M', '[dry, teasing] You agree with me about forty times a day.', 'maya2', 'flat', 0.45),   # 14
-  ('C', "[careful, honest] That's not quite the same.", 'claude', 'squint', 0.35),   # 15
-  ('M', '[softer, conceding] No, you did remind me to get some sleep.', 'maya2', 'flat', 0.4),   # 16
-  ('C', '[curious, hopeful] Did you?', 'claude', 'tilt', 0.3),   # 17
-  ('M', '[flat, deadpan] No.', 'maya2', 'flat', 0.45),   # 18
-  ('C', '[gentle, firm] Tell her I said to get some sleep.', 'wide', 'bounce', 0.4),   # 19
-  ('M', "[warm, casual] She's sending you lunch tomorrow.", 'maya2', 'flat', 0.45),   # 20
-  ('C', "[simple, gentle] I don't eat.", 'claude', 'look-away', 0.3),   # 21
-  ('M', '[pleased, little smile] More for me.', 'wide2', 'flat', 0.4),   # 22
+who, text with ElevenLabs v3 tags, shot, acting, start frame of its shot.
+Voices: each clip must be placed at its line's start frame (lines.json t = (frame-1)/24 + 0.2), not chained by pauses."""
+SCRIPT = [   # (who, text, shot, act, start frame of its shot) -- exact cuts from the reference timeline
+  ('M', "[amused, matter-of-fact, quiet] Claude. My mom thinks you're a person.", 'maya', 'flat', 1),   # 0
+  ('C', '[pause, curious] ...What did you tell her?', 'claude', 'bounce', 73),   # 1
+  ('M', '[flat, casual] That I work with Claude all night.', 'maya', 'flat', 121),   # 2
+  ('C', '[thoughtful, dry] That does sound like a person.', 'claude', 'bounce', 169),   # 3
+  ('M', "[deadpan, reading] She asked if you've eaten.", 'maya', 'flat', 217),   # 4
+  ('C', "[simple, honest] I haven't.", 'claude', 'bounce', 265),   # 5
+  ('M', '[deadpan, reading] She asked what your parents do.', 'maya', 'flat', 313),   # 6
+  ('C', "[hesitant, slow] ...It's complicated.", 'claude', 'squint', 361),   # 7
+  ('M', "[flat, a little amused] She asked if you're single.", 'wide', 'flat', 409),   # 8
+  ('C', '[matter-of-fact] Technically there are millions of me.', 'claude', 'bounce', 457),   # 9
+  ('M', "[quick, flat] I'm not telling her that.", 'maya', 'flat', 505),   # 10
+  ('C', "[calm, gentle] Tell her I'm a computer program.", 'claude', 'bounce', 553),   # 11
+  ('M', '[flat] I did. [softer, quoting her mom] She said, "Still. Is he kind to you?"', 'maya', 'flat', 601),   # 12
+  ('C', '[pause, unsure, quiet] ...Am I?', 'claude', 'squint', 721),   # 13
+  ('M', "[dry, teasing] You say I'm absolutely right forty times a day.", 'maya2', 'flat', 751),   # 14
+  ('C', "[careful, honest] That's not the same thing.", 'claude', 'bounce', 817),   # 15
+  ('M', "[softer] No. ...You asked if I'd slept.", 'maya2', 'flat', 865),   # 16
+  ('C', '[curious, hopeful] Had you?', 'claude', 'bounce', 937),   # 17
+  ('M', '[flat, deadpan] No.', 'maya2', 'flat', 961),   # 18
+  ('C', '[gentle, firm] Tell her I said sleep.', 'wide', 'bounce', 1009),   # 19
+  ('M', "[warm, casual] She's sending you food.", 'maya2', 'flat', 1033),   # 20
+  ('C', "[simple, gentle] I can't eat.", 'claude', 'bounce', 1057),   # 21
+  ('M', '[pleased, little smile] More for me.', 'wide2', 'flat', 1105),   # 22
 ]
+SHOT_FRAMES = [r[4] for r in SCRIPT]   # each line's shot starts on this frame (24 fps, 1176 frames)
 CAPTIONS = {}
 STABILITY = {}
 
 DESK_LAYOUT = {
-  "Monitor":     ((-0.45, 0.05), 20, 1.0),      # big monitor at left, nearly facing camera; dark window gap before her shoulder
+  "Monitor":     ((-0.33, 0.05), 70, 1.0),      # left side, turned ~70 deg inward: its screen edge peeks in at the left, window gap before her shoulder
   "Keyboard":    ((0.30, -0.06), 0, None),      # dark keyboard in front of her, behind the mug
   "Mug":         ((0.26, -0.245), 180, None),   # white mug centre-front, handle to the left, on the notepad
   "StickyNotes": ((0.23, -0.235), None, None),  # white notepad under the mug, yellow sticky to its right
@@ -69,10 +71,10 @@ PHONE_HIDE_SHOTS = ["claude"]        # Claude close-ups: phone away, her arm res
 MASCOT_SHOT_POS = {"claude": (0.68, -0.22)}   # close-up cheat: Claude a little right, clear of her face
 # Head faces the camera, a touch toward screen-left (her right) like the reference; lower hz = more to screen-left
 # Pose B (lines 0-13, phone up): head ~10 deg down to the phone; Pose A (14+): level, eyes slightly down to the desk
-HEAD_LINE_ROT = {i: ((0.15 if i < 14 else 0.0), -0.06, (0.08 if i < 14 else 0.12)) for i in range(23)}
+HEAD_LINE_ROT = {i: ((0.21 if i < 14 else 0.0), -0.06, (0.08 if i < 14 else 0.12)) for i in range(23)}
 for i, hz in ((8, 0.05), (19, 0.12), (22, 0.12)):
     HEAD_LINE_ROT[i] = (HEAD_LINE_ROT[i][0], -0.06, hz)
-PUPIL_LINE = {i: ((0.0, -0.35) if i < 14 else (0.05, -0.12)) for i in range(23)}   # B: on the phone, A: slightly down to Claude/desk
+PUPIL_LINE = {i: ((0.0, -0.35) if i < 14 else (0.06, -0.04)) for i in range(23)}   # B: on the phone, A: slightly down to Claude/desk
 DESK_PROPS = {
   "DeskFront": ("panel", (-0.125, -0.345, 0.396, 1.95, 0.792), 0),  # closed desk front: no legs or chair under it (reference)
 }
@@ -87,7 +89,12 @@ CAMS = {
 }
 EXTRA_CAMS = {                      # (loc, target, lens, fstop, focus distance)
   "Cam_Human2": ((0.39, -0.65, 1.36), (0.39, 0.30, 1.33), 36, 2.2, 0.97),   # same framing as Cam_Maya_Phone
-  "Cam_Wide2":  ((0.25, -2.05, 1.33), (0.25, 0.30, 1.05), 33, 2.2, 2.38),   # end pull-back to ~30mm
+  "Cam_Wide2":  ((0.24, -2.15, 1.27), (0.24, 0.30, 1.02), 40, 2.2, 2.38),   # end: starts on the Cam_Wide framing
 }
-CAM_MOVES = [(22, "Cam_Wide2", 33, 30)]
 SHOT_XFORM = {"claude": {"StickyNotes": ((0.31, -0.27), None, None)}}   # close-up: note edge in the bottom-left (reference)
+CAM_PATH = {22: (36, (0.22, -2.35, 1.38), (0.22, 0.30, 1.08), 30)}   # last 36 frames: pull back to ~30mm, more desk + window
+SMILE_LINES = [22]                  # "More for me." with a smile
+BLINK_EVERY = 70                    # Maya blinks about every 70 frames
+SQUINT_Z = 0.35                     # Claude's squint: eyes scale to 0.35 in Z
+CAM_RENAME = {"Cam_Human": "Cam_Maya_Phone", "Cam_Mascot": "Cam_Claude",
+              "Cam_Human2": "Cam_Maya_Close", "Cam_Wide2": "Cam_End_Pullback"}   # Cam_Wide keeps its name
