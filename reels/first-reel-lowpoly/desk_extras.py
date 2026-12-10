@@ -791,6 +791,16 @@ def desk_layout(mod):
             ob.rotation_euler.z = math.radians(rz)
         if scl:
             ob.scale = (scl, scl, scl)
+    dz = float(getattr(mod, "DESK_RAISE", 0.0))                     # taller table: desk scales up from the floor,
+    if dz:                                                             # everything standing on it rises with it
+        desk = bpy.data.objects["Desk"]
+        top = 0.75                                                     # standard desk top height
+        desk.scale.z *= (top + dz) / top
+        for name in ("Monitor", "Keyboard", "Mug", "StickyNotes", "Mascot_Root", "Mascot_FocusTarget",
+                     "Rim_MascotWarm", "Plant", "DeskLamp", "Practical_DeskLamp", "Fill_MonitorGlow"):
+            ob = bpy.data.objects.get(name)
+            if ob and ob.parent is None:
+                ob.location.z += dz
     if getattr(mod, "MONITOR_MODEL", None) == "reference":
         reference_monitor()
     for name, dz in getattr(mod, "DESK_DROP", {}).items():           # sink a prop's stand into the desk

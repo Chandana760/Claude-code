@@ -314,7 +314,7 @@ def add_arm_poses():
             v.co = Vector((v.co.x * psz[0], v.co.y * psz[1], v.co.z * psz[2]))
         _bm2.ops.bevel(bm, geom=list(bm.edges), offset=0.006, segments=2, affect="EDGES")
         # thumb across the lower front of the phone, so it reads as held (reference)
-        th = _bm2.ops.create_icosphere(bm, subdivisions=1, radius=1.0)["verts"]
+        th = _bm2.ops.create_icosphere(bm, subdivisions=1, radius=1.0)["verts"] if bpy.context.scene.get("phone_thumb") else []
         c0 = Vector((psz[0] * 0.22, -psz[1] / 2 - 0.004, -psz[2] * 0.28))
         for v in th:                                   # rounded fingertip, angled up-left across the corner
             v.co = Matrix.Rotation(math.radians(-35), 3, "Y") @ Vector((v.co.x * 0.026, v.co.y * 0.009, v.co.z * 0.014)) + c0

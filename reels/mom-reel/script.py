@@ -49,27 +49,31 @@ MASCOT_ROT_Z = -4                  # Claude faces the camera
 MASCOT_SHOT_ROT = {"claude": 2}   # in his close-up he turns to face that camera (from the front right)
 DESK_HIDE = ["DeskLamp"]           # no lamp on the desk (reference)
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
-PHONE_TARGET = (0.0, -0.55, 1.07)
-PHONE_OFFSET = (-0.055, 0.016, 0.075)    # hand grips its bottom-right corner, phone at the left of her chest (reference)
+PHONE_TARGET = (-0.07, -0.55, 1.07)
+PHONE_OFFSET = (0.025, 0.012, 0.07)      # her fist holds its lower-left corner, phone rising up-right (reference)
 PHONE_COLOR = (0.012, 0.012, 0.016)   # black phone: reads against her lavender jacket
 PHONE_SIZE = (0.082, 0.011, 0.168)
-TYPING = ((-0.06, -0.60, 0.86), (0.14, -0.58, 0.85))   # hands rest on the keyboard, not folded (reference)
+DESK_RAISE = 0.10                  # taller table: desk top at her lower chest (reference)
+TYPING = ((-0.06, -0.60, 0.96), (0.14, -0.58, 0.95))   # hands rest on the keyboard, not folded (reference)
 PHONE_UNTIL = 14
 HEAD_LINE_ROT = {i: (0.08, -0.06, 0.12) for i in range(14)}   # head upright, facing forward, tipped down to the phone
 PUPIL_LINE = {i: (0.0, -0.25) for i in range(14)}            # eyes on the phone
 DESK_PROPS = {
-  "Lunch": ("lunch", (0.73, 0.10, 0.75), -12),              # her mom's lunch, end wide only
+  "Lunch": ("lunch", (0.745, -0.17, 0.85), -8),              # her mom's lunch, end wide only
 }
 SHOT_ONLY = {"Lunch": ["wide2"]}
+MASCOT_SHOT_POS = {"wide2": (0.505, -0.22)}        # end: Claude slides toward her hand to make room for the lunch
 SHOT_HIDE = {"Monitor": ["maya", "maya2"]}       # clean background in her close-ups (reference)
 CAMS = {                            # new angles from the reference
-  "Cam_Wide":   ((0.37, -1.42, 1.38), (0.37, 0.30, 1.08), 25, 2.8),   # C: front, desk top in the lower half
+  "Cam_Wide":   ((0.37, -1.32, 1.20), (0.37, 0.30, 0.93), 26, 2.8),   # C: front, desk top in the lower half
   "Cam_Human":  ((0.38, -0.65, 1.32), (0.38, 0.30, 1.30), 31, 2.0),   # A: front, eye level, phone at her chest
-  "Cam_Mascot": ((0.66, -1.10, 0.98), (0.63, -0.21, 0.81), 56, 1.4),  # B: low, desk level, Claude facing camera
+  "Cam_Mascot": ((0.66, -1.10, 1.08), (0.63, -0.21, 0.91), 56, 1.4),  # B: low, desk level, Claude facing camera
 }
 EXTRA_CAMS = {                      # (loc, target, lens, fstop, focus distance)
   "Cam_Human2": ((0.39, -0.65, 1.33), (0.39, 0.30, 1.30), 36, 2.0, 0.97),   # D: tighter front close-up
-  "Cam_Wide2":  ((0.37, -1.42, 1.38), (0.37, 0.30, 1.08), 25, 2.8, 1.80),   # end: pulls back
+  "Cam_Wide2":  ((0.37, -1.32, 1.20), (0.37, 0.30, 0.93), 26, 2.8, 1.68),   # end: pulls back
 }
-CAM_MOVES = [(22, "Cam_Wide2", 25, 21)]
-SHOT_XFORM = {"claude": {"StickyNotes": ((0.45, -0.27), None, None)}}   # sticky note at the bottom-left of his close-up (reference)   # ending: slow pull back (reference)
+CAM_MOVES = [(22, "Cam_Wide2", 26, 22)]
+SHOT_XFORM = {"claude": {"StickyNotes": ((0.45, -0.27), None, None)},
+              "wide":  {"Monitor": ((-0.12, 0.10), 28, None)},     # wides: monitor cheated in beside her (reference)
+              "wide2": {"Monitor": ((-0.12, 0.10), 28, None)}}
