@@ -2,3 +2,9 @@ __pycache__/
 build.log
 frames/
 *.blend1
+# temporary placeholders for the test shots (replaced once voices are generated)
+episode.blend
+lines.json
+mix.wav
+dialogue.wav
+screen/
