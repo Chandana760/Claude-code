@@ -313,7 +313,7 @@ def apply_classroom_set():
     ptr_m = _mat("M_Pointer", hx("#FFF4DE"), rough=0.4, emit=0.6)     # bright stick that reads in the wide (reference)
     ptr = _mesh("Claude_Pointer", [_cyl((0, 0, 0), (0, 0, 0.84), 0.011, seg=8),
                                    _cyl((0, 0, 0.84), (0, 0, 0.86), 0.014, seg=8)], ptr_m, room)
-    pivot_world = mroot.matrix_world @ Vector((0.075, -0.12, 0.07))   # held at his right side, in front of his body at eye height (reference)
+    pivot_world = mroot.matrix_world @ Vector((0.09, -0.07, 0.11))   # tucked in the groove at his right side, eye height (reference)
     ptr.parent = bounce
     ptr.matrix_parent_inverse = bounce.matrix_world.inverted()
     ptr.location = pivot_world

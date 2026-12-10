@@ -49,6 +49,7 @@ POINTER_AT = [(15, -0.3, (0.71, 0.55))]
 SET_ENV = {"CLASS_BOARD_TITLE_SIZE": "74", "CLASS_PODIUM": "-0.85,-0.04", "CLASS_CLAUDE_YAW": "30"}   # Claude beside the board's left edge (reference)
 BOARD_PEN, BOARD_TEXT_WEIGHT = 7, 2
 CLAUDE_BOARD_TURN_DEG = 10        # reference: he faces Maya / the camera and turns only lightly to the board as it's written
+POINTER_REACH = 0.97          # stick telescopes so its tip sits on each item (reference)
 BOARD = [   # texture 1525 x 990 px
   (0, -2.0, "title", "What is a Claude Skill?"),
   (1, 1.00, "write", "w_folder", "reusable folder of instructions", (0.08, 0.25), "blue", 46),   # starts on "reusable"

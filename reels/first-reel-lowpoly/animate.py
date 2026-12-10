@@ -364,6 +364,7 @@ MARKER = {"blue": (47, 95, 208), "red": (216, 58, 58), "green": (46, 158, 91), "
 
 
 POINTER_Q = {}
+POINTER_S = {}                                   # frame -> stick length scale (tip reaches the item, reference)
 
 
 def classroom_board():
@@ -602,7 +603,8 @@ def classroom_board():
 
     def world(uv):
         return Vector((bx + (uv[0] - 0.5) * bw, by, bz + (0.5 - uv[1]) * bh))
-    rest_uv = (0.25, 0.85)
+    rest_uv = getattr(mod, "POINTER_REST", (0.25, 0.85))
+    PTR_REACH = getattr(mod, "POINTER_REACH", 0)  # 0 = fixed stick; ~0.97 = tip just short of the board
     prev_q = None
     for f in range(1, LAST_FRAME + 1, 1):
         t = (f - 1) / FPS
@@ -620,6 +622,8 @@ def classroom_board():
             side = d.cross(Vector((0, 0, 1))).normalized()
             q = Quaternion(side, 0.035 * math.sin(t * 9.0)) @ q
         POINTER_Q[f] = q                           # world aim; keyed in the main loop (counter to Claude's turn)
+        if PTR_REACH:                              # telescopes so the tip always sits on the item (reference)
+            POINTER_S[f] = max(0.6, (world(uv) - pivot).length * PTR_REACH / 0.86)
 
 
 # ---------------------------------------------------------------- animation
@@ -1047,6 +1051,9 @@ def animate():
         if f in POINTER_Q and pointer:                # pointer stays on the board item however Claude turns
             pointer.rotation_quaternion = Quaternion((0, 0, 1), -(rz + jr - root_rz)) @ POINTER_Q[f]
             pointer.keyframe_insert("rotation_quaternion", frame=f)
+        if f in POINTER_S and pointer:
+            pointer.scale = (1.0, 1.0, POINTER_S[f])
+            pointer.keyframe_insert("scale", frame=f)
         base_loc = root_loc
         if SHOT_AT.get(f) in shot_pos:                 # cheated position for one shot (e.g. in front of the keyboard)
             px, py = shot_pos[SHOT_AT[f]]
