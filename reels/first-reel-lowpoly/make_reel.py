@@ -3,6 +3,7 @@
 Usage: python3 make_reel.py [frames_dir] [out.mp4] [episode_dir]
 Reads ../first-reel/lines.json (caption text + timing) and ../first-reel/mix.wav (voices + music).
 """
+import re
 import glob
 import json
 import os
@@ -49,11 +50,22 @@ def wrap(d, text, maxw):
 caps = []
 LH = int(os.environ.get("CAP_LH", "56"))
 MAXW = int(os.environ.get("CAP_W", "820"))
+# CAP_SIDE="line:x_left,...": that line's caption sits centred in [x_left, W - 24] instead of the
+# frame centre - e.g. close-ups where the board fills the left of the frame (captions never on the board)
+SIDE = {int(a): int(b) for a, b in (p.split(":") for p in os.environ.get("CAP_SIDE", "").split(",") if p)}
 k = 0
 for i, l in enumerate(lines):
     probe = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
-    rows = wrap(probe, l["text"], MAXW)
-    pages = [rows[j:j + 2] for j in range(0, len(rows), 2)]   # never more than two lines on screen (reference)
+    xl = SIDE.get(i)
+    cx = W / 2 if xl is None else (xl + W - 24) / 2
+    if xl is None:
+        rows = wrap(probe, l["text"], MAXW)
+        pages = [rows[j:j + 2] for j in range(0, len(rows), 2)]   # never more than two lines on screen (reference)
+    else:                                                         # narrow side caption: page at sentence ends
+        pages = []
+        for sent in re.split(r"(?<=[!?.])\s+", l["text"].strip()):
+            rows = wrap(probe, sent, min(MAXW, W - 24 - xl - 64))
+            pages += [rows[j:j + 2] for j in range(0, len(rows), 2)]
     start = l["t"] - 0.05
     end = l["t"] + l["d"] + 0.2
     if i + 1 < len(lines):                                   # one caption at a time: never overlaps the next line's
@@ -66,10 +78,10 @@ for i, l in enumerate(lines):
         tw = max(d.textlength(r, font=FONT) for r in pg)
         pw, ph = tw + 64, LH * len(pg) + 28
         # Instagram-safe: below the Reels header, above the set (board / characters start lower)
-        x0, y0 = (W - pw) / 2, CAP_Y
+        x0, y0 = cx - pw / 2, CAP_Y
         d.rounded_rectangle((x0, y0, x0 + pw, y0 + ph), radius=CAP_R, fill=CAP_FILL)
         for r_i, r in enumerate(pg):
-            d.text((W / 2, y0 + 14 + LH * r_i + LH / 2), r, font=FONT, fill="white", anchor="mm")
+            d.text((cx, y0 + 14 + LH * r_i + LH / 2), r, font=FONT, fill="white", anchor="mm")
         path = os.path.join(cap_dir, f"{k:02d}.png"); k += 1
         img.save(path)
         t1 = end if pi == len(pages) - 1 else t0 + (end - start) * len(" ".join(pg)) / total_chars
