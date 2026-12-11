@@ -368,14 +368,16 @@ def add_arm_poses():
             oi = [m.name for m in hm.materials].index(outfit.name)
             for f_ in {f_ for v in res["verts"] for f_ in v.link_faces}:
                 f_.material_index = oi
-            # smooth rounded wrist: an elongated icosphere from inside the cuff into the palm
+            # wrist from inside the cuff into the palm
             wr = Vector(phone_t)
             ln = max((wr - cuff).length, 0.01)
-            wres = _bm2.ops.create_icosphere(hb, subdivisions=2, radius=1.0)
+            wres = _bm2.ops.create_cube(hb, size=1.0)       # flat low-poly wrist block, cuff -> palm
             wd = (wr - cuff).normalized()
             wm = (Matrix.Translation((cuff + wr) / 2) @ wd.to_track_quat("Z", "Y").to_matrix().to_4x4()
-                  @ Matrix.Diagonal((rad * 0.62, rad * 0.55, ln / 2 + 0.02, 1.0)))
+                  @ Matrix.Diagonal((rad * 1.15, rad * 0.95, ln + 0.03, 1.0)))
             _bm2.ops.transform(hb, matrix=to_ph @ wm, verts=wres["verts"])
+            _bm2.ops.bevel(hb, geom=list({e for v in wres["verts"] for e in v.link_edges}), offset=0.004,
+                           segments=1, affect="EDGES", profile=0.5)
             hb.to_mesh(hm); hb.free()
             for p_ in hm.polygons:
                 p_.use_smooth = False
@@ -912,7 +914,6 @@ def animate():
     root_rz = root.rotation_euler.z
     root_loc = root.location.copy()
     eyes = bpy.data.objects["Mascot_Eyes"]
-
     # Dot-eye face: blinks squash the dots into lines (pupils scaled about their centre)
     pupils = bpy.data.objects["Human_Pupils"]
     dot_eyes = bpy.data.objects["Human_EyeWhites"].hide_render
@@ -930,6 +931,18 @@ def animate():
     for v in me.vertices:
         v.co -= c
     eyes.location = c
+    sq_key = None                                  # squint widening key (made after the re-centre above)
+    if float(bpy.context.scene.get("squint_x", 1.0)) != 1.0:
+        _sx = float(bpy.context.scene["squint_x"])
+        if not eyes.data.shape_keys:
+            eyes.shape_key_add(name="Basis", from_mix=False)
+        sq_key = eyes.shape_key_add(name="Squint_W", from_mix=False)
+        for side in (-1, 1):
+            ids = [v.index for v in eyes.data.vertices if v.co.x * side > 0]
+            cx = sum(eyes.data.vertices[i].co.x for i in ids) / len(ids)
+            for i in ids:
+                sq_key.data[i].co.x = cx + (eyes.data.vertices[i].co.x - cx) * _sx
+
 
     vis = analyze_voice()
     no_voice = {k: not any(v[0] for v in vis[k].values()) for k in ("M", "C")}   # placeholder audio: use line envelopes
@@ -1145,7 +1158,8 @@ def animate():
         if static_rig:                                 # head locked straight; pupils only drop while she reads the phone
             pupils.location = pupil_base + Vector((0.0, 0.0, pupil_phone_dz if f < phone_until else 0.0))
             pupils.rotation_euler = (0.0, 0.0, 0.0)
-            head.rotation_euler = (math.radians(float(bpy.context.scene.get("head_phone_pitch", 0.0))) if f < phone_until else 0.0, 0.0, 0.0)
+            head.rotation_euler = (math.radians(float(bpy.context.scene.get("head_phone_pitch", 0.0))) if f < phone_until else 0.0, 0.0,
+                                 math.radians(float(bpy.context.scene.get("head_yaw", 0.0))))   # + = toward Claude (screen right)
         else:
             pupils.location = gaze @ pupil_base
             pupils.rotation_euler = gaze.to_euler()
@@ -1242,6 +1256,9 @@ def animate():
         root.keyframe_insert("location", frame=f)
         eyes.scale = (1.0, 1.0, eye_z)
         eyes.keyframe_insert("scale", index=2, frame=f)
+        if sq_key is not None:                         # squint also widens each bar about its own centre
+            sq_key.value = clamp((1 - eye_z) / max(1e-6, 1 - float(bpy.context.scene.get("squint_z", 0.30))))
+            sq_key.keyframe_insert("value", frame=f)
 
     # Lip sync / acting curves: linear between per-frame keys
     for ob in (bpy.data.objects["Human_Mouth"].data.shape_keys, bpy.data.objects["Human_Eyelids"].data.shape_keys,

@@ -131,17 +131,24 @@ def build_phone_slate(name="Phone", size=(0.075, 0.012, 0.145), color=(0.0129, 0
         for v in out["verts"]:
             v.co = Vector((v.co.x * sc[0] + c[0], v.co.y * sc[1] + c[1], v.co.z * sc[2] + c[2]))
     x0, zb = -W / 2, -H / 2
-    k = W / 0.075                                                               # hand grows with the phone
-    blob(0.032 * k, (0.75, 1.0, 1.1), (x0 - 0.002 * k, 0.0, zb + 0.030 * k))    # palm wrapped round the lower-left edge
-    th = bmesh.ops.create_icosphere(hb, subdivisions=2, radius=0.010 * k)       # thumb lying on the camera side
-    tm = (Matrix.Translation((x0 + 0.020 * k, -T / 2 - 0.004 * k, zb + 0.050 * k))
-          @ Matrix.Rotation(math.radians(-40), 4, "Y") @ Matrix.Diagonal((0.9, 0.6, 2.2, 1.0)))
-    bmesh.ops.transform(hb, matrix=tm, verts=th["verts"])
+    def block(size, c, bev):                                                    # bevelled low-poly box
+        out = bmesh.ops.create_cube(hb, size=1.0)
+        vs = out["verts"]
+        for v in vs:
+            v.co = Vector((v.co.x * size[0] + c[0], v.co.y * size[1] + c[1], v.co.z * size[2] + c[2]))
+        es = list({e for v in vs for e in v.link_edges})
+        bmesh.ops.bevel(hb, geom=es, offset=bev, segments=1, affect="EDGES", profile=0.5)
+    PX, PY, PZ = 0.035, 0.045, 0.075                                            # flat palm on the left edge
+    pc = (x0 - PX / 2 + 0.010, 0.0, zb + PZ / 2 + 0.010)
+    block((PX, PY, PZ), pc, 0.006)
+    # three small stepped finger blocks wrapping the left edge onto the back (camera side)
+    for j, (ln, dz) in enumerate(((0.030, 0.024), (0.034, 0.044), (0.028, 0.064))):
+        block((ln, 0.011, 0.017), (x0 + ln / 2 - 0.004, -T / 2 - 0.0055, zb + dz), 0.003)
     hb.to_mesh(hm); hb.free()
     for p in hm.polygons:
         p.use_smooth = False                                                    # flat-shaded low poly
     hm.materials.append(skin)
     hand = bpy.data.objects.new("PhoneHand", hm); bpy.context.scene.collection.objects.link(hand)
     hand.parent = ob
-    wrist = (x0 - 0.010 * k, 0.004, zb + 0.004 * k)                             # sleeve cuff meets the palm from the bottom-left
+    wrist = (pc[0] - 0.004, 0.0, zb + 0.006)                             # sleeve cuff meets the palm from the bottom-left
     return ob, wrist

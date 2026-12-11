@@ -36,7 +36,7 @@ CAPTIONS = {}
 STABILITY = {}
 
 DESK_LAYOUT = {
-  "Monitor":     ((-0.08, 0.08), 62, (1.125, 1.125, 0.875)),   # squashed in Z: top edge level with her eyes     # far-left, angled in: its right part (blue/white bars) frames the left edge, window gap before her shoulder
+  "Monitor":     ((0.05, 0.08), 62, (1.125, 1.125, 0.875)),   # squashed in Z: top edge level with her eyes     # far-left, angled in: its right part (blue/white bars) frames the left edge, window gap before her shoulder
   "Keyboard":    ((0.30, -0.06), 0, None),      # dark keyboard in front of her, behind the mug
   "Mug":         ((0.26, -0.245), 180, None),   # white mug centre-front, handle to the left, on the notepad
   "StickyNotes": ((0.23, -0.235), None, None),  # white notepad under the mug, yellow sticky to its right
@@ -48,7 +48,7 @@ DESK_LAYOUT = {
 # Standard set look (purple window, lights, monitor, lamp, plant) is kept as is; only rain is added on the glass
 RAIN = True
 SCREEN = [(0, 0.0, "dash_bars")]       # slate page with thick bright-blue bars and white blocks (reference)
-SCREEN_GLOW = 0.6
+SCREEN_GLOW = 2.5                      # bright screen: pops against the dark window (reference)
 RAIN_STRENGTH = 2.2                # subtle streaks: 60% dimmer
 RAIN_OPACITY = 0.4                 # and 60% fainter
 SKY_STOPS = [(0.0, (0.0060, 0.0042, 0.0200)), (1.0, (0.0200, 0.0110, 0.0480))]   # purple night sky through the glass
@@ -75,14 +75,15 @@ PHONE_POS = (0.43, 0.12, 1.03)        # world: in front of her chest/collarbone,
 PHONE_MATERIAL = (0.3, 0.4)            # metallic, roughness
 PHONE_HAND_COLOR = (0.888, 0.479, 0.330)   # #F2B89B small flat-shaded hand on the lower-left edge
 HEAD_PHONE_PITCH = 8                   # head tips ~8 deg down at the phone (frames 1-750), level after
+HEAD_YAW = 8                           # head turned ~8 deg to screen-right, toward Claude (never toward the monitor)
 MOUTH_BOX = True                       # small clean rectangle mouth: thin line closed, little box talking
-SET_ENV = {"CLAUDE_ROUND": 1, "CLAUDE_FACES": 180}   # plumper, rounded 6-lobed Claude (~180 facets)
+SET_ENV = {"CLAUDE_ROUND": 1, "CLAUDE_FACES": 180, "HUMAN_ROT_Z": -2}   # shoulders turned 8 deg toward Claude (was -10)   # plumper, rounded 6-lobed Claude (~180 facets)
 STATIC_RIG = True                      # head locked straight, Claude grounded and still (no hops)
-PUPIL_PHONE_DZ = -0.035                # pupils drop 0.012 inside her eyes while she reads the phone
+PUPIL_PHONE_DZ = -0.045                # pupils drop 0.012 inside her eyes while she reads the phone
 PHONE_GLOW = (0.72, 0.86, 1.0, 0.25)   # #DDEEFF screen glow on her chin and glasses, low power
 DESK_EXTEND_LEFT = 0.25            # desk reaches further left (-X) for the monitor
 DESK_RAISE = 0.10                  # taller table: desk top at her lower chest (reference)
-TYPING = ((-0.06, -0.60, 0.96), (0.14, -0.58, 0.95))   # hands rest on the keyboard, not folded (reference)
+TYPING = ((-0.143, -0.586, 0.96), (0.058, -0.594, 0.95))   # rotated -8 deg with her body turn: hands stay where they were on the desk   # hands rest on the keyboard, not folded (reference)
 PHONE_UNTIL = 14
 PHONE_HIDE_SHOTS = []        # Claude close-ups: phone away, her arm resting (reference)
 MASCOT_SHOT_POS = {}   # close-up cheat: Claude just in front of her left shoulder
@@ -113,10 +114,11 @@ EXTRA_CAMS = {                      # (loc, target, lens, fstop, focus distance)
   "Cam_Human2": ((0.39, -0.65, 1.36), (0.39, 0.30, 1.33), 36, 2.2, 0.97),   # same framing as Cam_Maya_Phone
   "Cam_Wide2":  ((0.42, -2.15, 1.27), (0.42, 0.30, 1.05), 44, 2.2, 2.38),   # end: starts on the Cam_Wide framing
 }
-SHOT_XFORM = {"claude": {"StickyNotes": ((0.58, -0.40), None, None), "Keyboard": ((0.44, -0.12), None, None)}}   # close-up: note edge in the bottom-left (reference)
+SHOT_XFORM = {"claude": {"StickyNotes": ((0.49, -0.50), None, 0.5), "Keyboard": ((0.44, -0.12), None, None)}}   # close-up: note edge in the bottom-left (reference)
 CAM_PATH = {22: (36, (0.42, -2.25, 1.29), (0.42, 0.30, 1.07), 35)}   # ~20% wider, stays close   # last 36 frames: pull back to ~30mm, more desk + window
 SMILE_LINES = [22]                  # "More for me." with a smile
 BLINK_EVERY = 70                    # Maya blinks about every 70 frames
-SQUINT_Z = 0.35                     # Claude's squint: eyes scale to 0.35 in Z
+SQUINT_X = 1.15                     # shot 7 squint: each eye bar 1.15x wider
+SQUINT_Z = 0.45                     # shot 7 squint: eyes scale to 0.45 in Z
 CAM_RENAME = {"Cam_Human": "Cam_Maya_Phone", "Cam_Mascot": "Cam_Claude",
               "Cam_Human2": "Cam_Maya_Close", "Cam_Wide2": "Cam_End_Pullback"}   # Cam_Wide keeps its name

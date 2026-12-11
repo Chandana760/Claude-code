@@ -41,7 +41,7 @@ DEMO_ANIMATION = True   # blinks + talk on the Cam_Human shot, hop/tilt on the C
 # ---------------------------------------------------------------------------- #
 
 R = math.radians
-HUMAN_POS, HUMAN_ROT_Z = (0.45, 0.50, 0.0), -10
+HUMAN_POS, HUMAN_ROT_Z = (0.45, 0.50, 0.0), float(os.environ.get("HUMAN_ROT_Z", -10))   # episode can turn her (SET_ENV)
 MASCOT_POS, MASCOT_ROT_Z = (0.14, -0.20, 0.75), -10
 HZ = 1.34                                   # head centre height (root space)
 

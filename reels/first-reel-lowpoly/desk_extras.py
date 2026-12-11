@@ -125,14 +125,14 @@ def draw_dash_soft():
 
 
 def draw_dash_bars():
-    """Reference wide (REF 4/6): dark slate-blue #1E2738 screen with only two clean, thick code bars,
-    a longer light-blue one on top and a shorter near-white one below."""
+    """Reference wide (REF 4/6/8): bright slate-blue #2E4266 screen with only two crisp, thick
+    ice-white #DCEBFF code bars, a longer one on top and a shorter one below (glow set by SCREEN_GLOW)."""
     from PIL import Image, ImageDraw
-    im = Image.new("RGB", (W, H), (30, 39, 56))
+    im = Image.new("RGB", (W, H), (46, 66, 102))
     d = ImageDraw.Draw(im)
-    x0 = int(W * 0.10)
-    d.rectangle((x0, int(H * 0.24), int(W * 0.86), int(H * 0.40)), fill=(125, 172, 236))
-    d.rectangle((x0, int(H * 0.52), int(W * 0.58), int(H * 0.66)), fill=(226, 234, 246))
+    x0, ice = int(W * 0.10), (220, 235, 255)
+    d.rectangle((x0, int(H * 0.24), int(W * 0.86), int(H * 0.40)), fill=ice)
+    d.rectangle((x0, int(H * 0.52), int(W * 0.58), int(H * 0.66)), fill=ice)
     return im
 
 
@@ -1000,6 +1000,8 @@ def extra_cams(mod):
             sc["pupil_phone_dz"] = float(getattr(mod, "PUPIL_PHONE_DZ", 0.0))
             sc["brow_phone_dz"] = float(getattr(mod, "BROW_PHONE_DZ", 0.0))
             sc["head_phone_pitch"] = float(getattr(mod, "HEAD_PHONE_PITCH", 0.0))
+            sc["head_yaw"] = float(getattr(mod, "HEAD_YAW", 0.0))
+            sc["squint_x"] = float(getattr(mod, "SQUINT_X", 1.0))
         if getattr(mod, "PHONE_REACH", None):
             sc["phone_reach"] = float(mod.PHONE_REACH)
         if getattr(mod, "PHONE_HAND_SCALE", None):
