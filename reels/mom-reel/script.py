@@ -112,7 +112,7 @@ SHOT_HIDE = {"Monitor": ["maya", "maya2"], "Mug": ["claude"], "BookStack": ["cla
 #   Cam_Human2 = Cam_Maya_Close (REF 4), Cam_Wide2 = Cam_End_Pullback (REF 6)
 CAMS = {
   "Cam_Wide":   ((0.45, -1.966, 1.58), (0.182, 0.30, 0.953), 30.5, 2.8),   # solved to the reference wide: her glasses at (490, 468)/720x1280, desk edge at 965
-  "Cam_Human":  ((0.45, -0.92, 1.38), (0.43, 0.30, 1.32), 44, 2.2),   # solved to REF shot 1: glasses ring 65-495 px, centre (280, 712); phone lower-left
+  "Cam_Human":  ((0.45, -0.92, 1.38), (0.43, 0.30, 1.345), 44, 2.2),   # solved to REF shot 1: glasses ring 65-495 px, centre (280, 712); phone lower-left
   "Cam_Mascot": ((0.58, -1.30, 0.81), (0.62, -0.40, 0.88), 55, 2.2),   # level with Claude's eyes (his face is not squashed from above); her shoulder soft behind
 }
 EXTRA_CAMS = {                      # (loc, target, lens, fstop, focus distance)

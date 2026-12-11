@@ -53,6 +53,8 @@ MAXW = int(os.environ.get("CAP_W", "820"))
 # CAP_SIDE="line:x_left,...": that line's caption sits centred in [x_left, W - 24] instead of the
 # frame centre - e.g. close-ups where the board fills the left of the frame (captions never on the board)
 SIDE = {int(a): int(b) for a, b in (p.split(":") for p in os.environ.get("CAP_SIDE", "").split(",") if p)}
+# CAP_YS="line:y,...": that line's caption top at y instead of CAP_Y (e.g. a close-up with less headroom)
+YS = {int(a): int(b) for a, b in (p.split(":") for p in os.environ.get("CAP_YS", "").split(",") if p)}
 k = 0
 for i, l in enumerate(lines):
     probe = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
@@ -78,7 +80,7 @@ for i, l in enumerate(lines):
         tw = max(d.textlength(r, font=FONT) for r in pg)
         pw, ph = tw + 64, LH * len(pg) + 28
         # Instagram-safe: below the Reels header, above the set (board / characters start lower)
-        x0, y0 = cx - pw / 2, CAP_Y
+        x0, y0 = cx - pw / 2, YS.get(i, CAP_Y)
         d.rounded_rectangle((x0, y0, x0 + pw, y0 + ph), radius=CAP_R, fill=CAP_FILL)
         for r_i, r in enumerate(pg):
             d.text((cx, y0 + 14 + LH * r_i + LH / 2), r, font=FONT, fill="white", anchor="mm")

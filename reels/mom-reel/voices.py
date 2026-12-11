@@ -1,0 +1,89 @@
+"""Voice the mom reel with the user's ElevenLabs voices (key injected by the proxy).
+
+Each line is generated ONCE and cached in vo/NN_W.mp3 (re-runs never spend credits again).
+Line starts stay on the reference cuts (script.py SCRIPT start frames). A take longer than its shot
+is sped up with atempo only (same pitch, same voice), at most 1.2x.
+Writes dialogue.wav (voices only) and lines.json (t, d, text, shot, act, 24 fps mouth envelope)."""
+import importlib.util, json, os, re, subprocess, urllib.request
+import numpy as np
+
+VOICES = {'M': 'dzZghL9aPTcCifX82myZ', 'C': 'K6tqiJ0lVwyTVpsyAgQq'}   # the user's voices
+SR, FPS, TOTAL = 44100, 24, 49.0
+LEAD = 0.20          # voice starts this long after its cut
+GAP = 0.15           # silence kept before the next cut
+MAX_TEMPO = 1.2
+
+sp = importlib.util.spec_from_file_location('ep', 'script.py'); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+CAPTION = lambda t: re.sub(r'\s+', ' ', re.sub(r'\[[^\]]*\]', '', t)).strip()
+os.makedirs('vo', exist_ok=True)
+
+
+def tts(i, who, text):
+    path = f'vo/{i:02d}_{who}.mp3'
+    if not os.path.exists(path):
+        body = json.dumps({'text': text, 'model_id': 'eleven_v3', 'voice_settings': {'stability': 0.5}}).encode()
+        req = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{VOICES[who]}?output_format=mp3_44100_128',
+                                     data=body, headers={'xi-api-key': 'proxy-injected', 'Content-Type': 'application/json'})
+        open(path, 'wb').write(urllib.request.urlopen(req).read())
+        print('  generated', path)
+    return path
+
+
+def squeeze(a, maxgap=0.14):
+    """shorten pauses inside a line to maxgap seconds (the voice itself is untouched)"""
+    hop = 441; e = np.array([np.sqrt(np.mean(a[k:k + hop] ** 2)) for k in range(0, len(a), hop)])
+    quiet = e < 0.06 * e.max(); out = []; k = 0; n = len(e)
+    while k < n:
+        j = k
+        while j < n and quiet[j] == quiet[k]: j += 1
+        seg = a[k * hop:j * hop]
+        if quiet[k] and (j - k) * hop / SR > maxgap and 0 < k and j < n:
+            h = int(maxgap * SR) // 2; seg = np.concatenate([seg[:h], seg[-h:]])
+        out.append(seg); k = j
+    return np.concatenate(out)
+
+
+def load(path, tempo=1.0):
+    af = ['-af', f'atempo={tempo:.4f}'] if tempo != 1.0 else []
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, *af, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'],
+                         capture_output=True).stdout
+    a = np.frombuffer(raw, np.float32).copy()
+    nz = np.where(np.abs(a) > 0.015)[0]
+    a = a[max(0, nz[0] - 600): nz[-1] + 3000].copy()
+    a = squeeze(a)
+    a[:200] *= np.linspace(0, 1, 200); a[-1500:] *= np.linspace(1, 0, 1500)
+    return a
+
+
+starts = [(r[4] - 1) / FPS for r in m.SCRIPT] + [TOTAL]
+mix = np.zeros(int(TOTAL * SR) + SR, np.float32)
+lines = []
+prev_end = 0.0
+for i, (who, text, shot, act, frame) in enumerate(m.SCRIPT):
+    path = tts(i, who, text)
+    t = max(starts[i] + LEAD, prev_end + 0.10)   # never on top of the previous voice
+    slot = starts[i + 1] - GAP - t
+    a = load(path)
+    tempo = 1.0
+    if len(a) / SR > slot:
+        tempo = min(MAX_TEMPO, (len(a) / SR) / slot)
+        a = load(path, tempo)
+    rms = np.sqrt(np.mean(a[np.abs(a) > 0.02] ** 2)) if (np.abs(a) > 0.02).any() else 1
+    a = a * (0.12 / rms)                       # every line levelled to the same loudness
+    d = len(a) / SR
+    k = int(t * SR); mix[k:k + len(a)] += a
+    prev_end = t + d
+    hop = SR // FPS
+    env = np.array([np.sqrt(np.mean(a[j:j + hop] ** 2)) for j in range(0, len(a), hop)])
+    env = np.clip(env / (env.max() or 1) * 1.25, 0, 1)
+    lines.append({'t': round(t, 3), 'd': round(d, 3), 'who': who, 'text': CAPTION(text), 'shot': shot, 'act': act,
+                  'env': [round(float(e), 3) for e in env]})
+    flag = '  OVER' if d > slot + 0.01 else ''
+    print(f'{i:2d} {who} t={t:6.2f} d={d:5.2f} slot={slot:5.2f} tempo={tempo:.2f}{flag}  {CAPTION(text)}')
+
+mix = mix[:int(TOTAL * SR)]
+mix = mix / max(1e-6, np.abs(mix).max()) * 0.9
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', 'dialogue.wav'],
+               input=mix.tobytes())
+json.dump({'duration': TOTAL, 'fps': FPS, 'lines': lines}, open('lines.json', 'w'))
+print('wrote dialogue.wav and lines.json')
