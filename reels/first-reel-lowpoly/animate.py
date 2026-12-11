@@ -269,7 +269,7 @@ def add_arm_poses():
             score = (c - near).length
             if along is not None:      # the tube must run along the forearm direction
                 ext = max((bm.verts[i].co - c).dot(along) for i in comp)
-                score += 0.0 if ext > 0.15 else 1.0
+                score += 0.0 if ext > 0.15 * min(1.0, float(bpy.context.scene.get("typing_reach", 1.0))) else 1.0   # shorter when foreshortened
             if best is None or score < best[0]:
                 best = (score, set(comp))
         bm.free()
@@ -279,16 +279,23 @@ def add_arm_poses():
     if typing:
         # Resting pose: both forearms swing forward about their elbows so the hands sit on the
         # keyboard (reference) instead of folded across the desk. Sleeves/hands keep their shape.
+        trk = float(bpy.context.scene.get("typing_reach", 1.0))   # <1: forearm foreshortened, hands come back toward her
+        rest = []
         for e, h, t in ((E, H, Vector(typing[0])), (L0, L1, Vector(typing[1]))):
             fv = piece(body, (e + h) / 2, (h - e).normalized())
             hv = piece(hands, h)
             q = (h - e).rotation_difference(t - e)
+            ua_t = (t - e).normalized()
             for ob, sel in ((body, fv), (hands, hv)):
                 for i in sel:
                     v = ob.data.vertices[i]
-                    v.co = e + q @ (v.co - e)
-        H = E + (Vector(typing[0]) - E).normalized() * (H - E).length
-        L1 = L0 + (Vector(typing[1]) - L0).normalized() * (L1 - L0).length
+                    d = q @ (v.co - e)
+                    v.co = e + ua_t * (d.dot(ua_t) * trk) + (d - ua_t * d.dot(ua_t))
+            hc_ = sum((hands.data.vertices[i].co for i in hv), Vector()) / len(hv)
+            rest.append((list(hc_), list(ua_t)))
+        bpy.context.scene["hand_rest"] = [list(r[0]) + list(r[1]) for r in rest]   # [right, left]: centre + forearm dir (root space)
+        H = E + (Vector(typing[0]) - E).normalized() * (H - E).length * trk
+        L1 = L0 + (Vector(typing[1]) - L0).normalized() * (L1 - L0).length * trk
 
     phone_t = bpy.context.scene.get("phone_target")
     slate = None
@@ -393,6 +400,20 @@ def add_arm_poses():
             lo.parent = ph_ob
             lo.location = (0.0, 0.05, 0.02)        # just in front of the screen side (+Y), toward her face
             lo.hide_render = True
+    if bpy.context.scene.get("mitten_hands") and bpy.context.scene.get("hand_rest"):
+        # both hands become the same smooth rounded mitten as the one on the phone; her own fists hide
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from phone_model import mitten_mesh
+        hands.hide_render = True
+        root_ = hands.parent
+        for nm, r in zip(("Mitten_R", "Mitten_L"), bpy.context.scene["hand_rest"]):
+            ob = bpy.data.objects.new(nm, mitten_mesh(nm, tuple(bpy.context.scene.get("phone_hand_color", (0.888, 0.479, 0.330)))))
+            bpy.context.scene.collection.objects.link(ob)
+            ob.parent = root_
+            c, d = Vector(r[:3]), Vector(r[3:])
+            d.z = 0.0
+            ob.matrix_parent_inverse = Matrix.Identity(4)
+            ob.matrix_basis = Matrix.Translation(c) @ d.normalized().to_track_quat("Z", "Y").to_matrix().to_4x4()
     if bpy.context.scene.get("chin_style") == "cheek":
         # cheek: the *lower* forearm stands up on its elbow, fist against the side of her face
         # (reference pose); the top forearm stays lying across the desk
@@ -1124,6 +1145,10 @@ def animate():
                         if _o is not None:
                             _o.hide_render = _hid
                             _o.keyframe_insert("hide_render", frame=f)
+                    _mr = bpy.data.objects.get("Mitten_R")      # her right mitten rests on the desk once the phone is down
+                    if _mr is not None:
+                        _mr.hide_render = not _hid
+                        _mr.keyframe_insert("hide_render", frame=f)
                     phone_prev = _hid
         lid = max(lid, lid_base)
         lids["Blink"].value = clamp(lid)
@@ -1150,7 +1175,8 @@ def animate():
             pupils.location = pupil_base + Vector((0.0, 0.0, pupil_phone_dz if f < phone_until else 0.0))
             pupils.rotation_euler = (0.0, 0.0, 0.0)
             head.rotation_euler = (math.radians(float(bpy.context.scene.get("head_phone_pitch", 0.0))) if f < phone_until else 0.0, 0.0,
-                                 math.radians(float(bpy.context.scene.get("head_yaw", 0.0))))   # + = toward Claude (screen right)
+                                 math.radians(float(bpy.context.scene.get("head_yaw_phone", bpy.context.scene.get("head_yaw", 0.0)))
+                                              if f < phone_until else float(bpy.context.scene.get("head_yaw", 0.0))))   # + = toward Claude (screen right)
         else:
             pupils.location = gaze @ pupil_base
             pupils.rotation_euler = gaze.to_euler()

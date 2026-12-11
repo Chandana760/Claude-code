@@ -98,6 +98,27 @@ def build_phone(name="Phone", size=(0.074, 0.009, 0.152), color=(0.012, 0.012, 0
     return ob
 
 
+MITTEN_RADII = (0.0275, 0.0225, 0.0325)      # 0.055 x 0.045 x 0.065 smooth rounded mitten (both hands identical)
+
+
+def mitten_mesh(name, color):
+    """The one shared hand shape: subdivided icosphere scaled to MITTEN_RADII, flat-shaded, skin #F2B89B."""
+    m = bpy.data.materials.get("M_PhoneHand")
+    if m is None:
+        m = bpy.data.materials.new("M_PhoneHand"); m.use_nodes = True
+        b = m.node_tree.nodes["Principled BSDF"]
+        b.inputs["Base Color"].default_value = (*color, 1); b.inputs["Roughness"].default_value = 0.6
+    me = bpy.data.meshes.new(name); bm = bmesh.new()
+    out = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+    for v in out["verts"]:
+        v.co = Vector((v.co.x * MITTEN_RADII[0], v.co.y * MITTEN_RADII[1], v.co.z * MITTEN_RADII[2]))
+    bm.to_mesh(me); bm.free()
+    for p in me.polygons:
+        p.use_smooth = False
+    me.materials.append(m)
+    return me
+
+
 def build_phone_slate(name="Phone", size=(0.075, 0.012, 0.145), color=(0.0129, 0.0144, 0.0176),
                       hand_color=(0.888, 0.479, 0.330), metal=0.4, rough=0.35):
     """Low-poly phone: a box with a Bevel modifier (0.004, 2 segments), charcoal-slate back
@@ -140,7 +161,7 @@ def build_phone_slate(name="Phone", size=(0.075, 0.012, 0.145), color=(0.0129, 0
         bmesh.ops.bevel(hb, geom=es, offset=bev, segments=1, affect="EDGES", profile=0.5)
     # smooth plump mitten (0.055 x 0.045 x 0.065) wrapped round the lower-left edge, no flat faces
     pc = (x0 + 0.004, 0.0, zb + 0.040)
-    blob(1.0, (0.0275, 0.0225, 0.0325), pc)
+    blob(1.0, MITTEN_RADII, pc)
     hb.to_mesh(hm); hb.free()
     for p in hm.polygons:
         p.use_smooth = False                                                    # flat-shaded low poly

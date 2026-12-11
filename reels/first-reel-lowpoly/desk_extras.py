@@ -125,13 +125,13 @@ def draw_dash_soft():
 
 
 def draw_dash_bars():
-    """Reference wide (REF 4/6/8): bright glowing slate-blue #3A568C screen (emission 3.0) with two crisp
+    """Reference wide (REF 4/6/8): bright glowing slate-blue #38558A screen (emission 3.0) with two crisp
     white #FFFFFF code bars (emission 4.0), a longer one on top and a shorter one below. The screen shader
     runs at SCREEN_GLOW = 4.0, so the background colour is pre-scaled by 3/4 in linear light."""
     from PIL import Image, ImageDraw
     def s2l(c): c /= 255; return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
     def l2s(c): return round(255 * (12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055))
-    bg = tuple(l2s(s2l(c) * 0.75) for c in (0x3A, 0x56, 0x8C))
+    bg = tuple(l2s(s2l(c) * 0.75) for c in (0x38, 0x55, 0x8A))
     im = Image.new("RGB", (W, H), bg)
     d = ImageDraw.Draw(im)
     x0 = int(W * 0.10)
@@ -1005,6 +1005,10 @@ def extra_cams(mod):
             sc["brow_phone_dz"] = float(getattr(mod, "BROW_PHONE_DZ", 0.0))
             sc["head_phone_pitch"] = float(getattr(mod, "HEAD_PHONE_PITCH", 0.0))
             sc["head_yaw"] = float(getattr(mod, "HEAD_YAW", 0.0))
+            if getattr(mod, "HEAD_YAW_PHONE", None) is not None:
+                sc["head_yaw_phone"] = float(mod.HEAD_YAW_PHONE)
+            sc["typing_reach"] = float(getattr(mod, "TYPING_REACH", 1.0))
+            sc["mitten_hands"] = bool(getattr(mod, "MITTEN_HANDS", False))
             sc["squint_x"] = float(getattr(mod, "SQUINT_X", 1.0))
         if getattr(mod, "PHONE_REACH", None):
             sc["phone_reach"] = float(mod.PHONE_REACH)

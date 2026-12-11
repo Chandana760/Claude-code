@@ -36,7 +36,7 @@ CAPTIONS = {}
 STABILITY = {}
 
 DESK_LAYOUT = {
-  "Monitor":     ((0.07, 0.08), 62, (1.125, 1.125, 0.875)),   # squashed in Z: top edge level with her eyes     # far-left, angled in: its right part (blue/white bars) frames the left edge, window gap before her shoulder
+  "Monitor":     ((-0.14, 0.12), 70, (1.125, 1.125, 0.875)),   # 70 deg steep side view; solved so ~36% of the screen stays in Cam_Wide with a window gap before her shoulder     # far-left, angled in: its right part (blue/white bars) frames the left edge, window gap before her shoulder
   "Keyboard":    ((0.30, -0.06), 0, None),      # dark keyboard in front of her, behind the mug
   "Mug":         ((0.26, -0.245), 180, None),   # white mug centre-front, handle to the left, on the notepad
   "StickyNotes": ((0.23, -0.235), None, None),  # white notepad under the mug, yellow sticky to its right
@@ -74,16 +74,19 @@ PHONE_SIZE = (0.14, 0.018, 0.25)
 PHONE_POS = (0.43, 0.12, 1.03)        # world: in front of her chest/collarbone, top edge just below her chin
 PHONE_MATERIAL = (0.3, 0.4)            # metallic, roughness
 PHONE_HAND_COLOR = (0.888, 0.479, 0.330)   # #F2B89B small flat-shaded hand on the lower-left edge
-HEAD_PHONE_PITCH = 8                   # head tips ~8 deg down at the phone (frames 1-750), level after
-HEAD_YAW = 12                          # head 12 deg right of her body (net ~10 deg toward Claude, never toward the monitor)
+HEAD_PHONE_PITCH = 12                  # head tips ~8 deg down at the phone (frames 1-750), level after
+HEAD_YAW_PHONE = 8                     # frames 1-750: body is at -2, so the head nets ~6 deg right (toward the phone/Claude)
+HEAD_YAW = 7                           # frames 751+: nets ~5 deg right toward Claude, level
+TYPING_REACH = 0.62                    # forearms foreshortened: resting hands sit on the desk behind the keyboard
+MITTEN_HANDS = True                    # both hands = the same smooth rounded mitten as on the phone
 MOUTH_BOX = True                       # small clean rectangle mouth: thin line closed, little box talking
 SET_ENV = {"CLAUDE_ROUND": 1, "CLAUDE_FACES": 180, "HUMAN_ROT_Z": -2}   # shoulders turned 8 deg toward Claude (was -10)   # plumper, rounded 6-lobed Claude (~180 facets)
 STATIC_RIG = True                      # head locked straight, Claude grounded and still (no hops)
-PUPIL_PHONE_DZ = -0.045                # pupils drop 0.012 inside her eyes while she reads the phone
+PUPIL_PHONE_DZ = -0.060                # pupils drop 0.012 inside her eyes while she reads the phone
 PHONE_GLOW = (0.72, 0.86, 1.0, 0.25)   # #DDEEFF screen glow on her chin and glasses, low power
 DESK_EXTEND_LEFT = 0.25            # desk reaches further left (-X) for the monitor
 DESK_RAISE = 0.10                  # taller table: desk top at her lower chest (reference)
-TYPING = ((-0.143, -0.586, 0.96), (0.058, -0.594, 0.95))   # rotated -8 deg with her body turn: hands stay where they were on the desk   # hands rest on the keyboard, not folded (reference)
+TYPING = ((-0.03, -0.586, 0.885), (0.0, -0.594, 0.892))   # forearms low and level: both mittens rest on the desk behind the keyboard
 PHONE_UNTIL = 14
 PHONE_HIDE_SHOTS = []        # Claude close-ups: phone away, her arm resting (reference)
 MASCOT_SHOT_POS = {}   # close-up cheat: Claude just in front of her left shoulder
