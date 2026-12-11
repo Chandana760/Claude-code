@@ -1009,6 +1009,8 @@ def extra_cams(mod):
                 sc["head_yaw_phone"] = float(mod.HEAD_YAW_PHONE)
             sc["typing_reach"] = float(getattr(mod, "TYPING_REACH", 1.0))
             sc["mitten_hands"] = bool(getattr(mod, "MITTEN_HANDS", False))
+            sc["mitten_push"] = float(getattr(mod, "MITTEN_PUSH", 0.0))
+            sc["static_shot_pos"] = bool(getattr(mod, "MASCOT_SHOT_POS", {}))
             sc["squint_x"] = float(getattr(mod, "SQUINT_X", 1.0))
         if getattr(mod, "PHONE_REACH", None):
             sc["phone_reach"] = float(mod.PHONE_REACH)

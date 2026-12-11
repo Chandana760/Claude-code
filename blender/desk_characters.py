@@ -788,9 +788,11 @@ def hex_mat(name, hex_color, roughness, subsurface=0.0, specular=None):
     return m
 
 
-CLAUDE_WIDTH = 0.25           # metres on the desk, body width (it's wider than tall)
+CLAUDE_WIDTH = float(os.environ.get("CLAUDE_WIDTH", 0.25))   # metres on the desk, body width (it's wider than tall)
 CLAUDE_TARGET_FACES = int(os.environ.get("CLAUDE_FACES", 220))   # COLLAPSE decimate target: bold, even facets
 CLAUDE_ROUND = os.environ.get("CLAUDE_ROUND", "0") == "1"           # plumper, rounder lobes (episode opt-in)
+CLAUDE_STYLE = os.environ.get("CLAUDE_STYLE", "box")                 # "star": plump 6-lobed star/cloud (episode opt-in)
+CLAUDE_COLOR = os.environ.get("CLAUDE_COLOR", "#D9531E")
 CLAUDE_VOXEL = 0.035          # voxel remesh that fuses the cubes into one solid
 
 
@@ -805,16 +807,25 @@ def build_claude_mascot(C, parent):
     + four side bumps, fused by a voxel remesh, decimated to ~220 flat facets.
     Beveled cube feet, flush vertical eyes. Built in design units, scaled to
     desk size with the origin (0, 0, 0) at the bottom of the feet."""
-    body_m = hex_mat("M_Claude_Body", "#D9531E", 0.85, specular=0.2)   # burnt coral
+    body_m = hex_mat("M_Claude_Body", CLAUDE_COLOR, 0.9 if CLAUDE_STYLE == "star" else 0.85, specular=0.2)   # coral, matte
     eye_m = hex_mat("M_Claude_Eyes", "#080808", 0.9)
 
     # 1. Body parts: dimensions (X, Y, Z), centre, bevel width, 3 segments ----
-    rb = (0.30, 0.155, 0.125) if CLAUDE_ROUND else (0.18, 0.12, 0.10)   # bevel: torso, crest, side bumps
-    parts = [rbox((0, 0, 0.52), (1.15, 0.68, 0.72), rb[0], 4 if CLAUDE_ROUND else 3),   # main wide torso
-             rbox((0, 0, 0.86), (0.46, 0.56, 0.32), rb[1], 3)]          # short flat crest
-    for x in (-0.54, 0.54):                                            # side bumps
-        for z in (0.66, 0.36):
-            parts.append(rbox((x, 0, z), (0.30, 0.56, 0.26), rb[2], 3))
+    if CLAUDE_STYLE == "star":
+        # plump star/cloud: central sphere + prominent top lobe + 2 upper-side + 2 lower-side lobes,
+        # ~1.1 : 1 width to height (feet included)
+        parts = [ico((0, 0, 0.58), 0.50, sub=3, scale=(1.0, 0.80, 0.96)),        # central body
+                 ico((0, -0.02, 1.02), 0.25, sub=3, scale=(1.0, 0.82, 0.92))]    # top lobe
+        for x in (-1, 1):
+            parts.append(ico((0.46 * x, -0.01, 0.76), 0.24, sub=3, scale=(1.0, 0.80, 0.95)))   # upper side lobes
+            parts.append(ico((0.43 * x, -0.01, 0.36), 0.22, sub=3, scale=(1.0, 0.80, 0.95)))   # lower side lobes
+    else:
+        rb = (0.30, 0.155, 0.125) if CLAUDE_ROUND else (0.18, 0.12, 0.10)   # bevel: torso, crest, side bumps
+        parts = [rbox((0, 0, 0.52), (1.15, 0.68, 0.72), rb[0], 4 if CLAUDE_ROUND else 3),   # main wide torso
+                 rbox((0, 0, 0.86), (0.46, 0.56, 0.32), rb[1], 3)]          # short flat crest
+        for x in (-0.54, 0.54):                                            # side bumps
+            for z in (0.66, 0.36):
+                parts.append(rbox((x, 0, z), (0.30, 0.56, 0.26), rb[2], 3))
     me = bpy.data.meshes.new("Claude_Parts")
     bm = bmesh.new()
     for build in parts:
@@ -830,7 +841,7 @@ def build_claude_mascot(C, parent):
     rm.mode, rm.voxel_size = "VOXEL", CLAUDE_VOXEL
     if hasattr(rm, "use_smooth_shade"):
         rm.use_smooth_shade = False
-    if CLAUDE_ROUND:                               # soften the fused lobes before faceting
+    if CLAUDE_ROUND or CLAUDE_STYLE == "star":     # soften the fused lobes before faceting
         sm = tmp.modifiers.new("Soften", "SMOOTH")
         sm.factor, sm.iterations = 0.6, 6
     fused = _evaluated_mesh(tmp)
@@ -854,8 +865,12 @@ def build_claude_mascot(C, parent):
     bpy.data.meshes.remove(fused)
 
     # 3. Tucked stubby feet: beveled low-poly cubes under the bottom edge
-    feet_parts = [rbox((x, -0.04, 0.11), (0.28, 0.38, 0.18), 0.06, 2) for x in (-0.28, 0.28)]
-    foot_bottom = 0.11 - 0.09
+    if CLAUDE_STYLE == "star":                     # two round stubby feet
+        feet_parts = [ico((x, -0.05, 0.10), 0.15, sub=1, scale=(1.0, 1.05, 0.80)) for x in (-0.24, 0.24)]
+        foot_bottom = 0.10 - 0.15 * 0.80
+    else:
+        feet_parts = [rbox((x, -0.04, 0.11), (0.28, 0.38, 0.18), 0.06, 2) for x in (-0.28, 0.28)]
+        foot_bottom = 0.11 - 0.09
 
     # Scale to desk size (by width); origin (0, 0, 0) at the bottom of the feet
     width = max(v.co.x for v in body_me.vertices) - min(v.co.x for v in body_me.vertices)
@@ -880,7 +895,7 @@ def build_claude_mascot(C, parent):
                                 [tuple(p.vertices) for p in body_me.polygons])
     eye_parts = []
     ew, ed, eh = 0.08 * k, 0.05 * k, 0.24 * k
-    ez = (0.52 - foot_bottom) * k
+    ez = ((0.60 if CLAUDE_STYLE == "star" else 0.52) - foot_bottom) * k
     for ex in (-0.18 * k, 0.18 * k):
         hits = [tree.ray_cast(Vector((ex + dx, -1.0, ez + dz)), Vector((0, 1, 0)))[0]
                 for dx in (-ew / 2, 0, ew / 2) for dz in (-eh / 2, 0, eh / 2)]

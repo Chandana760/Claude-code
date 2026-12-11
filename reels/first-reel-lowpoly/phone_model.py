@@ -98,7 +98,10 @@ def build_phone(name="Phone", size=(0.074, 0.009, 0.152), color=(0.012, 0.012, 0
     return ob
 
 
-MITTEN_RADII = (0.0275, 0.0225, 0.0325)      # 0.055 x 0.045 x 0.065 smooth rounded mitten (both hands identical)
+import os as _os
+_MS = float(_os.environ.get("MITTEN_SCALE", 1.0))           # episode can shrink both hands together (SET_ENV)
+MITTEN_RADII = tuple(r * _MS for r in (0.0275, 0.0225, 0.0325))   # 0.055 x 0.045 x 0.065 at scale 1 (both hands identical)
+MITTEN_TUCK = _os.environ.get("MITTEN_TUCK", "0") == "1"      # phone hand hides behind the phone, a sliver shows at the edge
 
 
 def mitten_mesh(name, color):
@@ -161,6 +164,8 @@ def build_phone_slate(name="Phone", size=(0.075, 0.012, 0.145), color=(0.0129, 0
         bmesh.ops.bevel(hb, geom=es, offset=bev, segments=1, affect="EDGES", profile=0.5)
     # smooth plump mitten (0.055 x 0.045 x 0.065) wrapped round the lower-left edge, no flat faces
     pc = (x0 + 0.004, 0.0, zb + 0.040)
+    if MITTEN_TUCK:                     # behind the phone (her side, +Y); only its left edge peeks past the phone's edge
+        pc = (x0 + MITTEN_RADII[0] * 0.05, T / 2 + MITTEN_RADII[1] * 0.45, zb + 0.035)
     blob(1.0, MITTEN_RADII, pc)
     hb.to_mesh(hm); hb.free()
     for p in hm.polygons:
@@ -168,5 +173,5 @@ def build_phone_slate(name="Phone", size=(0.075, 0.012, 0.145), color=(0.0129, 0
     hm.materials.append(skin)
     hand = bpy.data.objects.new("PhoneHand", hm); bpy.context.scene.collection.objects.link(hand)
     hand.parent = ob
-    wrist = (pc[0] - 0.014, 0.0, pc[2] - 0.016)                             # sleeve cuff meets the palm from the bottom-left
+    wrist = (pc[0] - 0.014, 0.0, pc[2] - 0.016) if not MITTEN_TUCK else (pc[0] - 0.030, pc[1], pc[2] - 0.020)                             # sleeve cuff meets the palm from the bottom-left
     return ob, wrist

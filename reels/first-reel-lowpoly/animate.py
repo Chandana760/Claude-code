@@ -412,6 +412,7 @@ def add_arm_poses():
             ob.parent = root_
             c, d = Vector(r[:3]), Vector(r[3:])
             d.z = 0.0
+            c += d.normalized() * float(bpy.context.scene.get("mitten_push", 0.0))   # small hands peek out of the cuffs
             ob.matrix_parent_inverse = Matrix.Identity(4)
             ob.matrix_basis = Matrix.Translation(c) @ d.normalized().to_track_quat("Z", "Y").to_matrix().to_4x4()
     if bpy.context.scene.get("chin_style") == "cheek":
@@ -1266,7 +1267,7 @@ def animate():
             pointer.scale = (1.0, 1.0, POINTER_S[f])
             pointer.keyframe_insert("scale", frame=f)
         base_loc = root_loc
-        if SHOT_AT.get(f) in shot_pos and not static_rig:   # cheated position for one shot (e.g. in front of the keyboard)
+        if SHOT_AT.get(f) in shot_pos and (not static_rig or bpy.context.scene.get("static_shot_pos")):   # cheated position for one shot
             px, py = shot_pos[SHOT_AT[f]]
             base_loc = Vector((px, py, root_loc.z))
         root.location = base_loc + Vector((jx, jy, 0.0))
