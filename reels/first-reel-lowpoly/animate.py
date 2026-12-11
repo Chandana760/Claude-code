@@ -398,7 +398,7 @@ def add_arm_poses():
             lo = bpy.data.objects.new("PhoneGlow", ld)
             bpy.context.scene.collection.objects.link(lo)
             lo.parent = ph_ob
-            lo.location = (0.0, 0.05, 0.02)        # just in front of the screen side (+Y), toward her face
+            lo.location = tuple(bpy.context.scene.get("phone_glow_loc", (0.0, 0.05, 0.02)))   # in front of the screen side (+Y), toward her face
             lo.hide_render = True
     if bpy.context.scene.get("mitten_hands") and bpy.context.scene.get("hand_rest"):
         # both hands become the same smooth rounded mitten as the one on the phone; her own fists hide

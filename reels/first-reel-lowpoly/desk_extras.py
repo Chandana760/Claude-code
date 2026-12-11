@@ -1017,7 +1017,7 @@ def extra_cams(mod):
             sc["phone_reach"] = float(mod.PHONE_REACH)
         if getattr(mod, "PHONE_HAND_SCALE", None):
             sc["phone_hand_scale"] = float(mod.PHONE_HAND_SCALE)
-        for k in ("PHONE_OFFSET", "PHONE_ROT", "PHONE_COLOR", "PHONE_SIZE", "PHONE_GLOW"):
+        for k in ("PHONE_OFFSET", "PHONE_ROT", "PHONE_COLOR", "PHONE_SIZE", "PHONE_GLOW", "PHONE_GLOW_LOC"):
             if getattr(mod, k, None):
                 sc[k.lower()] = list(getattr(mod, k))
     if getattr(mod, "CHEEK_TARGET", None):
