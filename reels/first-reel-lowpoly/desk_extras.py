@@ -1002,6 +1002,7 @@ def extra_cams(mod):
         if getattr(mod, "STATIC_RIG", False):
             sc["static_rig"] = True
             sc["pupil_phone_dz"] = float(getattr(mod, "PUPIL_PHONE_DZ", 0.0))
+            sc["pupil_phone_dx"] = float(getattr(mod, "PUPIL_PHONE_DX", 0.0))
             sc["brow_phone_dz"] = float(getattr(mod, "BROW_PHONE_DZ", 0.0))
             sc["head_phone_pitch"] = float(getattr(mod, "HEAD_PHONE_PITCH", 0.0))
             sc["head_yaw"] = float(getattr(mod, "HEAD_YAW", 0.0))

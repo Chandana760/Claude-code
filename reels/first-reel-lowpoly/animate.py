@@ -1173,7 +1173,8 @@ def animate():
         pg = [p + (c - p) * a for p, c in zip(_look(pupil_line, li - 1, 2), _look(pupil_line, li, 2))]
         gaze = Matrix.Rotation(pg[0], 3, "Z") @ Matrix.Rotation(-pg[1], 3, "X")   # eyeball-style: (yaw right, up)
         if static_rig:                                 # head locked straight; pupils only drop while she reads the phone
-            pupils.location = pupil_base + Vector((0.0, 0.0, pupil_phone_dz if f < phone_until else 0.0))
+            pupils.location = pupil_base + (Vector((float(bpy.context.scene.get("pupil_phone_dx", 0.0)), 0.0, pupil_phone_dz))
+                                            if f < phone_until else Vector())   # eyes on the phone, level after
             pupils.rotation_euler = (0.0, 0.0, 0.0)
             head.rotation_euler = (math.radians(float(bpy.context.scene.get("head_phone_pitch", 0.0))) if f < phone_until else 0.0, 0.0,
                                  math.radians(float(bpy.context.scene.get("head_yaw_phone", bpy.context.scene.get("head_yaw", 0.0)))
@@ -1272,7 +1273,7 @@ def animate():
             base_loc = Vector((px, py, root_loc.z))
         root.location = base_loc + Vector((jx, jy, 0.0))
         root.keyframe_insert("location", frame=f)
-        eyes.scale = (1.0, 1.0, eye_z)
+        eyes.scale = (1.0, 1.0, eye_z * float(getattr(mod, "MASCOT_EYE_Z", 1.0)))   # episode can make the eye bars taller
         eyes.keyframe_insert("scale", index=2, frame=f)
         if sq_key is not None:                         # squint also widens each bar about its own centre
             sq_key.value = clamp((1 - eye_z) / max(1e-6, 1 - float(bpy.context.scene.get("squint_z", 0.30))))
