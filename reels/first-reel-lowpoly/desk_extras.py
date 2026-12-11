@@ -151,7 +151,6 @@ def draw_dash_ref():
     d.rectangle((int(W * 0.55), int(H * 0.42), int(W * 0.92), int(H * 0.50)), fill=(116, 156, 226))
     d.rectangle((int(W * 0.06), int(H * 0.62), int(W * 0.50), int(H * 0.72)), fill=(215, 218, 228))
     d.rectangle((int(W * 0.06), int(H * 0.78), int(W * 0.30), int(H * 0.86)), fill=(215, 218, 228))
-    d.rectangle((0, int(H * 0.92), W, H), fill=(78, 92, 150))
     return im
 
 

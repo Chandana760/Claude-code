@@ -36,7 +36,7 @@ CAPTIONS = {}
 STABILITY = {}
 
 DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: each prop sits where the video has it
-  "Monitor":     ((-0.30, 0.02), 35, (1.05, 1.2, 1.32)),   # reference wide: right beside her, turned to face her, edge at her shoulder, top level with her hair
+  "Monitor":     ((-0.30, 0.02), 74, (1.05, 1.2, 1.32)),   # reference wide: right beside her, turned to face her, edge at her shoulder, top level with her hair
   "Keyboard":    ((0.31, -0.15), 0, 1.25),   # dark keyboard across her front, behind the mug
   "Mug":         ((0.252, -0.464), 0, (1.69, 1.69, 1.35)),     # white mug front-left of centre, handle to the right
   "StickyNotes": ((0.29, -0.53), 4, (1.85, 1.25, 1.0)),    # white notepad under/in front of the mug, yellow sticky on its right
@@ -51,7 +51,7 @@ SCREEN = [(0, 0.0, "dash_ref")]        # dim slate page, soft blue bars top righ
 SCREEN_GLOW = 1.4                      # dim screen with a soft glow (reference)
 MONITOR_LIGHT = (10.0, (0.55, 0.65, 1.0), (0.45, 0.45, 1.20))   # dim blue light from the screen toward her
 MUG_HANDLE_FIX = True                  # one-piece handle: no black spots where boxes overlapped
-MONITOR_SCREEN_DROP = 0.12             # shorter neck: screen sits low over its base, like the reference
+MONITOR_SCREEN_DROP = 0.08             # shorter neck: screen sits low over its base, like the reference
 RAIN_STRENGTH = 2.2                # subtle streaks: 60% dimmer
 RAIN_OPACITY = 0.4                 # and 60% fainter
 SKY_STOPS = [(0.0, (0.0060, 0.0042, 0.0200)), (1.0, (0.0200, 0.0110, 0.0480))]   # purple night sky through the glass
