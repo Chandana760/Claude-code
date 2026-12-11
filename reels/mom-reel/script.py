@@ -6,30 +6,30 @@ maya2 (D: tighter front close-up, phone put away)
 wide2 (end: wide that slowly pulls back, lunch on the desk)
 who, text with ElevenLabs v3 tags, shot, acting, start frame of its shot.
 Voices: each clip must be placed at its line's start frame (lines.json t = (frame-1)/24 + 0.2), not chained by pauses."""
-SCRIPT = [   # (who, text, shot, act, start frame of its shot) -- exact cuts from the reference timeline
+SCRIPT = [   # (who, text, shot, act, start frame of its shot) -- start frames = the reference video cuts (round(t*24)+1)
   ('M', "[amused, matter-of-fact, quiet] Claude. My mom thinks you're a person.", 'maya', 'flat', 1),   # 0
-  ('C', '[pause, curious] ...What did you tell her?', 'claude', 'bounce', 73),   # 1
-  ('M', '[flat, casual] That I work with Claude all night.', 'maya', 'flat', 121),   # 2
-  ('C', '[thoughtful, dry] That does sound like a person.', 'claude', 'bounce', 169),   # 3
-  ('M', "[deadpan, reading] She asked if you've eaten.", 'maya', 'flat', 217),   # 4
-  ('C', "[simple, honest] I haven't.", 'claude', 'bounce', 265),   # 5
-  ('M', '[deadpan, reading] She asked what your parents do.', 'maya', 'flat', 313),   # 6
-  ('C', "[hesitant, slow] ...It's complicated.", 'claude', 'squint', 361),   # 7 -- the only squint (REF shot 8)
-  ('M', "[flat, a little amused] She asked if you're single.", 'wide', 'flat', 409),   # 8
-  ('C', '[matter-of-fact] Technically there are millions of me.', 'claude', 'bounce', 457),   # 9
-  ('M', "[quick, flat] I'm not telling her that.", 'maya', 'flat', 505),   # 10
-  ('C', "[calm, gentle] Tell her I'm a computer program.", 'claude', 'bounce', 553),   # 11
-  ('M', '[flat] I did. [softer, quoting her mom] She said, "Still. Is he kind to you?"', 'maya', 'flat', 601),   # 12
-  ('C', '[pause, unsure, quiet] ...Am I?', 'claude', 'bounce', 721),   # 13
-  ('M', "[dry, teasing] You say I'm absolutely right forty times a day.", 'maya2', 'flat', 751),   # 14
-  ('C', "[careful, honest] That's not the same thing.", 'claude', 'bounce', 817),   # 15
-  ('M', "[softer] No. ...You asked if I'd slept.", 'maya2', 'flat', 865),   # 16
-  ('C', '[curious, hopeful] Had you?', 'claude', 'bounce', 937),   # 17
-  ('M', '[flat, deadpan] No.', 'maya2', 'flat', 961),   # 18
-  ('C', '[gentle, firm] Tell her I said sleep.', 'wide', 'bounce', 1009),   # 19
-  ('M', "[warm, casual] She's sending you food.", 'maya2', 'flat', 1033),   # 20
-  ('C', "[simple, gentle] I can't eat.", 'claude', 'bounce', 1057),   # 21
-  ('M', '[pleased, little smile] More for me.', 'wide2', 'flat', 1105),   # 22
+  ('C', '[pause, curious] ...What did you tell her?', 'claude', 'bounce', 95),   # 1
+  ('M', '[flat, casual] That I work with Claude all night.', 'maya', 'flat', 137),   # 2
+  ('C', '[thoughtful, dry] That does sound like a person.', 'claude', 'bounce', 187),   # 3
+  ('M', "[deadpan, reading] She asked if you've eaten.", 'maya', 'flat', 238),   # 4
+  ('C', "[simple, honest] I haven't.", 'claude', 'bounce', 283),   # 5
+  ('M', '[deadpan, reading] She asked what your parents do.', 'maya', 'flat', 311),   # 6
+  ('C', "[hesitant, slow] ...It's complicated.", 'claude', 'squint', 367),   # 7 -- the only squint (REF shot 8)
+  ('M', "[flat, a little amused] She asked if you're single.", 'wide', 'flat', 420),   # 8
+  ('C', '[matter-of-fact] Technically there are millions of me.', 'claude', 'bounce', 465),   # 9
+  ('M', "[quick, flat] I'm not telling her that.", 'maya', 'flat', 525),   # 10
+  ('C', "[calm, gentle] Tell her I'm a computer program.", 'claude', 'bounce', 569),   # 11
+  ('M', '[flat] I did. [softer, quoting her mom] She said, "Still. Is he kind to you?"', 'maya', 'flat', 618),   # 12
+  ('C', '[pause, unsure, quiet] ...Am I?', 'claude', 'bounce', 712),   # 13
+  ('M', "[dry, teasing] You say I'm absolutely right forty times a day.", 'maya2', 'flat', 770),   # 14
+  ('C', "[careful, honest] That's not the same thing.", 'claude', 'bounce', 847),   # 15
+  ('M', "[softer] No. ...You asked if I'd slept.", 'maya2', 'flat', 893),   # 16
+  ('C', '[curious, hopeful] Had you?', 'claude', 'bounce', 966),   # 17
+  ('M', '[flat, deadpan] No.', 'maya2', 'flat', 989),   # 18
+  ('C', '[gentle, firm] Tell her I said sleep.', 'wide', 'bounce', 1010),   # 19
+  ('M', "[warm, casual] She's sending you food.", 'maya2', 'flat', 1049),   # 20
+  ('C', "[simple, gentle] I can't eat.", 'claude', 'bounce', 1088),   # 21
+  ('M', '[pleased, little smile] More for me.', 'wide2', 'flat', 1119),   # 22
 ]
 SHOT_FRAMES = [r[4] for r in SCRIPT]   # each line's shot starts on this frame (24 fps, 1176 frames)
 CAPTIONS = {}
