@@ -18,10 +18,22 @@ CAPTION = lambda t: re.sub(r'\s+', ' ', re.sub(r'\[[^\]]*\]', '', t)).strip()
 os.makedirs('vo', exist_ok=True)
 
 
-def tts(i, who, text):
-    path = f'vo/{i:02d}_{who}.mp3'
+STAB = getattr(m, 'STABILITY', {})
+TAKES = getattr(m, 'TAKES', {})
+CAPS = getattr(m, 'CAPTIONS', {})
+
+
+def key(who, text, stab, take):
+    import hashlib
+    return hashlib.sha1(f'{who}|{text}|{stab}|{take}'.encode()).hexdigest()[:12]
+
+
+def tts(i, who, text, take=0):
+    """cached by (voice, exact text, stability, take): an unchanged line never spends credits again"""
+    stab = STAB.get(i, 0.5)
+    path = f'vo/{who}_{key(who, text, stab, take)}.mp3'
     if not os.path.exists(path):
-        body = json.dumps({'text': text, 'model_id': 'eleven_v3', 'voice_settings': {'stability': 0.5}}).encode()
+        body = json.dumps({'text': text, 'model_id': 'eleven_v3', 'voice_settings': {'stability': stab}}).encode()
         req = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{VOICES[who]}?output_format=mp3_44100_128',
                                      data=body, headers={'xi-api-key': 'proxy-injected', 'Content-Type': 'application/json'})
         open(path, 'wb').write(urllib.request.urlopen(req).read())
@@ -55,12 +67,45 @@ def load(path, tempo=1.0):
     return a
 
 
+def f0track(x, sr=16000):
+    out = []
+    for k in range(0, len(x) - 640, 160):
+        w = x[k:k + 640] - x[k:k + 640].mean()
+        if np.sqrt(np.mean(w ** 2)) < 0.02: out.append(0); continue
+        c = np.correlate(w, w, 'full')[639:]; lo, hi = sr // 500, sr // 75
+        j = lo + np.argmax(c[lo:hi]); out.append(sr / j if c[j] > 0.35 * c[0] else 0)
+    return np.array(out)
+
+
+# reference delivery (measured from the reference video): speech length and pitch contour in thirds (Hz)
+REF = {0: (2.71, (172, 205, 167)), 22: (0.61, (158, 229, 377))}
+
+
+def pick(i, paths):
+    """keep the take whose length and pitch movement are closest to the reference reading"""
+    dref, cref = REF[i]
+    best = None
+    for p in paths:
+        a = load(p)
+        x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'],
+                                         capture_output=True).stdout, np.float32)
+        f = f0track(x); idx = np.where(f > 0)[0]
+        cont = [np.median(f[t]) for t in np.array_split(idx, 3)] if len(idx) > 9 else [1, 1, 1]
+        shape = np.log(np.array(cont) / np.median(cont)) - np.log(np.array(cref) / np.median(cref))
+        score = abs(len(a) / SR - dref) / dref + 2.0 * np.sqrt(np.mean(shape ** 2))
+        print(f'   take {p}: {len(a)/SR:.2f}s contour {[round(c) for c in cont]} score {score:.2f}')
+        if best is None or score < best[0]: best = (score, p)
+    print('   picked', best[1])
+    return best[1]
+
+
 starts = [(r[4] - 1) / FPS for r in m.SCRIPT] + [TOTAL]
 mix = np.zeros(int(TOTAL * SR) + SR, np.float32)
 lines = []
 prev_end = 0.0
 for i, (who, text, shot, act, frame) in enumerate(m.SCRIPT):
-    path = tts(i, who, text)
+    paths = [tts(i, who, text, k) for k in range(TAKES.get(i, 1))]
+    path = pick(i, paths) if len(paths) > 1 else paths[0]
     t = max(starts[i] + LEAD, prev_end + 0.10)   # never on top of the previous voice
     slot = starts[i + 1] - GAP - t
     a = load(path)
@@ -76,7 +121,7 @@ for i, (who, text, shot, act, frame) in enumerate(m.SCRIPT):
     hop = SR // FPS
     env = np.array([np.sqrt(np.mean(a[j:j + hop] ** 2)) for j in range(0, len(a), hop)])
     env = np.clip(env / (env.max() or 1) * 1.25, 0, 1)
-    lines.append({'t': round(t, 3), 'd': round(d, 3), 'who': who, 'text': CAPTION(text), 'shot': shot, 'act': act,
+    lines.append({'t': round(t, 3), 'd': round(d, 3), 'who': who, 'text': CAPS.get(i, CAPTION(text)), 'shot': shot, 'act': act,
                   'env': [round(float(e), 3) for e in env]})
     flag = '  OVER' if d > slot + 0.01 else ''
     print(f'{i:2d} {who} t={t:6.2f} d={d:5.2f} slot={slot:5.2f} tempo={tempo:.2f}{flag}  {CAPTION(text)}')

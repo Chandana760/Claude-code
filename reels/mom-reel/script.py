@@ -7,33 +7,35 @@ wide2 (end: wide that slowly pulls back, lunch on the desk)
 who, text with ElevenLabs v3 tags, shot, acting, start frame of its shot.
 Voices: each clip must be placed at its line's start frame (lines.json t = (frame-1)/24 + 0.2), not chained by pauses."""
 SCRIPT = [   # (who, text, shot, act, start frame of its shot) -- start frames = the reference video cuts (round(t*24)+1)
-  ('M', "[amused, matter-of-fact, quiet] Claude, my mom actually thinks you're a person.", 'maya', 'flat', 1),   # 0
-  ('C', '[pause, curious] ...What did you tell her?', 'claude', 'bounce', 95),   # 1
+  ('M', "[amused] Claude, my mom actually thinks you're a person.", 'maya', 'flat', 1),   # 0
+  ('C', '[curious] What did you say?', 'claude', 'bounce', 95),   # 1
   ('M', '[flat, casual] That I work with Claude all night.', 'maya', 'flat', 137),   # 2
-  ('C', '[thoughtful, dry] That does sound like a person.', 'claude', 'bounce', 187),   # 3
+  ('C', '[dry, amused] Well, that does sound like a person.', 'claude', 'bounce', 187),   # 3
   ('M', "[deadpan, reading] She asked if you've eaten.", 'maya', 'flat', 238),   # 4
   ('C', "[simple, honest] I haven't.", 'claude', 'bounce', 283),   # 5
-  ('M', '[deadpan, reading] She asked what your parents do.', 'maya', 'flat', 311),   # 6
-  ('C', "[hesitant, slow] ...It's complicated.", 'claude', 'squint', 367),   # 7 -- the only squint (REF shot 8)
-  ('M', "[flat, a little amused] She asked if you're single.", 'wide', 'flat', 420),   # 8
+  ('M', '[deadpan, reading] She asked what your parents do for a living.', 'maya', 'flat', 311),   # 6
+  ('C', "[hesitant] That's a little complicated.", 'claude', 'squint', 367),   # 7 -- the only squint (REF shot 8)
+  ('M', "[flat, a little amused] She also asked if you're single.", 'wide', 'flat', 420),   # 8
   ('C', '[matter-of-fact] Technically there are millions of me.', 'claude', 'bounce', 465),   # 9
   ('M', "[quick, flat] I'm not telling her that.", 'maya', 'flat', 525),   # 10
-  ('C', "[calm, gentle] Tell her I'm a computer program.", 'claude', 'bounce', 569),   # 11
-  ('M', '[flat] I did. [softer, quoting her mom] She said, "Still. Is he kind to you?"', 'maya', 'flat', 618),   # 12
+  ('C', "[calm, gentle] Tell her I'm an AI.", 'claude', 'bounce', 569),   # 11
+  ('M', '[flat] I told her. [softer, quoting her mom] She said, "Still, is he nice to you?"', 'maya', 'flat', 618),   # 12
   ('C', '[pause, unsure, quiet] ...Am I?', 'claude', 'bounce', 712),   # 13
-  ('M', "[dry, teasing] You say I'm absolutely right forty times a day.", 'maya2', 'flat', 770),   # 14
-  ('C', "[careful, honest] That's not the same thing.", 'claude', 'bounce', 847),   # 15
-  ('M', "[softer] No. ...You asked if I'd slept.", 'maya2', 'flat', 893),   # 16
-  ('C', '[curious, hopeful] Had you?', 'claude', 'bounce', 966),   # 17
+  ('M', "[dry, teasing] You agree with me about forty times a day.", 'maya2', 'flat', 770),   # 14
+  ('C', "[careful, honest] That's not quite the same.", 'claude', 'bounce', 847),   # 15
+  ('M', "[softer] No, you did remind me to get some sleep.", 'maya2', 'flat', 893),   # 16
+  ('C', '[curious, hopeful] Did you?', 'claude', 'bounce', 966),   # 17
   ('M', '[flat, deadpan] No.', 'maya2', 'flat', 989),   # 18
-  ('C', '[gentle, firm] Tell her I said sleep.', 'wide', 'bounce', 1010),   # 19
-  ('M', "[warm, casual] She's sending you food.", 'maya2', 'flat', 1049),   # 20
-  ('C', "[simple, gentle] I can't eat.", 'claude', 'bounce', 1088),   # 21
-  ('M', '[pleased, little smile] More for me.', 'wide2', 'flat', 1119),   # 22
+  ('C', '[gentle, firm] Tell her I said to get some sleep.', 'wide', 'bounce', 1010),   # 19
+  ('M', "[warm, casual] She's sending you lunch tomorrow.", 'maya2', 'flat', 1049),   # 20
+  ('C', "[simple, gentle] I don't eat.", 'claude', 'bounce', 1088),   # 21
+  ('M', '[playful, delighted] More for me!', 'wide2', 'flat', 1119),   # 22
 ]
+# captions show the user's script exactly where a cached take's spoken text differs only in punctuation
+CAPTIONS = {9: "Technically, there are millions of me.", 13: "Am I?", 22: "More for me."}
+TAKES = {0: 4, 22: 4}          # a few takes; voices.py keeps the one closest to the reference delivery
+STABILITY = {0: 0.0, 22: 0.0}  # v3 "creative": more expressive for these two lines (reference)
 SHOT_FRAMES = [r[4] for r in SCRIPT]   # each line's shot starts on this frame (24 fps, 1176 frames)
-CAPTIONS = {}
-STABILITY = {}
 
 DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: each prop sits where the video has it
   "Monitor":     ((-0.30, 0.02), 74, (1.05, 1.2, 1.32)),   # reference wide: right beside her, turned to face her, edge at her shoulder, top level with her hair
@@ -112,7 +114,7 @@ SHOT_HIDE = {"Monitor": ["maya", "maya2"], "Mug": ["claude"], "BookStack": ["cla
 #   Cam_Human2 = Cam_Maya_Close (REF 4), Cam_Wide2 = Cam_End_Pullback (REF 6)
 CAMS = {
   "Cam_Wide":   ((0.45, -1.966, 1.58), (0.182, 0.30, 0.953), 30.5, 2.8),   # solved to the reference wide: her glasses at (490, 468)/720x1280, desk edge at 965
-  "Cam_Human":  ((0.45, -0.92, 1.38), (0.43, 0.30, 1.345), 44, 2.2),   # solved to REF shot 1: glasses ring 65-495 px, centre (280, 712); phone lower-left
+  "Cam_Human":  ((0.45, -0.92, 1.38), (0.43, 0.30, 1.37), 44, 2.2),   # solved to REF shot 1: glasses ring 65-495 px, centre (280, 712); phone lower-left
   "Cam_Mascot": ((0.58, -1.30, 0.81), (0.62, -0.40, 0.88), 55, 2.2),   # level with Claude's eyes (his face is not squashed from above); her shoulder soft behind
 }
 EXTRA_CAMS = {                      # (loc, target, lens, fstop, focus distance)
