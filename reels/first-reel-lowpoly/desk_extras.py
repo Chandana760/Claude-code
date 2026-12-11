@@ -335,12 +335,13 @@ def rain(mod, ep_dir, last_frame):
     S = 1024
     im = Image.new("L", (S, S), 0)
     d = ImageDraw.Draw(im)
-    for _ in range(170):                              # thin falling streaks (tileable vertically)
+    n, l0, l1, w = getattr(mod, "RAIN_STREAKS", (170, 40, 120, 2))   # count, length range (px), width
+    for _ in range(n):                                # thin falling streaks (tileable vertically)
         x, y = rnd.uniform(0, S), rnd.uniform(0, S)
-        ln = rnd.uniform(40, 120)
+        ln = rnd.uniform(l0, l1)
         a = int(rnd.uniform(70, 190))
         for dy in (0, -S, S):
-            d.line((x, y + dy, x + ln * 0.03, y + ln + dy), fill=a, width=2)
+            d.line((x, y + dy, x + ln * 0.03, y + ln + dy), fill=a, width=w)
     im.save(path)
     WY = 1.35
     me = bpy.data.meshes.new("Rain")

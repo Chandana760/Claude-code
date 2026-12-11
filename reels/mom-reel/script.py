@@ -54,8 +54,9 @@ SCREEN_GLOW = 1.4                      # dim screen with a soft glow (reference)
 MONITOR_LIGHT = (10.0, (0.55, 0.65, 1.0), (0.45, 0.45, 1.20))   # dim blue light from the screen toward her
 MUG_HANDLE_FIX = True                  # one-piece handle: no black spots where boxes overlapped
 MONITOR_SCREEN_DROP = 0.08             # shorter neck: screen sits low over its base, like the reference
-RAIN_STRENGTH = 2.2                # subtle streaks: 60% dimmer
-RAIN_OPACITY = 0.4                 # and 60% fainter
+RAIN_STRENGTH = 3.0                # clearly visible white streaks falling past the window (reference)
+RAIN_OPACITY = 0.9
+RAIN_STREAKS = (85, 90, 200, 3)    # fewer, longer, thicker streaks like the reference
 SKY_STOPS = [(0.0, (0.0060, 0.0042, 0.0200)), (1.0, (0.0200, 0.0110, 0.0480))]   # purple night sky through the glass
 LIGHT_SET = {"Key_DeskWarm": (120, (1.15, -1.7, 2.2), (0.45, 0.25, 1.25)),   # soft warm-white key from front-right, above the camera
              "Key_MayaWarm": (55, (-0.45, -1.3, 1.75), (0.45, 0.25, 1.25)),  # neutral fill from front-left: no dark side on her face
