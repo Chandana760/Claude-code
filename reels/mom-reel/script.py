@@ -7,7 +7,7 @@ wide2 (end: wide that slowly pulls back, lunch on the desk)
 who, text with ElevenLabs v3 tags, shot, acting, start frame of its shot.
 Voices: each clip must be placed at its line's start frame (lines.json t = (frame-1)/24 + 0.2), not chained by pauses."""
 SCRIPT = [   # (who, text, shot, act, start frame of its shot) -- start frames = the reference video cuts (round(t*24)+1)
-  ('M', "[amused, matter-of-fact, quiet] Claude. My mom thinks you're a person.", 'maya', 'flat', 1),   # 0
+  ('M', "[amused, matter-of-fact, quiet] Claude, my mom actually thinks you're a person.", 'maya', 'flat', 1),   # 0
   ('C', '[pause, curious] ...What did you tell her?', 'claude', 'bounce', 95),   # 1
   ('M', '[flat, casual] That I work with Claude all night.', 'maya', 'flat', 137),   # 2
   ('C', '[thoughtful, dry] That does sound like a person.', 'claude', 'bounce', 187),   # 3
@@ -36,7 +36,7 @@ CAPTIONS = {}
 STABILITY = {}
 
 DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: each prop sits where the video has it
-  "Monitor":     ((-0.24, -0.40), 52, (1.2, 1.2, 1.3)),   # big screen at the left edge, angled toward her and the camera
+  "Monitor":     ((-0.16, -0.12), 42, (1.1, 1.1, 1.1)),   # neat: on the desk beside her right shoulder, stand behind the keyboard row, angled to her
   "Keyboard":    ((0.27, -0.29), 0, 1.25),   # dark keyboard across her front, behind the mug
   "Mug":         ((0.252, -0.464), 0, (1.69, 1.69, 1.35)),     # white mug front-left of centre, handle to the right
   "StickyNotes": ((0.29, -0.53), 4, (1.85, 1.25, 1.0)),    # white notepad under/in front of the mug, yellow sticky on its right
@@ -66,7 +66,7 @@ PROP_COLORS = {"M_Char_Outfit": (0.45, 0.25, 0.66), "M_Char_Tee": (0.040, 0.036,
                "M_MonitorPlastic": (0.012, 0.012, 0.014)}   # solid dark charcoal monitor casing
 DESK_HIDE = ["DeskLamp", "Window_Frame"]   # no lamp; deep box frame replaced by thin glass-wall bars (reference)           # no lamp on the desk (reference)
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
-PHONE_TARGET = (-0.13, -0.40, 1.02)     # fist on her chest, just left of and behind the phone
+PHONE_TARGET = (-0.13, -0.40, 0.99)     # fist on her chest, just left of and behind the phone
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
 PHONE_OFFSET = (0.045, 0.03, 0.05)   # phone centred on her chest (x 0.46), top edge just below her chin
 PHONE_ROT = (-12, 0, -15)               # 12 deg back, 15 deg turned in toward her face
@@ -79,8 +79,8 @@ HEAD_YAW_PHONE = -4                    # face turned a little toward the phone i
 HEAD_YAW = 8                           # frames 751+: nets ~6 deg right toward Claude, level
 SET_ENV = {"HUMAN_ROT_Z": -2}   # her own look and the original boxy Claude; body square to the camera like the reference
 STATIC_RIG = True                      # head locked straight, Claude grounded and still (no hops)
-PUPIL_PHONE_DZ = -0.042                # eyes clearly down on the phone screen
-PUPIL_PHONE_DX = -0.016                # ...and toward screen-left, where the phone is
+PUPIL_PHONE_DZ = -0.060                # eyes on the phone screen (bottom of the glasses)
+PUPIL_PHONE_DX = -0.022                # ...toward the phone in her right hand (screen-left)
 PHONE_GLOW = (0.72, 0.86, 1.0, 0.25)   # #DDEEFF screen glow on her chin and glasses, low power
 DESK_EXTEND_LEFT = 0.25            # desk reaches further left (-X) for the monitor
 PHONE_UNTIL = 14
@@ -106,8 +106,8 @@ SHOT_HIDE = {"Monitor": ["maya", "maya2"], "Mug": ["claude"], "BookStack": ["cla
 #   Cam_Human2 = Cam_Maya_Close (REF 4), Cam_Wide2 = Cam_End_Pullback (REF 6)
 CAMS = {
   "Cam_Wide":   ((0.45, -1.966, 1.58), (0.182, 0.30, 0.953), 30.5, 2.8),   # solved to the reference wide: her glasses at (490, 468)/720x1280, desk edge at 965
-  "Cam_Human":  ((0.533, -0.92, 1.407), (0.532, 0.30, 1.407), 40, 2.2),   # solved to REF shot 1: glasses ring 65-495 px, centre (280, 712); phone lower-left
-  "Cam_Mascot": ((0.50, -1.55, 1.25), (0.617, -0.40, 1.0), 55, 2.2),   # solved to REF shot 2: Claude ~470 px wide centred, feet ~1110, her chest soft upper-left, face cut at the top
+  "Cam_Human":  ((0.52, -0.92, 1.38), (0.50, 0.30, 1.30), 40, 2.2),   # solved to REF shot 1: glasses ring 65-495 px, centre (280, 712); phone lower-left
+  "Cam_Mascot": ((0.58, -1.30, 0.88), (0.62, -0.40, 0.95), 55, 2.2),   # level with Claude's eyes (his face is not squashed from above); her shoulder soft behind
 }
 EXTRA_CAMS = {                      # (loc, target, lens, fstop, focus distance)
   "Cam_Human2": ((0.462, -0.87, 1.398), (0.462, 0.30, 1.398), 40, 2.2, 1.12),   # solved to REF shot 15: glasses ring 125-575 px, centre (350, 680)
@@ -117,7 +117,6 @@ CAM_PATH = {22: (72, (0.45, -3.29, 2.17), (0.18, 0.30, 0.90), 39.5)}   # whole l
 SMILE_LINES = [22]                  # "More for me." with a smile
 BLINK_EVERY = 110                   # quick blinks, not too often
 SQUINT_X = 1.2                      # line 7 squint: each eye bar 1.2x wider
-MASCOT_EYE_Z = 1.5                  # Claude: tall eye bars like the reference (were small squares)
 SQUINT_Z = 0.45                     # shot 7 squint: eyes scale to 0.45 in Z
 CAM_RENAME = {"Cam_Human": "Cam_Maya_Phone", "Cam_Mascot": "Cam_Claude",
               "Cam_Human2": "Cam_Maya_Close", "Cam_Wide2": "Cam_End_Pullback"}   # Cam_Wide keeps its name
