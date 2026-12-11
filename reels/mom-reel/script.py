@@ -7,7 +7,7 @@ wide2 (end: wide that slowly pulls back, lunch on the desk)
 who, text with ElevenLabs v3 tags, shot, acting, start frame of its shot.
 Voices: each clip must be placed at its line's start frame (lines.json t = (frame-1)/24 + 0.2), not chained by pauses."""
 SCRIPT = [   # (who, text, shot, act, start frame of its shot) -- start frames = the reference video cuts (round(t*24)+1)
-  ('M', "[amused] Claude, my mom actually thinks you're a person.", 'maya', 'flat', 1),   # 0
+  ('M', "[amused, half laughing, in disbelief] Claude... my mom ACTUALLY thinks you're a person.", 'maya', 'flat', 1),   # 0
   ('C', '[curious] What did you say?', 'claude', 'bounce', 95),   # 1
   ('M', '[flat, casual] That I work with Claude all night.', 'maya', 'flat', 137),   # 2
   ('C', '[dry, amused] Well, that does sound like a person.', 'claude', 'bounce', 187),   # 3
@@ -21,18 +21,18 @@ SCRIPT = [   # (who, text, shot, act, start frame of its shot) -- start frames =
   ('C', "[calm, gentle] Tell her I'm an AI.", 'claude', 'bounce', 569),   # 11
   ('M', '[flat] I told her. [softer, quoting her mom] She said, "Still, is he nice to you?"', 'maya', 'flat', 618),   # 12
   ('C', '[pause, unsure, quiet] ...Am I?', 'claude', 'bounce', 712),   # 13
-  ('M', "[dry, teasing] You agree with me about forty times a day.", 'maya2', 'flat', 770),   # 14
-  ('C', "[careful, honest] That's not quite the same.", 'claude', 'bounce', 847),   # 15
-  ('M', "[softer] No, you did remind me to get some sleep.", 'maya2', 'flat', 893),   # 16
-  ('C', '[curious, hopeful] Did you?', 'claude', 'bounce', 966),   # 17
-  ('M', '[flat, deadpan] No.', 'maya2', 'flat', 989),   # 18
-  ('C', '[gentle, firm] Tell her I said to get some sleep.', 'wide', 'bounce', 1010),   # 19
-  ('M', "[warm, casual] She's sending you lunch tomorrow.", 'maya2', 'flat', 1049),   # 20
-  ('C', "[simple, gentle] I don't eat.", 'claude', 'bounce', 1088),   # 21
-  ('M', '[playful, delighted] More for me!', 'wide2', 'flat', 1119),   # 22
+  ('M', "[dry, teasing] You agree with me about forty times a day.", 'maya2', 'flat', 736),   # 14
+  ('C', "[careful, honest] That's not quite the same.", 'claude', 'bounce', 813),   # 15
+  ('M', "[softer] No, you did remind me to get some sleep.", 'maya2', 'flat', 859),   # 16
+  ('C', '[curious, hopeful] Did you?', 'claude', 'bounce', 932),   # 17
+  ('M', '[flat, deadpan] No.', 'maya2', 'flat', 955),   # 18
+  ('C', '[gentle, firm] Tell her I said to get some sleep.', 'wide', 'bounce', 976),   # 19
+  ('M', "[warm, casual] She's sending you lunch tomorrow.", 'maya2', 'flat', 1015),   # 20
+  ('C', "[simple, gentle] I don't eat.", 'claude', 'bounce', 1054),   # 21
+  ('M', '[playful, delighted] More for me!', 'wide2', 'flat', 1085),   # 22
 ]
 # captions show the user's script exactly where a cached take's spoken text differs only in punctuation
-CAPTIONS = {9: "Technically, there are millions of me.", 13: "Am I?", 22: "More for me."}
+CAPTIONS = {0: "Claude, my mom actually thinks you're a person.", 9: "Technically, there are millions of me.", 13: "Am I?", 22: "More for me."}
 TAKES = {0: 4, 22: 4}          # a few takes; voices.py keeps the one closest to the reference delivery
 STABILITY = {0: 0.0, 22: 0.0}  # v3 "creative": more expressive for these two lines (reference)
 SHOT_FRAMES = [r[4] for r in SCRIPT]   # each line's shot starts on this frame (24 fps, 1176 frames)
