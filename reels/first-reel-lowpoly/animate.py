@@ -297,8 +297,9 @@ def add_arm_poses():
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from phone_model import build_phone_slate
         sc_ = bpy.context.scene
+        pm = tuple(sc_.get("phone_material", (0.4, 0.35)))       # (metallic, roughness)
         slate, wrist_local = build_phone_slate("Phone", tuple(sc_["phone_size"]), tuple(sc_["phone_color"]),
-                                               tuple(sc_.get("phone_hand_color", (0.888, 0.479, 0.330))))
+                                               tuple(sc_.get("phone_hand_color", (0.888, 0.479, 0.330))), pm[0], pm[1])
         slate.matrix_world = Matrix.LocRotScale(Vector(sc_["phone_pos"]),
                                                 Euler([math.radians(a) for a in sc_.get("phone_rot", (0, 0, 0))]), None)
         bpy.context.view_layer.update()
@@ -333,6 +334,37 @@ def add_arm_poses():
         hand = E + (Vector(phone_t) - E).normalized() * (H - E).length * rk
         if slate is not None:
             ph_ob = slate
+            # close the sleeve: a lavender cap over the cuff opening and a short wrist from the cuff to the palm
+            sk = body.data.shape_keys.key_blocks["Arm_Phone"]
+            cos = [sk.data[i].co for i in pf]
+            proj = [(c - E).dot(ua) for c in cos]
+            pmax = max(proj)
+            ring = [c for c, pr in zip(cos, proj) if pr > pmax - 0.03]
+            cuff = sum(ring, Vector()) / len(ring)
+            rad = max((c - cuff - ua * (c - cuff).dot(ua)).length for c in ring)
+            import bmesh as _bm2
+            hm = bpy.data.objects["PhoneHand"].data
+            hb = _bm2.new(); hb.from_mesh(hm)
+            to_ph = ph_ob.matrix_world.inverted() @ body.matrix_world
+            rot = ua.to_track_quat("Z", "Y").to_matrix().to_4x4()
+            capm = Matrix.Translation(cuff + ua * 0.002) @ rot
+            res = _bm2.ops.create_circle(hb, cap_ends=True, segments=12, radius=rad * 1.02)
+            _bm2.ops.transform(hb, matrix=to_ph @ capm, verts=res["verts"])
+            outfit = body.data.materials[0]
+            if outfit.name not in [m.name for m in hm.materials]:
+                hm.materials.append(outfit)
+            oi = [m.name for m in hm.materials].index(outfit.name)
+            for f_ in {f_ for v in res["verts"] for f_ in v.link_faces}:
+                f_.material_index = oi
+            wr = Vector(phone_t)
+            ln = max((wr - cuff).length, 0.01)
+            wres = _bm2.ops.create_cone(hb, cap_ends=True, segments=8, radius1=rad * 0.55, radius2=rad * 0.5, depth=ln + 0.02)
+            wd = (wr - cuff).normalized()
+            wm = Matrix.Translation((cuff + wr) / 2) @ wd.to_track_quat("Z", "Y").to_matrix().to_4x4()
+            _bm2.ops.transform(hb, matrix=to_ph @ wm, verts=wres["verts"])
+            hb.to_mesh(hm); hb.free()
+            for p_ in hm.polygons:
+                p_.use_smooth = False
         else:
             po = bpy.context.scene.get("phone_offset", (0.0, 0.0, 0.06))
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -1061,6 +1093,8 @@ def animate():
         if dot_eyes:
             pupils.scale = (1.0, 1.0, 1.0 - 0.85 * clamp(lid))
             pupils.keyframe_insert("scale", index=2, frame=f)
+        if static_rig and f < phone_until:
+            brow_dz += float(bpy.context.scene.get("brow_phone_dz", 0.0))
         brows.location = brow_base + Vector((0, 0, brow_dz))
         brows.keyframe_insert("location", index=2, frame=f)
         # resting pose like the reference: head turned a little and tipped down

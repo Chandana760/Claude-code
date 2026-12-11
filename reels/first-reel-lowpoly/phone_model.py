@@ -99,7 +99,7 @@ def build_phone(name="Phone", size=(0.074, 0.009, 0.152), color=(0.012, 0.012, 0
 
 
 def build_phone_slate(name="Phone", size=(0.075, 0.012, 0.145), color=(0.0129, 0.0144, 0.0176),
-                      hand_color=(0.888, 0.479, 0.330)):
+                      hand_color=(0.888, 0.479, 0.330), metal=0.4, rough=0.35):
     """Low-poly phone: a box with a Bevel modifier (0.004, 2 segments), charcoal-slate back
     (roughness 0.35, metallic 0.4) so its bevelled edges catch a rim highlight, a dark screen on +Y
     (toward her), plus a small flat-shaded hand holding its lower-left edge: a rounded palm behind
@@ -107,8 +107,8 @@ def build_phone_slate(name="Phone", size=(0.075, 0.012, 0.145), color=(0.0129, 0
     W, T, H = size
     back = bpy.data.materials.new("M_PhoneSlate"); back.use_nodes = True
     bs = back.node_tree.nodes["Principled BSDF"]
-    bs.inputs["Base Color"].default_value = (*color, 1); bs.inputs["Roughness"].default_value = 0.35
-    bs.inputs["Metallic"].default_value = 0.4
+    bs.inputs["Base Color"].default_value = (*color, 1); bs.inputs["Roughness"].default_value = rough
+    bs.inputs["Metallic"].default_value = metal
     scr = _mat("M_PhoneSlateScreen", (0.01, 0.012, 0.02), 0.0, 0.08, (0.25, 0.35, 0.6), 0.5)
     me = bpy.data.meshes.new(name); bm = bmesh.new()
     res = bmesh.ops.create_cube(bm, size=1.0)
@@ -131,14 +131,17 @@ def build_phone_slate(name="Phone", size=(0.075, 0.012, 0.145), color=(0.0129, 0
         for v in out["verts"]:
             v.co = Vector((v.co.x * sc[0] + c[0], v.co.y * sc[1] + c[1], v.co.z * sc[2] + c[2]))
     x0, zb = -W / 2, -H / 2
-    blob(0.024, (1.0, 0.85, 1.15), (x0 + 0.004, T / 2 + 0.010, zb + 0.020))      # palm cupping the lower-left corner
-    for dz in (0.024, 0.040):                                                   # two fingertips on the camera side
-        blob(0.0075, (1.0, 0.8, 1.0), (x0 + 0.009, -T / 2 - 0.004, zb + dz))
+    k = W / 0.075                                                               # hand grows with the phone
+    blob(0.032 * k, (0.75, 1.0, 1.1), (x0 - 0.002 * k, 0.0, zb + 0.030 * k))    # palm wrapped round the lower-left edge
+    th = bmesh.ops.create_icosphere(hb, subdivisions=1, radius=0.010 * k)       # thumb lying on the camera side
+    tm = (Matrix.Translation((x0 + 0.020 * k, -T / 2 - 0.004 * k, zb + 0.050 * k))
+          @ Matrix.Rotation(math.radians(-40), 4, "Y") @ Matrix.Diagonal((0.9, 0.6, 2.2, 1.0)))
+    bmesh.ops.transform(hb, matrix=tm, verts=th["verts"])
     hb.to_mesh(hm); hb.free()
     for p in hm.polygons:
         p.use_smooth = False                                                    # flat-shaded low poly
     hm.materials.append(skin)
     hand = bpy.data.objects.new("PhoneHand", hm); bpy.context.scene.collection.objects.link(hand)
     hand.parent = ob
-    wrist = (x0 - 0.006, T / 2 + 0.012, zb - 0.004)                             # sleeve cuff meets it from the bottom-left
+    wrist = (x0 - 0.010 * k, 0.004, zb + 0.004 * k)                             # sleeve cuff meets the palm from the bottom-left
     return ob, wrist

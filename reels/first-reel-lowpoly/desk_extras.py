@@ -111,6 +111,19 @@ def draw_dash():
     return im
 
 
+def draw_dash_soft():
+    """Soft UI page (reference wide): dark slate-blue #1E2634 with two calm horizontal code blocks,
+    periwinkle #8FA2C4 and pale grey #DCE3F0 (low emission set by SCREEN_GLOW)."""
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (W, H), (30, 38, 52))
+    d = ImageDraw.Draw(im)
+    peri, pale = (143, 162, 196), (220, 227, 240)
+    x0 = int(W * 0.08)
+    d.rounded_rectangle((x0, int(H * 0.16), int(W * 0.78), int(H * 0.40)), radius=int(H * 0.02), fill=peri)
+    d.rounded_rectangle((x0, int(H * 0.50), int(W * 0.62), int(H * 0.74)), radius=int(H * 0.02), fill=pale)
+    return im
+
+
 TERM_LINES = ["Transcript generated \u2014 162 segments, 12m 04s",
               "Feedback moments detected \u2014 14",
               "Screenshots extracted \u2014 14",
@@ -212,7 +225,7 @@ def screen_sequence(mod, ep_dir, lines, last_frame, fps):
                 cur, t0 = st, tt
         if cur == "site":
             key = ("site",)
-        elif cur in ("code", "dash"):
+        elif cur in ("code", "dash", "dash_soft"):
             key = (cur,)
         elif cur[0] == "account":
             key = tuple(cur)
@@ -228,6 +241,8 @@ def screen_sequence(mod, ep_dir, lines, last_frame, fps):
                 im = draw_code()
             elif key[0] == "dash":
                 im = draw_dash()
+            elif key[0] == "dash_soft":
+                im = draw_dash_soft()
             elif key[0] == "account":
                 im = draw_account(*key[1:])
             elif key[0] == "terminal":
@@ -963,12 +978,13 @@ def extra_cams(mod):
             sc["phone_hide_shots"] = list(mod.PHONE_HIDE_SHOTS)
         if getattr(mod, "PHONE_PLAIN", False):
             sc["phone_plain"] = True
-        for k in ("PHONE_POS", "PHONE_HAND_COLOR"):
+        for k in ("PHONE_POS", "PHONE_HAND_COLOR", "PHONE_MATERIAL"):
             if getattr(mod, k, None):
                 sc[k.lower()] = list(getattr(mod, k))
         if getattr(mod, "STATIC_RIG", False):
             sc["static_rig"] = True
             sc["pupil_phone_dz"] = float(getattr(mod, "PUPIL_PHONE_DZ", 0.0))
+            sc["brow_phone_dz"] = float(getattr(mod, "BROW_PHONE_DZ", 0.0))
         if getattr(mod, "PHONE_REACH", None):
             sc["phone_reach"] = float(mod.PHONE_REACH)
         if getattr(mod, "PHONE_HAND_SCALE", None):

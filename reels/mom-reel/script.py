@@ -36,19 +36,19 @@ CAPTIONS = {}
 STABILITY = {}
 
 DESK_LAYOUT = {
-  "Monitor":     ((-0.05, 0.08), 62, 0.90),     # far-left, angled in: its right part (blue/white bars) frames the left edge, window gap before her shoulder
+  "Monitor":     ((-0.08, 0.08), 62, 1.125),     # far-left, angled in: its right part (blue/white bars) frames the left edge, window gap before her shoulder
   "Keyboard":    ((0.30, -0.06), 0, None),      # dark keyboard in front of her, behind the mug
   "Mug":         ((0.26, -0.245), 180, None),   # white mug centre-front, handle to the left, on the notepad
   "StickyNotes": ((0.23, -0.235), None, None),  # white notepad under the mug, yellow sticky to its right
-  "Mascot_Root": ((0.64, -0.18), None, None),   # Claude just right of the mug, in front of her left hand (reference)
+  "Mascot_Root": ((0.72, -0.18), None, None),   # Claude just right of the mug, in front of her left hand (reference)
   "City_Near_Buildings":    ((0.0, 2.0), None, None),   # near city block pushed back ~2 m: no rooftop "box" behind her head,
   "City_Near_LightsBlue":   ((0.0, 2.0), None, None),   # it blurs into the night skyline instead (reference)
   "City_Near_LightsYellow": ((0.0, 2.0), None, None),
   }
 # Standard set look (purple window, lights, monitor, lamp, plant) is kept as is; only rain is added on the glass
 RAIN = True
-SCREEN = [(0, 0.0, "dash")]       # slate page with thick bright-blue bars and white blocks (reference)
-SCREEN_GLOW = 2.5
+SCREEN = [(0, 0.0, "dash_soft")]       # slate page with thick bright-blue bars and white blocks (reference)
+SCREEN_GLOW = 0.6
 RAIN_STRENGTH = 2.2                # subtle streaks: 60% dimmer
 RAIN_OPACITY = 0.4                 # and 60% fainter
 SKY_STOPS = [(0.0, (0.0060, 0.0042, 0.0200)), (1.0, (0.0200, 0.0110, 0.0480))]   # purple night sky through the glass
@@ -68,18 +68,19 @@ PHONE_OFFSET = (-0.015, -0.075, 0.025)   # phone centred on her chest (x 0.46), 
 PHONE_ROT = (-12, 0, -15)               # 12 deg back, 15 deg turned in toward her face
 PHONE_HAND_SCALE = 0.85                 # smaller fist, tucked behind the phone's left side
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
-PHONE_COLOR = (0.0129, 0.0144, 0.0176)   # #1E2024 charcoal-slate, roughness 0.35, metallic 0.4
-PHONE_SIZE = (0.075, 0.012, 0.145)
-PHONE_POS = (0.42, 0.13, 1.05)        # world: slightly left of her centre, in front of her chest, top just below her chin
+PHONE_COLOR = (0.0159, 0.0185, 0.0232)   # #22252A dark charcoal
+PHONE_SIZE = (0.14, 0.018, 0.25)
+PHONE_POS = (0.43, 0.12, 1.03)        # world: in front of her chest/collarbone, top edge just below her chin
+PHONE_MATERIAL = (0.3, 0.4)            # metallic, roughness
 PHONE_HAND_COLOR = (0.888, 0.479, 0.330)   # #F2B89B small flat-shaded hand on the lower-left edge
 STATIC_RIG = True                      # head locked straight, Claude grounded and still (no hops)
-PUPIL_PHONE_DZ = -0.012                # pupils drop 0.012 inside her eyes while she reads the phone
+PUPIL_PHONE_DZ = -0.025                # pupils drop 0.012 inside her eyes while she reads the phone
 PHONE_GLOW = (0.72, 0.86, 1.0, 0.25)   # #DDEEFF screen glow on her chin and glasses, low power
 DESK_EXTEND_LEFT = 0.25            # desk reaches further left (-X) for the monitor
 DESK_RAISE = 0.10                  # taller table: desk top at her lower chest (reference)
 TYPING = ((-0.06, -0.60, 0.96), (0.14, -0.58, 0.95))   # hands rest on the keyboard, not folded (reference)
 PHONE_UNTIL = 14
-PHONE_HIDE_SHOTS = ["claude"]        # Claude close-ups: phone away, her arm resting (reference)
+PHONE_HIDE_SHOTS = []        # Claude close-ups: phone away, her arm resting (reference)
 MASCOT_SHOT_POS = {}   # close-up cheat: Claude just in front of her left shoulder
 DESK_EXTEND_FRONT = 0.45           # deeper desk: room in front of Claude for the low close-up
 DESK_EXTEND_RIGHT = 0.40           # room right of Claude: no desk end in his low close-up
@@ -91,7 +92,7 @@ for i, hz in ((8, 0.05), (19, 0.12), (22, 0.12)):
 PUPIL_LINE = {i: ((0.0, -0.13) if i < 14 else (0.06, -0.04)) for i in range(23)}   # B: on the phone, A: slightly down to Claude/desk
 DESK_PROPS = {
   "DeskFront": ("panel", (0.075, -0.795, 0.396, 2.35, 0.792), 0),  # closed desk front: no legs or chair under it (reference)
-  "BookStack": ("books", (0.76, -0.12, 0.85, [(0.10, 0.09, 0.26), (0.80, 0.13, 0.08)]), -8),   # far right: dark blue-purple book under a coral-red one
+  "BookStack": ("books", (0.98, -0.08, 0.85, [(0.10, 0.09, 0.26), (0.80, 0.13, 0.08)]), -8),   # far right: dark blue-purple book under a coral-red one
   "GlassBars": ("glasswall", (0.0, 1.30, 0.0, (-1.05, -0.20, 0.85, 1.70), (1.95,), (-1.1, 1.1), (0.95, 2.75), 0.95), 0),   # thin black mullions
   "CityBokeh": ("bokeh", (0.0, 2.6, 0.0, 14, (-1.4, 2.0), (0.9, 2.5), [(1.0, 0.42, 0.054), (0.198, 0.138, 0.855)], 2.5), 0),   # #FFAE42 amber + #7B68EE lavender windows
 }
@@ -102,13 +103,13 @@ SHOT_HIDE = {"Monitor": ["maya", "maya2"], "Mug": ["claude"], "BookStack": ["cla
 CAMS = {
   "Cam_Wide":   ((0.42, -2.15, 1.27), (0.42, 0.30, 1.05), 44, 2.2),   # medium-wide ~40mm, her centre-right, window headroom
   "Cam_Human":  ((0.42, -0.66, 1.30), (0.40, 0.30, 1.24), 31, 2.2),   # tight chest-up, face + raised phone
-  "Cam_Mascot": ((0.40, -0.84, 0.975), (0.60, -0.18, 0.985), 36, 2.2),   # low, a little left: keyboard edge mid-left  # Claude lower-right; her shoulder/torso upper-left, face out of frame
+  "Cam_Mascot": ((0.48, -0.84, 0.975), (0.68, -0.18, 0.985), 36, 2.2),   # moved +0.08 with Claude: same framing   # low, a little left: keyboard edge mid-left  # Claude lower-right; her shoulder/torso upper-left, face out of frame
 }
 EXTRA_CAMS = {                      # (loc, target, lens, fstop, focus distance)
   "Cam_Human2": ((0.39, -0.65, 1.36), (0.39, 0.30, 1.33), 36, 2.2, 0.97),   # same framing as Cam_Maya_Phone
   "Cam_Wide2":  ((0.42, -2.15, 1.27), (0.42, 0.30, 1.05), 44, 2.2, 2.38),   # end: starts on the Cam_Wide framing
 }
-SHOT_XFORM = {"claude": {"StickyNotes": ((0.50, -0.40), None, None), "Keyboard": ((0.36, -0.12), None, None)}}   # close-up: note edge in the bottom-left (reference)
+SHOT_XFORM = {"claude": {"StickyNotes": ((0.58, -0.40), None, None), "Keyboard": ((0.44, -0.12), None, None)}}   # close-up: note edge in the bottom-left (reference)
 CAM_PATH = {22: (36, (0.42, -2.25, 1.29), (0.42, 0.30, 1.07), 35)}   # ~20% wider, stays close   # last 36 frames: pull back to ~30mm, more desk + window
 SMILE_LINES = [22]                  # "More for me." with a smile
 BLINK_EVERY = 70                    # Maya blinks about every 70 frames
