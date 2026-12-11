@@ -140,6 +140,20 @@ def draw_dash_bars():
     return im
 
 
+def draw_dash_ref():
+    """Reference wide (mom reel): dim slate page #3C4469 with a lighter header band, two soft blue bars at the
+    top right and two pale bars at the lower left. Drawn for SCREEN_GLOW about 1.0, so it reads as a dim screen."""
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (W, H), (60, 68, 105))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, W, int(H * 0.13)), fill=(75, 88, 141))
+    d.rectangle((int(W * 0.42), int(H * 0.26), int(W * 0.92), int(H * 0.36)), fill=(116, 156, 226))
+    d.rectangle((int(W * 0.55), int(H * 0.42), int(W * 0.92), int(H * 0.50)), fill=(116, 156, 226))
+    d.rectangle((int(W * 0.06), int(H * 0.62), int(W * 0.50), int(H * 0.72)), fill=(215, 218, 228))
+    d.rectangle((int(W * 0.06), int(H * 0.78), int(W * 0.30), int(H * 0.86)), fill=(215, 218, 228))
+    return im
+
+
 TERM_LINES = ["Transcript generated \u2014 162 segments, 12m 04s",
               "Feedback moments detected \u2014 14",
               "Screenshots extracted \u2014 14",
@@ -241,7 +255,7 @@ def screen_sequence(mod, ep_dir, lines, last_frame, fps):
                 cur, t0 = st, tt
         if cur == "site":
             key = ("site",)
-        elif cur in ("code", "dash", "dash_soft", "dash_bars"):
+        elif cur in ("code", "dash", "dash_soft", "dash_bars", "dash_ref"):
             key = (cur,)
         elif cur[0] == "account":
             key = tuple(cur)
@@ -261,6 +275,8 @@ def screen_sequence(mod, ep_dir, lines, last_frame, fps):
                 im = draw_dash_soft()
             elif key[0] == "dash_bars":
                 im = draw_dash_bars()
+            elif key[0] == "dash_ref":
+                im = draw_dash_ref()
             elif key[0] == "account":
                 im = draw_account(*key[1:])
             elif key[0] == "terminal":
@@ -880,6 +896,38 @@ def desk_layout(mod):
             ob = bpy.data.objects.get(name)
             if ob and ob.parent is None:
                 ob.location.z += dz
+    if getattr(mod, "MUG_HANDLE_FIX", False):                         # one clean C-shaped handle (no overlapping boxes)
+        import bmesh
+        mb = bpy.data.objects["Mug_Body"]
+        bm = bmesh.new(); bm.from_mesh(mb.data); bm.verts.ensure_lookup_table()
+        seen, islands = set(), []
+        for v in bm.verts:
+            if v in seen:
+                continue
+            isl, stack = [], [v]
+            while stack:
+                u = stack.pop()
+                if u in seen:
+                    continue
+                seen.add(u); isl.append(u)
+                stack.extend(e.other_vert(u) for e in u.link_edges)
+            islands.append(isl)
+        for isl in islands:
+            if len(isl) <= 8:
+                bmesh.ops.delete(bm, geom=isl, context="VERTS")
+        outline = [(0.040, 0.083), (0.073, 0.083), (0.073, 0.022), (0.040, 0.022),
+                   (0.040, 0.032), (0.063, 0.032), (0.063, 0.073), (0.040, 0.073)]
+        front = [bm.verts.new((x, -0.006, z)) for x, z in outline]
+        back = [bm.verts.new((x, 0.006, z)) for x, z in outline]
+        n = len(outline)
+        for q in ((0, 1, 6, 7), (1, 2, 5, 6), (2, 3, 4, 5)):        # C shape as three quads per side
+            bm.faces.new([front[i] for i in q])
+            bm.faces.new([back[i] for i in reversed(q)])
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new((front[j], front[i], back[i], back[j]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(mb.data); bm.free(); mb.data.update()
     if getattr(mod, "MONITOR_MODEL", None) == "reference":
         reference_monitor()
     for name, dz in getattr(mod, "DESK_DROP", {}).items():           # sink a prop's stand into the desk
