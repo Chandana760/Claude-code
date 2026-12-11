@@ -56,7 +56,7 @@ LIGHT_SET = {"Key_DeskWarm": (170, (1.15, -1.7, 2.2), (0.45, 0.25, 1.25)),   # s
              "Key_MayaWarm": (80, (-0.45, -1.3, 1.75), (0.45, 0.25, 1.25)),  # neutral fill from front-left: no dark side on her face
              "Practical_DeskLamp": (0, None, None),                       # no lamp on this desk, so no orange lamp glow
              "Rim_MascotWarm": (45, None, None)}                          # gentle rim on Claude, not an orange flare
-LIGHT_COLORS = {"Key_DeskWarm": (1.0, 0.66, 0.42), "Key_MayaWarm": (1.0, 0.82, 0.70)}   # reference: clean neutral light, not orange
+LIGHT_COLORS = {"Key_DeskWarm": (1.0, 0.90, 0.80), "Key_MayaWarm": (0.92, 0.94, 1.0)}   # reference: clean neutral light (soft warm-white key, cool-white fill), not orange
 LIGHT_SIZE = {"Key_DeskWarm": 2.2, "Key_MayaWarm": 1.6}    # big soft sources: soft natural shadows
 MASCOT_ROT_Z = -9                  # Claude faces the wide camera
 MASCOT_SHOT_ROT = {"claude": -6}   # close-up: Claude square to the camera (reference)
@@ -79,8 +79,8 @@ HEAD_YAW_PHONE = -4                    # face turned a little toward the phone i
 HEAD_YAW = 8                           # frames 751+: nets ~6 deg right toward Claude, level
 SET_ENV = {"HUMAN_ROT_Z": -2}   # her own look and the original boxy Claude; body square to the camera like the reference
 STATIC_RIG = True                      # head locked straight, Claude grounded and still (no hops)
-PUPIL_PHONE_DZ = -0.028                # eyes down on the phone screen
-PUPIL_PHONE_DX = -0.010                # ...and a little to screen-left, where the phone is
+PUPIL_PHONE_DZ = -0.042                # eyes clearly down on the phone screen
+PUPIL_PHONE_DX = -0.016                # ...and toward screen-left, where the phone is
 PHONE_GLOW = (0.72, 0.86, 1.0, 0.25)   # #DDEEFF screen glow on her chin and glasses, low power
 DESK_EXTEND_LEFT = 0.25            # desk reaches further left (-X) for the monitor
 PHONE_UNTIL = 14
@@ -122,4 +122,4 @@ SQUINT_Z = 0.45                     # shot 7 squint: eyes scale to 0.45 in Z
 CAM_RENAME = {"Cam_Human": "Cam_Maya_Phone", "Cam_Mascot": "Cam_Claude",
               "Cam_Human2": "Cam_Maya_Close", "Cam_Wide2": "Cam_End_Pullback"}   # Cam_Wide keeps its name
 
-EXPOSURE = -0.6                     # brighter, clean picture like the reference (set default was -1.4)
+EXPOSURE = -0.25                    # brighter, clean picture like the reference
