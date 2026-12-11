@@ -348,19 +348,33 @@ def add_arm_poses():
             to_ph = ph_ob.matrix_world.inverted() @ body.matrix_world
             rot = ua.to_track_quat("Z", "Y").to_matrix().to_4x4()
             capm = Matrix.Translation(cuff + ua * 0.002) @ rot
-            res = _bm2.ops.create_circle(hb, cap_ends=True, segments=12, radius=rad * 1.02)
-            _bm2.ops.transform(hb, matrix=to_ph @ capm, verts=res["verts"])
+            # taper the cuff snugly round the wrist (end ring drawn in toward the arm axis)
+            tap = 0.62
+            for i in pf:
+                c = sk.data[i].co
+                pr = (c - E).dot(ua)
+                w = max(0.0, min(1.0, (pr - (pmax - 0.07)) / 0.07))
+                if w > 0:
+                    ax = E + ua * pr + (cuff - E - ua * (cuff - E).dot(ua))
+                    sk.data[i].co = ax + (c - ax) * (1 - (1 - tap) * w * w)
+            rad *= tap
+            # rounded lavender dome closing the cuff (no flat cut, no hollow tube)
+            res = _bm2.ops.create_icosphere(hb, subdivisions=2, radius=1.0)
+            _bm2.ops.transform(hb, matrix=to_ph @ capm @ Matrix.Diagonal((rad * 1.02, rad * 1.02, rad * 0.45, 1.0)),
+                               verts=res["verts"])
             outfit = body.data.materials[0]
             if outfit.name not in [m.name for m in hm.materials]:
                 hm.materials.append(outfit)
             oi = [m.name for m in hm.materials].index(outfit.name)
             for f_ in {f_ for v in res["verts"] for f_ in v.link_faces}:
                 f_.material_index = oi
+            # smooth rounded wrist: an elongated icosphere from inside the cuff into the palm
             wr = Vector(phone_t)
             ln = max((wr - cuff).length, 0.01)
-            wres = _bm2.ops.create_cone(hb, cap_ends=True, segments=8, radius1=rad * 0.55, radius2=rad * 0.5, depth=ln + 0.02)
+            wres = _bm2.ops.create_icosphere(hb, subdivisions=2, radius=1.0)
             wd = (wr - cuff).normalized()
-            wm = Matrix.Translation((cuff + wr) / 2) @ wd.to_track_quat("Z", "Y").to_matrix().to_4x4()
+            wm = (Matrix.Translation((cuff + wr) / 2) @ wd.to_track_quat("Z", "Y").to_matrix().to_4x4()
+                  @ Matrix.Diagonal((rad * 0.62, rad * 0.55, ln / 2 + 0.02, 1.0)))
             _bm2.ops.transform(hb, matrix=to_ph @ wm, verts=wres["verts"])
             hb.to_mesh(hm); hb.free()
             for p_ in hm.polygons:
@@ -922,6 +936,26 @@ def animate():
     pose_off = tuple(bpy.context.scene.get("head_pose_offset", (0.0, 0.0, 0.0)))   # set-specific resting pose
     lid_base = float(bpy.context.scene.get("lid_base", 0.0))                       # tired: lids rest lower
     add_mouth_visemes()
+    if getattr(mod, "MOUTH_BOX", False):          # small clean rectangle mouth: thin line closed, little box when talking
+        _kb = bpy.data.objects["Human_Mouth"].data.shape_keys.key_blocks
+        _zc = sum(d.co.z for d in _kb["Closed"].data) / 8
+        def _box(name, hw, top, bot, rnd=0.0015, iw=None):
+            iw = iw if iw is not None else hw * 0.34
+            xs = (-hw, -iw, iw, hw)
+            for i, d in enumerate(_kb[name].data):
+                corner = i % 4 in (0, 3)
+                z = _zc + (top if i < 4 else -bot)
+                if corner:
+                    z += -rnd if i < 4 else rnd      # corners pulled in: softly rounded box
+                d.co.x, d.co.z = xs[i % 4], z
+        _box("Closed", 0.0125, 0.0018, 0.0018, 0.0)
+        _box("Talk_Open", 0.0105, 0.0035, 0.0085)
+        _box("Talk_Wide", 0.0135, 0.0025, 0.0055)
+        _box("Talk_O", 0.0075, 0.0040, 0.0090)
+        for d in _kb["Smile"].data:
+            d.co.x *= 0.62
+        for v, d in zip(bpy.data.objects["Human_Mouth"].data.vertices, _kb["Closed"].data):
+            v.co = d.co
     if bpy.context.scene.get("set") == "classroom" and os.path.exists(os.path.join(EP_DIR, "script.py")):
         import importlib.util                   # classroom episodes can opt into the hand-at-cheek pose
         _spec = importlib.util.spec_from_file_location("ep_arms", os.path.join(EP_DIR, "script.py"))
@@ -1111,7 +1145,7 @@ def animate():
         if static_rig:                                 # head locked straight; pupils only drop while she reads the phone
             pupils.location = pupil_base + Vector((0.0, 0.0, pupil_phone_dz if f < phone_until else 0.0))
             pupils.rotation_euler = (0.0, 0.0, 0.0)
-            head.rotation_euler = (0.0, 0.0, 0.0)
+            head.rotation_euler = (math.radians(float(bpy.context.scene.get("head_phone_pitch", 0.0))) if f < phone_until else 0.0, 0.0, 0.0)
         else:
             pupils.location = gaze @ pupil_base
             pupils.rotation_euler = gaze.to_euler()
@@ -1185,7 +1219,9 @@ def animate():
             for tt in board_times:
                 wb = max(wb, ease((t - tt + 0.55) / 0.35) * (1 - ease((t - tt - 1.3) / 0.45)))
             rz += math.radians(bturn) * wb
-        if SHOT_AT.get(f) in shot_turn and not static_rig:   # e.g. faces the monitor in the over-the-shoulder screen shot
+        if static_rig and SHOT_AT.get(f) in shot_turn:      # locked rig: exact facing per shot (straight at that camera)
+            rz = math.radians(shot_turn[SHOT_AT[f]])
+        elif SHOT_AT.get(f) in shot_turn and not static_rig:   # e.g. faces the monitor in the over-the-shoulder screen shot
             if getattr(mod, "MASCOT_SHOT_ROT_ABS", False):   # exact angle for that shot, no extra turns
                 rz, jr = math.radians(shot_turn[SHOT_AT[f]]), 0.0
             else:

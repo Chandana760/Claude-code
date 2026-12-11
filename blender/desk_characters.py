@@ -789,7 +789,8 @@ def hex_mat(name, hex_color, roughness, subsurface=0.0, specular=None):
 
 
 CLAUDE_WIDTH = 0.25           # metres on the desk, body width (it's wider than tall)
-CLAUDE_TARGET_FACES = 220     # COLLAPSE decimate target: bold, even facets
+CLAUDE_TARGET_FACES = int(os.environ.get("CLAUDE_FACES", 220))   # COLLAPSE decimate target: bold, even facets
+CLAUDE_ROUND = os.environ.get("CLAUDE_ROUND", "0") == "1"           # plumper, rounder lobes (episode opt-in)
 CLAUDE_VOXEL = 0.035          # voxel remesh that fuses the cubes into one solid
 
 
@@ -808,11 +809,12 @@ def build_claude_mascot(C, parent):
     eye_m = hex_mat("M_Claude_Eyes", "#080808", 0.9)
 
     # 1. Body parts: dimensions (X, Y, Z), centre, bevel width, 3 segments ----
-    parts = [rbox((0, 0, 0.52), (1.15, 0.68, 0.72), 0.18, 3),          # main wide torso
-             rbox((0, 0, 0.86), (0.46, 0.56, 0.32), 0.12, 3)]          # short flat crest
+    rb = (0.30, 0.155, 0.125) if CLAUDE_ROUND else (0.18, 0.12, 0.10)   # bevel: torso, crest, side bumps
+    parts = [rbox((0, 0, 0.52), (1.15, 0.68, 0.72), rb[0], 4 if CLAUDE_ROUND else 3),   # main wide torso
+             rbox((0, 0, 0.86), (0.46, 0.56, 0.32), rb[1], 3)]          # short flat crest
     for x in (-0.54, 0.54):                                            # side bumps
         for z in (0.66, 0.36):
-            parts.append(rbox((x, 0, z), (0.30, 0.56, 0.26), 0.10, 3))
+            parts.append(rbox((x, 0, z), (0.30, 0.56, 0.26), rb[2], 3))
     me = bpy.data.meshes.new("Claude_Parts")
     bm = bmesh.new()
     for build in parts:
@@ -828,8 +830,12 @@ def build_claude_mascot(C, parent):
     rm.mode, rm.voxel_size = "VOXEL", CLAUDE_VOXEL
     if hasattr(rm, "use_smooth_shade"):
         rm.use_smooth_shade = False
+    if CLAUDE_ROUND:                               # soften the fused lobes before faceting
+        sm = tmp.modifiers.new("Soften", "SMOOTH")
+        sm.factor, sm.iterations = 0.6, 6
     fused = _evaluated_mesh(tmp)
-    tmp.modifiers.remove(rm)
+    for m_ in list(tmp.modifiers):
+        tmp.modifiers.remove(m_)
     tmp.data = fused
     bpy.data.meshes.remove(me)
     dc = tmp.modifiers.new("Facets", "DECIMATE")

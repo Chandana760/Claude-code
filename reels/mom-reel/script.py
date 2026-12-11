@@ -36,7 +36,7 @@ CAPTIONS = {}
 STABILITY = {}
 
 DESK_LAYOUT = {
-  "Monitor":     ((-0.08, 0.08), 62, 1.125),     # far-left, angled in: its right part (blue/white bars) frames the left edge, window gap before her shoulder
+  "Monitor":     ((-0.08, 0.08), 62, (1.125, 1.125, 0.875)),   # squashed in Z: top edge level with her eyes     # far-left, angled in: its right part (blue/white bars) frames the left edge, window gap before her shoulder
   "Keyboard":    ((0.30, -0.06), 0, None),      # dark keyboard in front of her, behind the mug
   "Mug":         ((0.26, -0.245), 180, None),   # white mug centre-front, handle to the left, on the notepad
   "StickyNotes": ((0.23, -0.235), None, None),  # white notepad under the mug, yellow sticky to its right
@@ -47,19 +47,20 @@ DESK_LAYOUT = {
   }
 # Standard set look (purple window, lights, monitor, lamp, plant) is kept as is; only rain is added on the glass
 RAIN = True
-SCREEN = [(0, 0.0, "dash_soft")]       # slate page with thick bright-blue bars and white blocks (reference)
+SCREEN = [(0, 0.0, "dash_bars")]       # slate page with thick bright-blue bars and white blocks (reference)
 SCREEN_GLOW = 0.6
 RAIN_STRENGTH = 2.2                # subtle streaks: 60% dimmer
 RAIN_OPACITY = 0.4                 # and 60% fainter
 SKY_STOPS = [(0.0, (0.0060, 0.0042, 0.0200)), (1.0, (0.0200, 0.0110, 0.0480))]   # purple night sky through the glass
 LIGHT_SET = {"Key_DeskWarm": (135, None, None)}            # key a little softer...
 LIGHT_SIZE = {"Key_DeskWarm": 1.8}                          # ...and a bigger source: warm, soft natural shadows
-MASCOT_ROT_Z = -4                  # Claude faces the camera
-MASCOT_SHOT_ROT = {"claude": 2}   # in his close-up he turns to face that camera (from the front right)
+MASCOT_ROT_Z = -9                  # Claude faces the camera
+MASCOT_SHOT_ROT = {"claude": -20}   # in his close-up he turns to face that camera (from the front right)
 OBJ_COLORS = {"Human_Outfit_TeeCollar": (0.0091, 0.0091, 0.0116)}   # charcoal #18181C inner turtleneck under her chin
 PROP_COLORS = {"M_Char_Tee": (0.0091, 0.0091, 0.0116),   # #18181C inner shirt (her lavender jacket keeps its own colour)
                "M_NoteOrange": (1.0, 0.80, 0.12), "M_Paper": (0.92, 0.92, 0.90),   # yellow sticky, white notepad
-               "M_Keycaps": (0.06, 0.06, 0.08), "M_KeycapsAccent": (0.10, 0.10, 0.13)}   # dark keyboard
+               "M_Keycaps": (0.06, 0.06, 0.08), "M_KeycapsAccent": (0.10, 0.10, 0.13),   # dark keyboard
+               "M_MonitorPlastic": (0.012, 0.012, 0.014)}   # solid dark charcoal monitor casing
 DESK_HIDE = ["DeskLamp", "Window_Frame"]   # no lamp; deep box frame replaced by thin glass-wall bars (reference)           # no lamp on the desk (reference)
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
 PHONE_TARGET = (0.068, -0.30, 1.03)     # fist on her chest, just left of and behind the phone
@@ -73,8 +74,11 @@ PHONE_SIZE = (0.14, 0.018, 0.25)
 PHONE_POS = (0.43, 0.12, 1.03)        # world: in front of her chest/collarbone, top edge just below her chin
 PHONE_MATERIAL = (0.3, 0.4)            # metallic, roughness
 PHONE_HAND_COLOR = (0.888, 0.479, 0.330)   # #F2B89B small flat-shaded hand on the lower-left edge
+HEAD_PHONE_PITCH = 8                   # head tips ~8 deg down at the phone (frames 1-750), level after
+MOUTH_BOX = True                       # small clean rectangle mouth: thin line closed, little box talking
+SET_ENV = {"CLAUDE_ROUND": 1, "CLAUDE_FACES": 180}   # plumper, rounded 6-lobed Claude (~180 facets)
 STATIC_RIG = True                      # head locked straight, Claude grounded and still (no hops)
-PUPIL_PHONE_DZ = -0.025                # pupils drop 0.012 inside her eyes while she reads the phone
+PUPIL_PHONE_DZ = -0.035                # pupils drop 0.012 inside her eyes while she reads the phone
 PHONE_GLOW = (0.72, 0.86, 1.0, 0.25)   # #DDEEFF screen glow on her chin and glasses, low power
 DESK_EXTEND_LEFT = 0.25            # desk reaches further left (-X) for the monitor
 DESK_RAISE = 0.10                  # taller table: desk top at her lower chest (reference)

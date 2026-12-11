@@ -124,6 +124,18 @@ def draw_dash_soft():
     return im
 
 
+def draw_dash_bars():
+    """Reference wide (REF 4/6): dark slate-blue #1E2738 screen with only two clean, thick code bars,
+    a longer light-blue one on top and a shorter near-white one below."""
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (W, H), (30, 39, 56))
+    d = ImageDraw.Draw(im)
+    x0 = int(W * 0.10)
+    d.rectangle((x0, int(H * 0.24), int(W * 0.86), int(H * 0.40)), fill=(125, 172, 236))
+    d.rectangle((x0, int(H * 0.52), int(W * 0.58), int(H * 0.66)), fill=(226, 234, 246))
+    return im
+
+
 TERM_LINES = ["Transcript generated \u2014 162 segments, 12m 04s",
               "Feedback moments detected \u2014 14",
               "Screenshots extracted \u2014 14",
@@ -225,7 +237,7 @@ def screen_sequence(mod, ep_dir, lines, last_frame, fps):
                 cur, t0 = st, tt
         if cur == "site":
             key = ("site",)
-        elif cur in ("code", "dash", "dash_soft"):
+        elif cur in ("code", "dash", "dash_soft", "dash_bars"):
             key = (cur,)
         elif cur[0] == "account":
             key = tuple(cur)
@@ -243,6 +255,8 @@ def screen_sequence(mod, ep_dir, lines, last_frame, fps):
                 im = draw_dash()
             elif key[0] == "dash_soft":
                 im = draw_dash_soft()
+            elif key[0] == "dash_bars":
+                im = draw_dash_bars()
             elif key[0] == "account":
                 im = draw_account(*key[1:])
             elif key[0] == "terminal":
@@ -835,7 +849,7 @@ def desk_layout(mod):
         if rz is not None:
             ob.rotation_euler.z = math.radians(rz)
         if scl:
-            ob.scale = (scl, scl, scl)
+            ob.scale = tuple(scl) if isinstance(scl, (tuple, list)) else (scl, scl, scl)   # (sx, sy, sz) squashes
     dl = float(getattr(mod, "DESK_EXTEND_LEFT", 0.0))
     if dl:                                                           # longer desk toward -X; right end stays put
         desk = bpy.data.objects["Desk"]
@@ -985,6 +999,7 @@ def extra_cams(mod):
             sc["static_rig"] = True
             sc["pupil_phone_dz"] = float(getattr(mod, "PUPIL_PHONE_DZ", 0.0))
             sc["brow_phone_dz"] = float(getattr(mod, "BROW_PHONE_DZ", 0.0))
+            sc["head_phone_pitch"] = float(getattr(mod, "HEAD_PHONE_PITCH", 0.0))
         if getattr(mod, "PHONE_REACH", None):
             sc["phone_reach"] = float(mod.PHONE_REACH)
         if getattr(mod, "PHONE_HAND_SCALE", None):

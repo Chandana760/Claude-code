@@ -127,13 +127,13 @@ def build_phone_slate(name="Phone", size=(0.075, 0.012, 0.145), color=(0.0129, 0
     hm = bpy.data.meshes.new("PhoneHand"); hb = bmesh.new()
 
     def blob(r, sc, c):
-        out = bmesh.ops.create_icosphere(hb, subdivisions=1, radius=r)
+        out = bmesh.ops.create_icosphere(hb, subdivisions=2, radius=r)   # rounded mitten, still faceted
         for v in out["verts"]:
             v.co = Vector((v.co.x * sc[0] + c[0], v.co.y * sc[1] + c[1], v.co.z * sc[2] + c[2]))
     x0, zb = -W / 2, -H / 2
     k = W / 0.075                                                               # hand grows with the phone
     blob(0.032 * k, (0.75, 1.0, 1.1), (x0 - 0.002 * k, 0.0, zb + 0.030 * k))    # palm wrapped round the lower-left edge
-    th = bmesh.ops.create_icosphere(hb, subdivisions=1, radius=0.010 * k)       # thumb lying on the camera side
+    th = bmesh.ops.create_icosphere(hb, subdivisions=2, radius=0.010 * k)       # thumb lying on the camera side
     tm = (Matrix.Translation((x0 + 0.020 * k, -T / 2 - 0.004 * k, zb + 0.050 * k))
           @ Matrix.Rotation(math.radians(-40), 4, "Y") @ Matrix.Diagonal((0.9, 0.6, 2.2, 1.0)))
     bmesh.ops.transform(hb, matrix=tm, verts=th["verts"])
