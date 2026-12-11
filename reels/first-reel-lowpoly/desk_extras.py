@@ -385,15 +385,11 @@ def rain(mod, ep_dir, last_frame):
     nt.links.new(em.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], outn.inputs["Surface"])
     ob.data.materials.append(m)
-    loc = mp.inputs["Location"]
-    loc.default_value = (0, 0, 0)
-    loc.keyframe_insert("default_value", frame=1)
-    loc.default_value = (0, 1.6 * last_frame / 24.0, 0)     # falls ~1.6 tiles a second
-    loc.keyframe_insert("default_value", frame=last_frame)
-    act = nt.animation_data.action
-    for fc in getattr(act, "fcurves", []):
-        for kp in fc.keyframe_points:
-            kp.interpolation = "LINEAR"
+    # constant fall speed from the first frame to the last: a driver on the frame number
+    # (keyframes eased in/out, so the rain started slow and sped up)
+    fc = mp.inputs["Location"].driver_add("default_value", 1)
+    fc.driver.type = "SCRIPTED"
+    fc.driver.expression = "frame * %.6f" % (1.6 / 24.0)     # falls ~1.6 tiles a second
 
 
 def _box(name, parent, loc, size, material, bevel=0.006):
