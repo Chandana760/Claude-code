@@ -368,16 +368,7 @@ def add_arm_poses():
             oi = [m.name for m in hm.materials].index(outfit.name)
             for f_ in {f_ for v in res["verts"] for f_ in v.link_faces}:
                 f_.material_index = oi
-            # wrist from inside the cuff into the palm
-            wr = Vector(phone_t)
-            ln = max((wr - cuff).length, 0.01)
-            wres = _bm2.ops.create_cube(hb, size=1.0)       # flat low-poly wrist block, cuff -> palm
-            wd = (wr - cuff).normalized()
-            wm = (Matrix.Translation((cuff + wr) / 2) @ wd.to_track_quat("Z", "Y").to_matrix().to_4x4()
-                  @ Matrix.Diagonal((rad * 1.15, rad * 0.95, ln + 0.03, 1.0)))
-            _bm2.ops.transform(hb, matrix=to_ph @ wm, verts=wres["verts"])
-            _bm2.ops.bevel(hb, geom=list({e for v in wres["verts"] for e in v.link_edges}), offset=0.004,
-                           segments=1, affect="EDGES", profile=0.5)
+            # no separate wrist: the cuff ends right at the mitten, which tucks into it
             hb.to_mesh(hm); hb.free()
             for p_ in hm.polygons:
                 p_.use_smooth = False

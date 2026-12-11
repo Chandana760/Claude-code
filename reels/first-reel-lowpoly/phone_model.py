@@ -138,17 +138,14 @@ def build_phone_slate(name="Phone", size=(0.075, 0.012, 0.145), color=(0.0129, 0
             v.co = Vector((v.co.x * size[0] + c[0], v.co.y * size[1] + c[1], v.co.z * size[2] + c[2]))
         es = list({e for v in vs for e in v.link_edges})
         bmesh.ops.bevel(hb, geom=es, offset=bev, segments=1, affect="EDGES", profile=0.5)
-    PX, PY, PZ = 0.035, 0.045, 0.075                                            # flat palm on the left edge
-    pc = (x0 - PX / 2 + 0.010, 0.0, zb + PZ / 2 + 0.010)
-    block((PX, PY, PZ), pc, 0.006)
-    # three small stepped finger blocks wrapping the left edge onto the back (camera side)
-    for j, (ln, dz) in enumerate(((0.030, 0.024), (0.034, 0.044), (0.028, 0.064))):
-        block((ln, 0.011, 0.017), (x0 + ln / 2 - 0.004, -T / 2 - 0.0055, zb + dz), 0.003)
+    # smooth plump mitten (0.055 x 0.045 x 0.065) wrapped round the lower-left edge, no flat faces
+    pc = (x0 + 0.004, 0.0, zb + 0.040)
+    blob(1.0, (0.0275, 0.0225, 0.0325), pc)
     hb.to_mesh(hm); hb.free()
     for p in hm.polygons:
         p.use_smooth = False                                                    # flat-shaded low poly
     hm.materials.append(skin)
     hand = bpy.data.objects.new("PhoneHand", hm); bpy.context.scene.collection.objects.link(hand)
     hand.parent = ob
-    wrist = (pc[0] - 0.004, 0.0, zb + 0.006)                             # sleeve cuff meets the palm from the bottom-left
+    wrist = (pc[0] - 0.014, 0.0, pc[2] - 0.016)                             # sleeve cuff meets the palm from the bottom-left
     return ob, wrist

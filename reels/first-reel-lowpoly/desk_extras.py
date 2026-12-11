@@ -125,14 +125,18 @@ def draw_dash_soft():
 
 
 def draw_dash_bars():
-    """Reference wide (REF 4/6/8): bright slate-blue #2E4266 screen with only two crisp, thick
-    ice-white #DCEBFF code bars, a longer one on top and a shorter one below (glow set by SCREEN_GLOW)."""
+    """Reference wide (REF 4/6/8): bright glowing slate-blue #3A568C screen (emission 3.0) with two crisp
+    white #FFFFFF code bars (emission 4.0), a longer one on top and a shorter one below. The screen shader
+    runs at SCREEN_GLOW = 4.0, so the background colour is pre-scaled by 3/4 in linear light."""
     from PIL import Image, ImageDraw
-    im = Image.new("RGB", (W, H), (46, 66, 102))
+    def s2l(c): c /= 255; return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    def l2s(c): return round(255 * (12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055))
+    bg = tuple(l2s(s2l(c) * 0.75) for c in (0x3A, 0x56, 0x8C))
+    im = Image.new("RGB", (W, H), bg)
     d = ImageDraw.Draw(im)
-    x0, ice = int(W * 0.10), (220, 235, 255)
-    d.rectangle((x0, int(H * 0.24), int(W * 0.86), int(H * 0.40)), fill=ice)
-    d.rectangle((x0, int(H * 0.52), int(W * 0.58), int(H * 0.66)), fill=ice)
+    x0 = int(W * 0.10)
+    d.rectangle((x0, int(H * 0.24), int(W * 0.86), int(H * 0.40)), fill=(255, 255, 255))
+    d.rectangle((x0, int(H * 0.52), int(W * 0.58), int(H * 0.66)), fill=(255, 255, 255))
     return im
 
 
