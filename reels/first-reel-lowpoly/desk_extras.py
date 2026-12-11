@@ -930,6 +930,13 @@ def desk_layout(mod):
         bm.to_mesh(mb.data); bm.free(); mb.data.update()
     if getattr(mod, "MONITOR_MODEL", None) == "reference":
         reference_monitor()
+    msd = getattr(mod, "MONITOR_SCREEN_DROP", 0.0)                    # lower the screen onto a shorter neck; base stays on the desk
+    if msd:
+        for name in ("Monitor_Screen", "Monitor_Bezel"):
+            ob = bpy.data.objects.get(name)
+            if ob:
+                mw = ob.matrix_world.copy(); mw.translation.z -= msd; ob.matrix_world = mw
+        bpy.context.view_layer.update()
     for name, dz in getattr(mod, "DESK_DROP", {}).items():           # sink a prop's stand into the desk
         bpy.data.objects[name].location.z -= dz
     bpy.context.view_layer.update()

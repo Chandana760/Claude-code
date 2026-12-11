@@ -36,7 +36,7 @@ CAPTIONS = {}
 STABILITY = {}
 
 DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: each prop sits where the video has it
-  "Monitor":     ((-0.18, 0.02), 74, (1.05, 1.2, 1.32)),   # reference wide: right beside her, turned to face her, edge at her shoulder, top level with her hair
+  "Monitor":     ((-0.30, 0.02), 74, (1.05, 1.2, 1.32)),   # reference wide: right beside her, turned to face her, edge at her shoulder, top level with her hair
   "Keyboard":    ((0.31, -0.15), 0, 1.25),   # dark keyboard across her front, behind the mug
   "Mug":         ((0.252, -0.464), 0, (1.69, 1.69, 1.35)),     # white mug front-left of centre, handle to the right
   "StickyNotes": ((0.29, -0.53), 4, (1.85, 1.25, 1.0)),    # white notepad under/in front of the mug, yellow sticky on its right
@@ -51,7 +51,7 @@ SCREEN = [(0, 0.0, "dash_ref")]        # dim slate page, soft blue bars top righ
 SCREEN_GLOW = 1.4                      # dim screen with a soft glow (reference)
 MONITOR_LIGHT = (10.0, (0.55, 0.65, 1.0), (0.45, 0.45, 1.20))   # dim blue light from the screen toward her
 MUG_HANDLE_FIX = True                  # one-piece handle: no black spots where boxes overlapped
-DESK_DROP = {"Monitor": 0.06}          # shorter stand: screen sits lower, like the reference
+MONITOR_SCREEN_DROP = 0.08             # shorter neck: screen sits low over its base, like the reference
 RAIN_STRENGTH = 2.2                # subtle streaks: 60% dimmer
 RAIN_OPACITY = 0.4                 # and 60% fainter
 SKY_STOPS = [(0.0, (0.0060, 0.0042, 0.0200)), (1.0, (0.0200, 0.0110, 0.0480))]   # purple night sky through the glass
@@ -77,7 +77,7 @@ PHONE_ROT = (-12, 0, -4)               # 12 deg back, 15 deg turned in toward he
 PHONE_HAND_SCALE = 0.85                 # smaller fist, tucked behind the phone's left side
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.0159, 0.0185, 0.0232)   # #22252A dark charcoal
-PHONE_SIZE = (0.125, 0.016, 0.215)
+PHONE_SIZE = (0.135, 0.017, 0.235)
 HEAD_PHONE_PITCH = 8                  # head tipped toward the phone at her chest as she reads it out (reference)
 HEAD_YAW_PHONE = -8                    # face turned a little toward the phone in her right hand (screen left)
 HEAD_YAW = 8                           # frames 751+: nets ~6 deg right toward Claude, level
