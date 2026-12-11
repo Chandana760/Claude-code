@@ -36,7 +36,7 @@ CAPTIONS = {}
 STABILITY = {}
 
 DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: each prop sits where the video has it
-  "Monitor":     ((-0.30, 0.02), 74, (1.05, 1.2, 1.32)),   # reference wide: right beside her, turned to face her, edge at her shoulder, top level with her hair
+  "Monitor":     ((-0.30, 0.02), 35, (1.05, 1.2, 1.32)),   # reference wide: right beside her, turned to face her, edge at her shoulder, top level with her hair
   "Keyboard":    ((0.31, -0.15), 0, 1.25),   # dark keyboard across her front, behind the mug
   "Mug":         ((0.252, -0.464), 0, (1.69, 1.69, 1.35)),     # white mug front-left of centre, handle to the right
   "StickyNotes": ((0.29, -0.53), 4, (1.85, 1.25, 1.0)),    # white notepad under/in front of the mug, yellow sticky on its right
@@ -51,12 +51,12 @@ SCREEN = [(0, 0.0, "dash_ref")]        # dim slate page, soft blue bars top righ
 SCREEN_GLOW = 1.4                      # dim screen with a soft glow (reference)
 MONITOR_LIGHT = (10.0, (0.55, 0.65, 1.0), (0.45, 0.45, 1.20))   # dim blue light from the screen toward her
 MUG_HANDLE_FIX = True                  # one-piece handle: no black spots where boxes overlapped
-MONITOR_SCREEN_DROP = 0.08             # shorter neck: screen sits low over its base, like the reference
+MONITOR_SCREEN_DROP = 0.12             # shorter neck: screen sits low over its base, like the reference
 RAIN_STRENGTH = 2.2                # subtle streaks: 60% dimmer
 RAIN_OPACITY = 0.4                 # and 60% fainter
 SKY_STOPS = [(0.0, (0.0060, 0.0042, 0.0200)), (1.0, (0.0200, 0.0110, 0.0480))]   # purple night sky through the glass
-LIGHT_SET = {"Key_DeskWarm": (170, (1.15, -1.7, 2.2), (0.45, 0.25, 1.25)),   # soft warm-white key from front-right, above the camera
-             "Key_MayaWarm": (80, (-0.45, -1.3, 1.75), (0.45, 0.25, 1.25)),  # neutral fill from front-left: no dark side on her face
+LIGHT_SET = {"Key_DeskWarm": (120, (1.15, -1.7, 2.2), (0.45, 0.25, 1.25)),   # soft warm-white key from front-right, above the camera
+             "Key_MayaWarm": (55, (-0.45, -1.3, 1.75), (0.45, 0.25, 1.25)),  # neutral fill from front-left: no dark side on her face
              "Practical_DeskLamp": (0, None, None),                       # no lamp on this desk, so no orange lamp glow
              "Rim_MascotWarm": (45, None, None)}                          # gentle rim on Claude, not an orange flare
 LIGHT_COLORS = {"Key_DeskWarm": (1.0, 0.90, 0.80), "Key_MayaWarm": (0.92, 0.94, 1.0)}   # reference: clean neutral light (soft warm-white key, cool-white fill), not orange
@@ -78,8 +78,8 @@ PHONE_HAND_SCALE = 0.85                 # smaller fist, tucked behind the phone'
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.0159, 0.0185, 0.0232)   # #22252A dark charcoal
 PHONE_SIZE = (0.135, 0.017, 0.235)
-HEAD_PHONE_PITCH = 8                  # head tipped toward the phone at her chest as she reads it out (reference)
-HEAD_YAW_PHONE = -8                    # face turned a little toward the phone in her right hand (screen left)
+HEAD_PHONE_PITCH = 11                  # head tipped toward the phone at her chest as she reads it out (reference)
+HEAD_YAW_PHONE = -18                    # face turned a little toward the phone in her right hand (screen left)
 HEAD_YAW = 8                           # frames 751+: nets ~6 deg right toward Claude, level
 SET_ENV = {"HUMAN_ROT_Z": -2}   # her own look and the original boxy Claude; body square to the camera like the reference
 STATIC_RIG = True                      # head locked straight, Claude grounded and still (no hops)
@@ -127,4 +127,4 @@ SQUINT_Z = 0.45                     # shot 7 squint: eyes scale to 0.45 in Z
 CAM_RENAME = {"Cam_Human": "Cam_Maya_Phone", "Cam_Mascot": "Cam_Claude",
               "Cam_Human2": "Cam_Maya_Close", "Cam_Wide2": "Cam_End_Pullback"}   # Cam_Wide keeps its name
 
-EXPOSURE = -0.25                    # brighter, clean picture like the reference
+EXPOSURE = -0.40                    # one even exposure: her lavender stays the same first shot to last
