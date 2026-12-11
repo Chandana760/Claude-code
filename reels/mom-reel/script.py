@@ -36,7 +36,7 @@ CAPTIONS = {}
 STABILITY = {}
 
 DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: each prop sits where the video has it
-  "Monitor":     ((-0.36, -0.28), 62, (1.15, 1.15, 1.10)),   # reference wide: screen top level with her glasses, bottom at her shoulder, stand by the keyboard row
+  "Monitor":     ((-0.20, -0.02), 74, (1.35, 1.35, 1.40)),   # reference wide: right beside her, turned to face her, edge at her shoulder, top level with her hair
   "Keyboard":    ((0.31, -0.15), 0, 1.25),   # dark keyboard across her front, behind the mug
   "Mug":         ((0.252, -0.464), 0, (1.69, 1.69, 1.35)),     # white mug front-left of centre, handle to the right
   "StickyNotes": ((0.29, -0.53), 4, (1.85, 1.25, 1.0)),    # white notepad under/in front of the mug, yellow sticky on its right
@@ -67,7 +67,7 @@ PROP_COLORS = {"M_Char_Outfit": (0.45, 0.25, 0.66), "M_Char_Tee": (0.040, 0.036,
                "M_MonitorPlastic": (0.012, 0.012, 0.014)}   # solid dark charcoal monitor casing
 DESK_HIDE = ["DeskLamp", "Window_Frame"]   # no lamp; deep box frame replaced by thin glass-wall bars (reference)           # no lamp on the desk (reference)
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
-PHONE_TARGET = (-0.16, -0.46, 1.00)     # fist on her chest, just left of and behind the phone
+PHONE_TARGET = (-0.16, -0.48, 1.07)     # fist on her chest, just left of and behind the phone
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
 PHONE_OFFSET = (0.045, 0.03, 0.05)   # phone centred on her chest (x 0.46), top edge just below her chin
 PHONE_ROT = (-12, 0, -4)               # 12 deg back, 15 deg turned in toward her face
@@ -75,13 +75,13 @@ PHONE_HAND_SCALE = 0.85                 # smaller fist, tucked behind the phone'
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.0159, 0.0185, 0.0232)   # #22252A dark charcoal
 PHONE_SIZE = (0.11, 0.016, 0.19)
-HEAD_PHONE_PITCH = 22                  # head tipped toward the phone at her chest as she reads it out (reference)
+HEAD_PHONE_PITCH = 8                  # head tipped toward the phone at her chest as she reads it out (reference)
 HEAD_YAW_PHONE = -8                    # face turned a little toward the phone in her right hand (screen left)
 HEAD_YAW = 8                           # frames 751+: nets ~6 deg right toward Claude, level
 SET_ENV = {"HUMAN_ROT_Z": -2}   # her own look and the original boxy Claude; body square to the camera like the reference
 STATIC_RIG = True                      # head locked straight, Claude grounded and still (no hops)
-PUPIL_PHONE_DZ = -0.012                # eyes near the middle of the glasses, a touch down (reference)
-PUPIL_PHONE_DX = -0.014                # ...and a touch toward the phone (screen left)
+PUPIL_PHONE_DZ = -0.022                # eyes near the middle of the glasses, a touch down (reference)
+PUPIL_PHONE_DX = -0.016                # ...and a touch toward the phone (screen left)
 PHONE_GLOW = (1.0, 0.66, 0.42, 38.0)   # warm screen glow lighting her face from below (reference)
 PHONE_GLOW_LOC = (0.0, 0.14, 0.03)     # above the phone's top edge, clear of her sleeve, facing her face
 DESK_EXTEND_LEFT = 0.25            # desk reaches further left (-X) for the monitor
@@ -109,7 +109,7 @@ SHOT_HIDE = {"Monitor": ["maya", "maya2"], "Mug": ["claude"], "BookStack": ["cla
 #   Cam_Human2 = Cam_Maya_Close (REF 4), Cam_Wide2 = Cam_End_Pullback (REF 6)
 CAMS = {
   "Cam_Wide":   ((0.45, -1.966, 1.58), (0.182, 0.30, 0.953), 30.5, 2.8),   # solved to the reference wide: her glasses at (490, 468)/720x1280, desk edge at 965
-  "Cam_Human":  ((0.45, -0.92, 1.38), (0.43, 0.30, 1.30), 40, 2.2),   # solved to REF shot 1: glasses ring 65-495 px, centre (280, 712); phone lower-left
+  "Cam_Human":  ((0.45, -0.92, 1.38), (0.43, 0.30, 1.32), 44, 2.2),   # solved to REF shot 1: glasses ring 65-495 px, centre (280, 712); phone lower-left
   "Cam_Mascot": ((0.58, -1.30, 0.81), (0.62, -0.40, 0.88), 55, 2.2),   # level with Claude's eyes (his face is not squashed from above); her shoulder soft behind
 }
 EXTRA_CAMS = {                      # (loc, target, lens, fstop, focus distance)
