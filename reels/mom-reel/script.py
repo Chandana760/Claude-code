@@ -36,7 +36,7 @@ CAPTIONS = {}
 STABILITY = {}
 
 DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: each prop sits where the video has it
-  "Monitor":     ((-0.16, -0.12), 42, (1.1, 1.1, 1.1)),   # neat: on the desk beside her right shoulder, stand behind the keyboard row, angled to her
+  "Monitor":     ((-0.24, -0.40), 52, (1.2, 1.2, 1.3)),   # solved from the reference wide: big screen at the left, stand level with the keyboard row
   "Keyboard":    ((0.27, -0.29), 0, 1.25),   # dark keyboard across her front, behind the mug
   "Mug":         ((0.252, -0.464), 0, (1.69, 1.69, 1.35)),     # white mug front-left of centre, handle to the right
   "StickyNotes": ((0.29, -0.53), 4, (1.85, 1.25, 1.0)),    # white notepad under/in front of the mug, yellow sticky on its right
@@ -62,11 +62,12 @@ MASCOT_ROT_Z = -9                  # Claude faces the wide camera
 MASCOT_SHOT_ROT = {"claude": -6}   # close-up: Claude square to the camera (reference)
 PROP_COLORS = {"M_Char_Outfit": (0.45, 0.25, 0.66), "M_Char_Tee": (0.040, 0.036, 0.020),   # same lavender jacket + dark olive top as image 207 under the cleaner light
                "M_NoteOrange": (1.0, 0.80, 0.12), "M_Paper": (0.92, 0.92, 0.90),   # yellow sticky, white notepad
-               "M_Keycaps": (0.06, 0.06, 0.08), "M_KeycapsAccent": (0.10, 0.10, 0.13),   # dark keyboard
+               "M_Keycaps": (0.028, 0.028, 0.045), "M_KeycapsAccent": (0.05, 0.05, 0.08),   # dark navy keyboard (reference)
+               "M_WarmWood": (0.16, 0.115, 0.105), "M_WarmWoodDark": (0.075, 0.055, 0.05), "M_DeskFront": (0.045, 0.032, 0.028),   # grey-brown desk like the reference (sampled), not orange wood
                "M_MonitorPlastic": (0.012, 0.012, 0.014)}   # solid dark charcoal monitor casing
 DESK_HIDE = ["DeskLamp", "Window_Frame"]   # no lamp; deep box frame replaced by thin glass-wall bars (reference)           # no lamp on the desk (reference)
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
-PHONE_TARGET = (-0.13, -0.40, 0.99)     # fist on her chest, just left of and behind the phone
+PHONE_TARGET = (-0.17, -0.42, 1.03)     # fist on her chest, just left of and behind the phone
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
 PHONE_OFFSET = (0.045, 0.03, 0.05)   # phone centred on her chest (x 0.46), top edge just below her chin
 PHONE_ROT = (-12, 0, -15)               # 12 deg back, 15 deg turned in toward her face
@@ -74,8 +75,8 @@ PHONE_HAND_SCALE = 0.85                 # smaller fist, tucked behind the phone'
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.0159, 0.0185, 0.0232)   # #22252A dark charcoal
 PHONE_SIZE = (0.11, 0.016, 0.19)
-HEAD_PHONE_PITCH = 13                  # head bowed to the phone (frames before line 14), level after (reference)
-HEAD_YAW_PHONE = -4                    # face turned a little toward the phone in her right hand (screen left)
+HEAD_PHONE_PITCH = 16                  # head bowed to the phone while she reads it out to Claude (reference)
+HEAD_YAW_PHONE = -10                   # face turned toward the phone in her right hand (screen left)
 HEAD_YAW = 8                           # frames 751+: nets ~6 deg right toward Claude, level
 SET_ENV = {"HUMAN_ROT_Z": -2}   # her own look and the original boxy Claude; body square to the camera like the reference
 STATIC_RIG = True                      # head locked straight, Claude grounded and still (no hops)
