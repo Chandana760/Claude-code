@@ -125,6 +125,11 @@ def pick(i, paths):
             shape = np.log(np.array(cont) / np.median(cont)) - np.log(np.array(cref) / np.median(cref))
             score = abs(len(a) / SR - dref) / dref + 2.0 * np.sqrt(np.mean(shape ** 2))
         if len(idx) <= 9: score += 5.0            # no voiced pitch found: whisper or bad take
+        vp = getattr(m, 'VOICE_PITCH', {}).get(m.SCRIPT[i][0])
+        if vp and len(idx) > 9:                   # same voice on every line: stay near the speaker's usual pitch
+            score += 3.0 * abs(np.log(np.median(f[idx]) / vp))
+        if dref is not None:                      # and lively like the reference
+            score -= 1.5 * float(np.std(np.log(np.array(cont))))
         print(f'   take {p}: {len(a)/SR:.2f}s contour {[round(c) for c in cont]} score {score:.2f}')
         if best is None or score < best[0]: best = (score, p)
     print('   picked', best[1])

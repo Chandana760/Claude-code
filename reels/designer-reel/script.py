@@ -6,19 +6,19 @@ maya   (A: front close-up, phone in her hand)
 wide2  (end: wide that slowly pulls back, phone in her hand)
 AD     13 s Christmas coffee launch ad cut in after "Give me a minute." (ad/ folder, composited over the placeholder frames)
 Cut times come from the voices: each line starts PAUSE s after the previous voice ends (voices.py writes lines.json)."""
-SCRIPT = [   # (who, text with ElevenLabs v3 tags, shot, act, unused)
-  ('M', "[hopeful, a little sheepish] Claude... can you design an ad?", 'wide', 'flat', 0),   # 0
-  ('C', "[surprised, questioning] That's Alex's job?", 'claude', 'bounce', 0),   # 1
-  ('M', "[sighs] Alex is on leave until Monday. [stressed, faster] The campaign launches tomorrow.", 'maya2', 'flat', 0),   # 2
-  ('C', "[calm, confident] Give me a minute.", 'claude', 'bounce', 0),   # 3
-  ('M', "[gasps, amazed] Wait... you made this?", 'maya2', 'flat', 0),   # 4  (after the ad)
-  ('C', "[casually, a little proud] With Higgsfield MCP.", 'claude', 'bounce', 0),   # 5
-  ('M', "[excited] I'm sending it to Alex!", 'wide', 'flat', 0),   # 6
-  ('M', "[reading her phone] He replied. [confused, amused] He's asking who made this.", 'maya', 'flat', 0),   # 7
-  ('C', "[humbly, warm] Tell him it was a team effort.", 'claude', 'bounce', 0),   # 8  extra line: Claude close-up
-  ('M', "[reading, deadpan, slightly annoyed] He says... move the logo three pixels to the left.", 'maya', 'flat', 0),   # 9
-  ('C', "[short pause, thoughtful, honest] ...He's right.", 'claude', 'bounce', 0),   # 10
-  ('M', "[laughs softly, dry] Yeah...! Not surprised.", 'wide2', 'flat', 0),   # 11 extra line: the end pull-back
+SCRIPT = [   # (who, text with ElevenLabs v3 tags, shot, act, unused) -- lively, quick, no sound-effect tags (reference)
+  ('M', "[curious, upbeat] Claude, can you design an ad?", 'wide', 'flat', 0),   # 0
+  ('C', "[mildly surprised] That's Alex's job?", 'claude', 'bounce', 0),   # 1
+  ('M', "[slightly stressed, talking quickly] Alex is on leave until Monday. The campaign launches tomorrow!", 'maya2', 'flat', 0),   # 2
+  ('C', "[calm, matter-of-fact] Give me a minute.", 'claude', 'bounce', 0),   # 3
+  ('M', "[impressed, surprised] Wait, you made this?", 'maya2', 'flat', 0),   # 4  (after the ad)
+  ('C', "[casual, quick] With Higgsfield MCP.", 'claude', 'bounce', 0),   # 5
+  ('M', "[excited, quick] I'm sending it to Alex!", 'wide', 'flat', 0),   # 6
+  ('M', "[reading her phone, amused] He replied. He's asking who made this.", 'maya', 'flat', 0),   # 7
+  ('C', "[modest, warm] Tell him it was a team effort.", 'claude', 'bounce', 0),   # 8  extra line: Claude close-up
+  ('M', "[reading aloud, mimicking a picky boss] He says, move the logo three pixels to the left.", 'maya', 'flat', 0),   # 9
+  ('C', "[short pause, honest] He's right.", 'claude', 'bounce', 0),   # 10
+  ('M', "[dry, amused, a little sarcastic] Yeah! Not surprised.", 'wide2', 'flat', 0),   # 11 extra line: the end pull-back
 ]
 # captions show the user's script exactly
 CAPTIONS = {0: "Claude, can you design an ad?", 1: "That's Alex's job?", 2: "Alex is on leave until Monday. The campaign launches tomorrow.",
@@ -26,7 +26,9 @@ CAPTIONS = {0: "Claude, can you design an ad?", 1: "That's Alex's job?", 2: "Ale
             7: "He replied. He's asking who made this.", 8: "Tell him it was a team effort.",
             9: "He says move the logo three pixels to the left.", 10: "He's right.", 11: "Yeah…! Not surprised."}
 TAKES = {i: 3 for i in range(12)}              # 3 expressive takes per line; voices.py keeps the closest to the reference
-STABILITY = {i: 0.0 for i in range(12)}        # v3 "creative": most expressive delivery
+TAKES[5] = 6                                   # "With Higgsfield MCP" needs a quicker read (reference 1.5 s)
+STABILITY = {i: 0.3 for i in range(12)}        # expressive but the same voice every line
+VOICE_PITCH = {'M': 245, 'C': 125}             # median pitch each voice should sit at (reference)
 TAKE = {}
 # reference delivery: (start, end) of the matching line in the reference video (ref.mp3), for take picking
 REF_AUDIO = 'ref.mp3'
