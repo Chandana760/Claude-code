@@ -1042,6 +1042,8 @@ def extra_cams(mod):
         sc["arm_drop"] = list(mod.ARM_DROP)
     if getattr(mod, "TYPING", None):
         sc["typing"] = [list(p) for p in mod.TYPING]
+    if getattr(mod, "TORSO_DOWN", None):                      # jacket + top reach down into the desk (no gap under her)
+        sc["torso_down"] = float(mod.TORSO_DOWN)
     if getattr(mod, "CHIN_HOLD", False):
         sc["chin_hold"] = 1
     if getattr(mod, "PHONE_TARGET", None):                    # Maya holds a phone (reference)

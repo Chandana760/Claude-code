@@ -234,6 +234,30 @@ def add_mouth_visemes():
     make("Talk_O", round_o)
 
 
+def extend_torso(bottom, top=0.80):
+    """Stretch the lower torso (top + jacket body, not the arms) down so its hem sits at world z=bottom,
+    below the desk top: no gap under her jacket where the chair showed through. Shape keys move with it."""
+    bpy.context.view_layer.update()
+    for name in ("Human_Torso", "Human_Body"):
+        ob = bpy.data.objects.get(name)
+        if not ob:
+            continue
+        mw = ob.matrix_world; inv = mw.inverted().to_3x3()
+        sel = [(v.index, mw @ v.co) for v in ob.data.vertices]
+        sel = [(i, w) for i, w in sel if w.z < top and w.y > 0.30 and 0.22 < w.x < 0.68]
+        if not sel:
+            continue
+        zmin = min(w.z for _, w in sel)
+        k = (top - bottom) / max(1e-4, top - zmin)
+        deltas = {i: inv @ Vector((0, 0, (top - (top - w.z) * k) - w.z)) for i, w in sel}
+        blocks = ob.data.shape_keys.key_blocks if ob.data.shape_keys else []
+        for i, d in deltas.items():
+            ob.data.vertices[i].co += d
+            for kb in blocks:
+                kb.data[i].co += d
+        ob.data.update()
+
+
 def add_arm_poses():
     """Desk set: shape keys that lift her top forearm + hand off the desk.
     Arm_Chin  - hand up at her cheek/chin (thinking, listening)
@@ -996,6 +1020,8 @@ def animate():
         if getattr(_em, "CHEEK_TARGET", None):
             _sc["cheek_target"] = _em.CHEEK_TARGET
     arms = add_arm_poses()
+    if bpy.context.scene.get("torso_down"):
+        extend_torso(float(bpy.context.scene["torso_down"]))
     phone_ob = bpy.data.objects.get("Phone")
     _pu = bpy.context.scene.get("phone_until")
     phone_until = (int(round((LINES[_pu]["t"] - CUT_LEAD) * FPS)) + 1) if _pu is not None else 1
