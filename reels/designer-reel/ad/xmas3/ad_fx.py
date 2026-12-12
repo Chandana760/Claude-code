@@ -1,7 +1,7 @@
 """Ad v3: the OpenArt video (clips/openart_full.mp4, 13 s) with real transitions and camera movement -> ad_final.mp4 (1080x1920, 24 fps)
 + audio/ad_audio_13s.wav (music + a whoosh designed for each transition + bells).
 
-Every shot: handheld float, slow dutch drift, push-in / pull-out, falling snow, drifting warm light leak, light sweep across the glass.
+Every shot: zoom matched to the reference ad (hero push-in, macro creep, crash zoom, locked-off packshot), light handheld float, falling snow, drifting warm light leak, light sweep across the glass.
 Transitions (each about 0.33 s across the cut, motion-blurred):
   intro -> cold coffee      ZOOM-THROUGH  (dives into the frame, comes out of the next one) + warm flash
   cold coffee -> hot choc   WHIP PAN      (both shots slide left, horizontal motion blur)
@@ -65,18 +65,22 @@ def draw_text(fr, k, u):
         fr.alpha_composite(im, (W // 2 - im.width // 2 + dx, cy - im.height // 2 + dy))
 
 # ---------- camera ----------
-# per shot: (scale start, scale end, anchor x, anchor y, roll start deg, roll end deg)
-CAM = [(1.04, 1.16, 0.50, 0.62, -1.2, 1.0),     # intro: push in, drift down to the elf and gifts
-       (1.18, 1.04, 0.50, 0.42, 1.8, -0.6),     # cold coffee: lands punched-in, settles, keeps drifting
-       (1.04, 1.22, 0.50, 0.40, -1.5, 1.2),     # hot chocolate: macro move-in onto the mug and steam
-       (1.24, 1.06, 0.50, 0.45, 2.0, -0.8),     # latte: lands on the burst, eases back
-       (1.14, 1.02, 0.50, 0.55, -1.0, 0.4)]     # finale: pull back to the line-up
+# per shot, following the zoom measured in the reference ad (optical flow, 9.2-22.3 s):
+#   hero push-in ~+6.5 %/s, macro creep ~+1.4 %/s, crash zoom on the splash (+12 % in 0.5 s, easing to ~1.42x), locked-off packshot
+# (profile, scale start, scale end, zoom centre x, y as fraction of the frame, roll start, roll end)
+CAM = [('push', 1.00, 1.14, 0.50, 0.62, -0.5, 0.4),     # intro: steady hero push-in toward the elf and gifts
+       ('push', 1.00, 1.20, 0.50, 0.42, 0.5, -0.4),     # cold coffee: steady push-in on the glass
+       ('creep', 1.22, 1.30, 0.50, 0.55, -0.3, 0.3),    # hot chocolate: tight on the mug and steam, slow macro creep
+       ('crash', 1.00, 1.42, 0.50, 0.45, 0.0, 0.0),     # latte: crash zoom into the foam with the burst (the reference splash)
+       ('lock', 1.00, 1.00, 0.50, 0.50, 0.0, 0.0)]      # finale: locked off, the light does the work (reference packshot)
 def camera(img, k, u, D, t):
-    s0, s1, ax, ay, r0, r1 = CAM[k]
-    if k in (1, 3): s = s1 + (s0 - s1) * (1 - ease(u / 0.7)) - 0.03 * smooth(u / D)
-    else: s = s0 + (s1 - s0) * smooth(u / D)
-    roll = r0 + (r1 - r0) * smooth(u / D) + 0.35 * np.sin(t * 1.7)
-    hx = 9 * np.sin(t * 1.13) + 4 * np.sin(t * 2.71 + 1); hy = 7 * np.sin(t * 0.91 + 2) + 3 * np.sin(t * 2.3)   # handheld float
+    prof, s0, s1, ax, ay, r0, r1 = CAM[k]; x = min(max(u / D, 0), 1)
+    if prof == 'crash': x = 1 - (1 - x) ** 2.6                  # fast first half-second, then easing
+    elif prof == 'push': x = x * (1.12 - 0.12 * x)              # constant speed, easing only at the very end
+    s = s0 * (s1 / s0) ** x
+    roll = r0 + (r1 - r0) * smooth(u / D)
+    hand = 0.0 if prof == 'lock' else 1.0
+    hx = hand * (4 * np.sin(t * 1.13) + 2 * np.sin(t * 2.71 + 1)); hy = hand * (3 * np.sin(t * 0.91 + 2) + 1.5 * np.sin(t * 2.3))   # light handheld float
     return affine(img, *cover(s, roll, ax * W + hx, ay * H + hy), roll_given=True)
 def cover(s, deg, cx, cy):
     """grow the zoom just enough and keep the centre inside, so a rolled / moved frame never shows an edge"""
