@@ -57,7 +57,7 @@ MONITOR_SCREEN_DROP = 0.08             # shorter neck: screen sits low over its 
 RAIN_STRENGTH = 3.0                # clearly visible white streaks falling past the window (reference)
 RAIN_OPACITY = 0.9
 RAIN_STREAKS = (85, 90, 200, 3)    # fewer, longer, thicker streaks like the reference
-SKY_STOPS = [(0.0, (0.0060, 0.0042, 0.0200)), (1.0, (0.0200, 0.0110, 0.0480))]   # purple night sky through the glass
+SKY_STOPS = [(0.0, (0.140, 0.050, 0.300)), (1.0, (0.060, 0.022, 0.160))]   # purple night sky through the glass (user's purple)
 LIGHT_SET = {"Key_DeskWarm": (120, (1.15, -1.7, 2.2), (0.45, 0.25, 1.25)),   # soft warm-white key from front-right, above the camera
              "Key_MayaWarm": (55, (-0.45, -1.3, 1.75), (0.45, 0.25, 1.25)),  # neutral fill from front-left: no dark side on her face
              "Practical_DeskLamp": (0, None, None),                       # no lamp on this desk, so no orange lamp glow
@@ -95,6 +95,7 @@ DESK_EXTEND_LEFT = 0.25            # desk reaches further left (-X) for the moni
 PHONE_UNTIL = 14
 PHONE_HIDE_SHOTS = ["claude"]
 TYPING = ((-0.23, -0.77, 0.73), (-0.11, -0.77, 0.73))   # both hands resting on the keyboard (reference)        # Claude close-ups: phone away, her arm resting (reference)
+DESK_EXTEND_BACK = 0.22            # desk reaches back under her: no gap below her jacket (she sat "in the air")
 DESK_EXTEND_FRONT = 0.30           # desk front edge ~0.65 m in front of her (reference wide)
 DESK_RAISE = -0.07                 # desk top at 0.68: more of her above the desk, like the reference wide
 DESK_EXTEND_RIGHT = 0.40           # room right of Claude: no desk end in his low close-up
