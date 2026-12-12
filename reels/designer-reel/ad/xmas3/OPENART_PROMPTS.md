@@ -58,10 +58,10 @@ Pine branches, candles and baubles connect the three. The upper third is clean r
 ## What I add in editing (no need to generate)
 - **Typography** in the style of your carousel references:
   - **Shot 1:** "Meet the Drinks of **Christmas Present**" and "Three drinks. Three festive personalities. Which one's you?"
-  - **Shot 2:** *The Grinch Before Coffee* / **OG CLASSIC COLD COFFEE** / "Cold heart, colder brew. Talk to him after the first sip."
-  - **Shot 4:** *The Big Warm Hug* / **MARSHMALLOW HOT CHOCOLATE** / "Everyone's favourite. Fixes any bad day in one sip."
+  - **Shot 2:** *The Grinch Before Coffee* / **OG COLD COFFEE** / "Cold heart, colder brew. Talk to him after the first sip."
+  - **Shot 4:** *The Big Warm Hug* / **HOT CHOCOLATE** / "Everyone's favourite. Fixes any bad day in one sip."
   - **Shot 6:** *The Cheeky Elf* / **ORANGE ZEST LATTE** / "Zesty, spontaneous, a little bit naughty. Mostly nice."
-  - **Shot 8:** the **MISTLEBREW** logo and "Which one's you?". This is the logo Alex later wants moved three pixels.
+  - **Shot 8:** a name under each drink (**OG COLD COFFEE · HOT CHOCOLATE · ORANGE ZEST LATTE**), the **MISTLEBREW** logo and "Which one's you?". This is the logo Alex later wants moved three pixels.
 - **Motion graphics:** swipe or whip transitions between drinks, text pop-ins, snow and sparkle overlays, a soft glow.
 - **Sound:** a short Christmas jingle with bells, whooshes on the transitions, ice clinks, steam, sparkles and a chime on the logo.
 

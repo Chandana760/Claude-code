@@ -43,11 +43,11 @@ SHOTS = [
     ('CHRISTMAS PRESENT REVEAL', '0:00.0 – 0:01.8', crop(R['0_intro'], 235, 294, 330), push_in, 'Wide establishing: red backdrop, snow table, gifts, candles. Slow push-in.',
      'MEET THE DRINKS OF CHRISTMAS PRESENT / Three drinks. Three festive personalities. Which one\'s you?', 'Jingle bells in, soft snow sparkle'),
     ('THE CLASSIC ARRIVES', '0:01.8 – 0:03.4', crop(R['1_cold_coffee'], 230, 412, 210), push_in, 'Medium: tall glass centre among plaid gifts + candle. Push-in, warm glints on glass.',
-     'The Grinch Before Coffee / OG CLASSIC COLD COFFEE / Cold heart, colder brew. Talk to him after the first sip.', 'Whoosh + ice clink'),
+     'The Grinch Before Coffee / OG COLD COFFEE / Cold heart, colder brew. Talk to him after the first sip.', 'Whoosh + ice clink'),
     ('COLD COFFEE DETAIL', '0:03.4 – 0:05.2', crop(R['1_cold_coffee'], 225, 380, 130), orbit, 'Extreme close-up: creamy foam, condensation beads. Gentle orbit around the glass.',
      '(no text, product moment)', 'Ice rattle, fizz of foam'),
     ('A LITTLE CHRISTMAS WARMTH', '0:05.2 – 0:07.0', crop(R['2_hot_chocolate'], 230, 396, 210), tilt_up, 'Wide: glass mug on red velvet sack, mini trees, candy cane. Slow tilt-up reveal.',
-     'The Big Warm Hug / MARSHMALLOW HOT CHOCOLATE / Everyone\'s favourite. Fixes any bad day in one sip.', 'Whip-pan whoosh, soft pour'),
+     'The Big Warm Hug / HOT CHOCOLATE / Everyone\'s favourite. Fixes any bad day in one sip.', 'Whip-pan whoosh, soft pour'),
     ('THE CHOCOLATE HERO', '0:07.0 – 0:08.8', crop(R['2_hot_chocolate'], 215, 330, 120), push_in, 'Macro: marshmallows + cocoa dust, steam curling up. Slow creep closer.',
      '(no text, steam moment)', 'Gentle steam hiss, marshmallow squish'),
     ('THE MISCHIEVOUS ARRIVAL', '0:08.8 – 0:10.6', crop(R['3_latte_glass'], 180, 352, 178), track, 'Medium: the reference glass exactly (cream / espresso / cream layers), no logo, on white pedestal with orange, gold stars, elf, mini tree. Side-track left to right.',
@@ -55,7 +55,7 @@ SHOTS = [
     ('ORANGE ZEST DETAIL', '0:10.6 – 0:12.8', crop(R['3_latte_glass'], 190, 340, 150), orbit, 'Close-up: the same glass, creamy top, espresso band, orange-cream base; no logo. Slow orbit.',
      '(no text, layers moment)', 'Zest grate, twinkle'),
     ('THREE DRINKS, ONE CHRISTMAS', '0:12.8 – 0:15.0', s8, pull_back, 'Wide hero: all three on one red Christmas table, each in its own styling. Slow pull-back.',
-     'MISTLEBREW logo / Which one\'s you?', 'Bells swell, logo chime'),
+     'Names under each drink: OG COLD COFFEE · HOT CHOCOLATE · ORANGE ZEST LATTE / MISTLEBREW logo / Which one\'s you?', 'Bells swell, logo chime'),
 ]
 CW, CH, PAD, TOP = 400, 900, 24, 150
 W = 4 * CW + 5 * PAD; H = TOP + 2 * CH + 3 * PAD
