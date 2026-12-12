@@ -6,26 +6,32 @@ maya   (A: front close-up, phone in her hand)
 wide2  (end: wide that slowly pulls back, phone in her hand)
 AD     13 s Christmas coffee launch ad cut in after "Give me a minute." (ad/ folder, composited over the placeholder frames)
 Cut times come from the voices: each line starts PAUSE s after the previous voice ends (voices.py writes lines.json)."""
-SCRIPT = [   # (who, text, shot, act, unused)
-  ('M', "[casual, a little hopeful] Claude, can you design an ad?", 'wide', 'flat', 0),   # 0
-  ('C', "[unsure, questioning] That's Alex's job?", 'claude', 'bounce', 0),   # 1
-  ('M', "[flat, a bit stressed] Alex is on leave until Monday. The campaign launches tomorrow.", 'maya2', 'flat', 0),   # 2
-  ('C', "[calm, confident] ...Give me a minute.", 'claude', 'bounce', 0),   # 3
-  ('M', "[surprised, impressed] Wait... you made this?", 'maya2', 'flat', 0),   # 4  (after the ad)
-  ('C', "[casual, modest] With Higgsfield MCP.", 'claude', 'bounce', 0),   # 5
-  ('M', "[quick, pleased] I'm sending it to Alex.", 'wide', 'flat', 0),   # 6
-  ('M', "[reading her phone, flat] He replied. [puzzled] He's asking who made this.", 'maya', 'flat', 0),   # 7
-  ('C', "[humble, warm] Tell him it was a team effort.", 'claude', 'bounce', 0),   # 8  extra line: Claude close-up
-  ('M', "[reading, deadpan] He says move the logo three pixels to the left.", 'maya', 'flat', 0),   # 9
-  ('C', "[short pause, honest] ...He's right.", 'claude', 'bounce', 0),   # 10
-  ('M', "[dry, amused] Yeah...! Not surprised.", 'wide2', 'flat', 0),   # 11 extra line: the end pull-back
+SCRIPT = [   # (who, text with ElevenLabs v3 tags, shot, act, unused)
+  ('M', "[hopeful, a little sheepish] Claude... can you design an ad?", 'wide', 'flat', 0),   # 0
+  ('C', "[surprised, questioning] That's Alex's job?", 'claude', 'bounce', 0),   # 1
+  ('M', "[sighs] Alex is on leave until Monday. [stressed, faster] The campaign launches tomorrow.", 'maya2', 'flat', 0),   # 2
+  ('C', "[calm, confident] Give me a minute.", 'claude', 'bounce', 0),   # 3
+  ('M', "[gasps, amazed] Wait... you made this?", 'maya2', 'flat', 0),   # 4  (after the ad)
+  ('C', "[casually, a little proud] With Higgsfield MCP.", 'claude', 'bounce', 0),   # 5
+  ('M', "[excited] I'm sending it to Alex!", 'wide', 'flat', 0),   # 6
+  ('M', "[reading her phone] He replied. [confused, amused] He's asking who made this.", 'maya', 'flat', 0),   # 7
+  ('C', "[humbly, warm] Tell him it was a team effort.", 'claude', 'bounce', 0),   # 8  extra line: Claude close-up
+  ('M', "[reading, deadpan, slightly annoyed] He says... move the logo three pixels to the left.", 'maya', 'flat', 0),   # 9
+  ('C', "[short pause, thoughtful, honest] ...He's right.", 'claude', 'bounce', 0),   # 10
+  ('M', "[laughs softly, dry] Yeah...! Not surprised.", 'wide2', 'flat', 0),   # 11 extra line: the end pull-back
 ]
 # captions show the user's script exactly
-CAPTIONS = {3: "Give me a minute.", 4: "Wait, you made this?", 7: "He replied. He's asking who made this.",
-            10: "He's right.", 11: "Yeah…! Not surprised."}
-TAKES = {}
-TAKE = {6: 1}                          # line 6 first take said "Alice"
-STABILITY = {}
+CAPTIONS = {0: "Claude, can you design an ad?", 1: "That's Alex's job?", 2: "Alex is on leave until Monday. The campaign launches tomorrow.",
+            3: "Give me a minute.", 4: "Wait, you made this?", 5: "With Higgsfield MCP.", 6: "I'm sending it to Alex.",
+            7: "He replied. He's asking who made this.", 8: "Tell him it was a team effort.",
+            9: "He says move the logo three pixels to the left.", 10: "He's right.", 11: "Yeah…! Not surprised."}
+TAKES = {i: 3 for i in range(12)}              # 3 expressive takes per line; voices.py keeps the closest to the reference
+STABILITY = {i: 0.0 for i in range(12)}        # v3 "creative": most expressive delivery
+TAKE = {}
+# reference delivery: (start, end) of the matching line in the reference video (ref.mp3), for take picking
+REF_AUDIO = 'ref.mp3'
+REF_SPANS = {0: (0.40, 2.02), 1: (2.48, 3.80), 2: (4.24, 7.80), 3: (8.40, 9.10), 4: (22.50, 24.48), 5: (24.84, 26.40),
+             6: (26.84, 27.90), 7: (29.24, 31.40), 9: (31.32, 35.36), 10: (35.98, 36.60)}
 PAUSE = {0: 0.45, 7: 1.30, 10: 0.70}   # silence before each voice (reference rhythm); default 0.50
 AD = (3, 13.0)                         # the ad runs 13 s after line 3 ("Give me a minute.")
 TAIL = 2.6                             # end pull-back keeps going after the last line

@@ -77,13 +77,41 @@ def f0track(x, sr=16000):
     return np.array(out)
 
 
-# reference delivery (measured from the reference video): speech length and pitch contour in thirds (Hz)
-REF = {0: (2.71, (172, 205, 167)), 22: (0.61, (158, 229, 377))}
+# reference delivery measured from the reference video: speech length and pitch contour in thirds (Hz)
+def _ref():
+    out = {}
+    src = getattr(m, 'REF_AUDIO', None)
+    if not src or not os.path.exists(src): return out
+    x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', src, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'],
+                                     capture_output=True).stdout, np.float32)
+    for i, (t0, t1) in getattr(m, 'REF_SPANS', {}).items():
+        f = f0track(x[int(t0 * 16000):int(t1 * 16000)]); idx = np.where((f > 70) & (f < 500))[0]
+        cont = [np.median(f[t]) for t in np.array_split(idx, 3)] if len(idx) > 9 else [1, 1, 1]
+        out[i] = (t1 - t0, tuple(cont))
+    return out
+REF = _ref()
+
+import difflib
+def _words(t): return re.sub(r"[^a-z' ]", " ", re.sub(r"\[[^\]]*\]", " ", t.lower()).replace("…", " ")).split()
+def stt_ok(path, want):
+    """the take says exactly the script's words (ElevenLabs speech-to-text, cached next to the take)"""
+    cache = path + '.txt'
+    if not os.path.exists(cache):
+        import uuid
+        bnd = uuid.uuid4().hex; data = open(path, 'rb').read()
+        body = (f'--{bnd}\r\nContent-Disposition: form-data; name="model_id"\r\n\r\nscribe_v1\r\n--{bnd}\r\nContent-Disposition: form-data; name="file"; filename="a.mp3"\r\nContent-Type: audio/mpeg\r\n\r\n').encode() + data + f'\r\n--{bnd}--\r\n'.encode()
+        r = urllib.request.Request('https://api.elevenlabs.io/v1/speech-to-text', data=body,
+                                   headers={'xi-api-key': 'proxy-injected', 'Content-Type': f'multipart/form-data; boundary={bnd}'})
+        open(cache, 'w').write(json.loads(urllib.request.urlopen(r).read())['text'])
+    got = open(cache).read()
+    ok = _words(got) == _words(want)
+    if not ok: print(f'   reject {path}: heard "{got}"')
+    return ok
 
 
 def pick(i, paths):
     """keep the take whose length and pitch movement are closest to the reference reading"""
-    dref, cref = REF[i]
+    dref, cref = REF.get(i, (None, None))
     best = None
     for p in paths:
         a = load(p)
@@ -91,8 +119,12 @@ def pick(i, paths):
                                          capture_output=True).stdout, np.float32)
         f = f0track(x); idx = np.where(f > 0)[0]
         cont = [np.median(f[t]) for t in np.array_split(idx, 3)] if len(idx) > 9 else [1, 1, 1]
-        shape = np.log(np.array(cont) / np.median(cont)) - np.log(np.array(cref) / np.median(cref))
-        score = abs(len(a) / SR - dref) / dref + 2.0 * np.sqrt(np.mean(shape ** 2))
+        if dref is None:                         # no reference line: keep the most lively reading
+            score = -float(np.std(np.log(np.array(cont))))
+        else:
+            shape = np.log(np.array(cont) / np.median(cont)) - np.log(np.array(cref) / np.median(cref))
+            score = abs(len(a) / SR - dref) / dref + 2.0 * np.sqrt(np.mean(shape ** 2))
+        if len(idx) <= 9: score += 5.0            # no voiced pitch found: whisper or bad take
         print(f'   take {p}: {len(a)/SR:.2f}s contour {[round(c) for c in cont]} score {score:.2f}')
         if best is None or score < best[0]: best = (score, p)
     print('   picked', best[1])
@@ -105,7 +137,9 @@ lines = []
 prev_end = 0.0
 ad_span = None
 for i, (who, text, shot, act, _f) in enumerate(m.SCRIPT):
-    path = tts(i, who, text, getattr(m, 'TAKE', {}).get(i, 0))   # TAKE: a re-take for one line (cached)
+    paths = [tts(i, who, text, k) for k in range(TAKES.get(i, 1))]
+    good = [p for p in paths if stt_ok(p, CAPS.get(i, CAPTION(text)))] or paths
+    path = pick(i, good) if len(good) > 1 else good[0]
     t = prev_end + PAUSE.get(i, 0.50)
     if AD and i == AD[0] + 1:                     # the ad plays between the previous line and this one
         a0 = prev_end + 0.35
