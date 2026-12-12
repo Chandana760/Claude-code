@@ -22,6 +22,7 @@ PLAN = {
                                   ('R', 34.32, 34.83), ('T', 7, None), ('T', 8, None), ('R', 34.83, 35.40)]),
 }
 
+nm = lambda i: i if isinstance(i, str) else f'{i:02d}'
 GAIN = {}   # line 0: same pitch shape, a little gentler, so speech-to-speech hears the words clearly
 MED = {}
 
@@ -76,9 +77,9 @@ def build(i):
             s = s * ref_rms / max(1e-6, np.sqrt(np.mean(s[np.abs(s) > 0.01 * np.abs(s).max()] ** 2)) * 0.8)
         out.append(s)
     full = np.concatenate(out); full = full / max(1.0, np.abs(full).max() / 0.95)
-    path = f'vo/sp/{i:02d}_guide.wav'; parselmouth.Sound(full, SR).save(path, 'WAV')
+    path = f'vo/sp/{nm(i)}_guide.wav'; parselmouth.Sound(full, SR).save(path, 'WAV')
     return path
 
 if __name__ == '__main__':
     for i in PLAN:
-        g = build(i); print(i, revoice(PLAN[i][0], g, f'vo/sp/{i:02d}.mp3'), [w['text'] for w in words_of(f'vo/sp/{i:02d}.mp3')])
+        g = build(i); print(i, revoice(PLAN[i][0], g, f'vo/sp/{nm(i)}.mp3'), [w['text'] for w in words_of(f'vo/sp/{nm(i)}.mp3')])

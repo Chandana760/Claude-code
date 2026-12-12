@@ -1,0 +1,11 @@
+00a vo/sp/00a.mp3
+00b vo/sp/00b_r2.mp3
+07a vo/sp/07a.mp3
+07b vo/sp/07b_r1.mp3
+07c vo/sp/07c_r1.mp3
+08a vo/sp/08a.mp3
+08b vo/sp/08b.mp3
+08c vo/sp/08c.mp3
+09a vo/sp/09a.mp3
+09b vo/sp/09b.mp3
+09c vo/sp/09c.mp3
