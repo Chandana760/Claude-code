@@ -55,14 +55,14 @@ def squeeze(a, maxgap=0.14):
     return np.concatenate(out)
 
 
-def load(path, tempo=1.0):
+def load(path, tempo=1.0, maxgap=0.14):
     af = ['-af', f'atempo={tempo:.4f}'] if tempo != 1.0 else []
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, *af, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'],
                          capture_output=True).stdout
     a = np.frombuffer(raw, np.float32).copy()
     nz = np.where(np.abs(a) > 0.015)[0]
     a = a[max(0, nz[0] - 600): nz[-1] + 3000].copy()
-    a = squeeze(a)
+    a = squeeze(a, maxgap)
     a[:200] *= np.linspace(0, 1, 200); a[-1500:] *= np.linspace(1, 0, 1500)
     return a
 
@@ -145,12 +145,13 @@ for i, (who, text, shot, act, _f) in enumerate(m.SCRIPT):
     paths = [tts(i, who, text, k) for k in range(TAKES.get(i, 1))]
     good = [p for p in paths if stt_ok(p, CAPS.get(i, CAPTION(text)))] or paths
     path = pick(i, good) if len(good) > 1 else good[0]
+    path = getattr(m, 'PICK', {}).get(i, path)   # a take chosen by ear/measurement overrides the auto pick
     t = prev_end + PAUSE.get(i, 0.50)
     if AD and i == AD[0] + 1:                     # the ad plays between the previous line and this one
         a0 = prev_end + 0.35
         ad_span = (round(a0, 3), round(a0 + AD[1], 3))
         t = a0 + AD[1] + LEAD
-    a = load(path)
+    a = load(path, 1.0, getattr(m, 'MAXGAP', {}).get(i, 0.14))
     rms = np.sqrt(np.mean(a[np.abs(a) > 0.02] ** 2)) if (np.abs(a) > 0.02).any() else 1
     a = a * (0.12 / rms)                       # every line levelled to the same loudness
     d = len(a) / SR

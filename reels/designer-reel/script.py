@@ -7,8 +7,8 @@ wide2  (end: wide that slowly pulls back, phone in her hand)
 AD     13 s Christmas coffee launch ad cut in after "Give me a minute." (ad/ folder, composited over the placeholder frames)
 Cut times come from the voices: each line starts PAUSE s after the previous voice ends (voices.py writes lines.json)."""
 SCRIPT = [   # (who, text with ElevenLabs v3 tags, shot, act, unused) -- lively, quick, no sound-effect tags (reference)
-  ('M', "[curious, upbeat] Claude, can you design an ad?", 'wide', 'flat', 0),   # 0
-  ('C', "[mildly surprised] That's Alex's job?", 'claude', 'bounce', 0),   # 1
+  ('M', "[casually calling him] Claude, [short pause] [hopeful, a little sheepish] can you design an ad?", 'wide', 'flat', 0),   # 0 (reference: falling "Claude," pause, lifted question)
+  ('C', "[flat, deadpan, low] That's Alex's job.", 'claude', 'bounce', 0),   # 1 (reference: low flat statement)
   ('M', "[slightly stressed, talking quickly] Alex is on leave until Monday. The campaign launches tomorrow!", 'maya2', 'flat', 0),   # 2
   ('C', "[calm, matter-of-fact] Give me a minute.", 'claude', 'bounce', 0),   # 3
   ('M', "[impressed, surprised] Wait, you made this?", 'maya2', 'flat', 0),   # 4  (after the ad)
@@ -18,7 +18,7 @@ SCRIPT = [   # (who, text with ElevenLabs v3 tags, shot, act, unused) -- lively,
   ('C', "[modest, warm] Tell him it was a team effort.", 'claude', 'bounce', 0),   # 8  extra line: Claude close-up
   ('M', "[reading aloud, mimicking a picky boss] He says, move the logo three pixels to the left.", 'maya', 'flat', 0),   # 9
   ('C', "[short pause, honest] He's right.", 'claude', 'bounce', 0),   # 10
-  ('M', "[dry, amused, a little sarcastic] Yeah! Not surprised.", 'wide2', 'flat', 0),   # 11 extra line: the end pull-back
+  ('M', "[resigned, knowing, as if she should have known] Yeah... not surprised.", 'wide2', 'flat', 0),   # 11 extra line: end pull-back, she types
 ]
 # captions show the user's script exactly
 CAPTIONS = {0: "Claude, can you design an ad?", 1: "That's Alex's job?", 2: "Alex is on leave until Monday. The campaign launches tomorrow.",
@@ -26,13 +26,17 @@ CAPTIONS = {0: "Claude, can you design an ad?", 1: "That's Alex's job?", 2: "Ale
             7: "He replied. He's asking who made this.", 8: "Tell him it was a team effort.",
             9: "He says move the logo three pixels to the left.", 10: "He's right.", 11: "Yeah…! Not surprised."}
 TAKES = {i: 3 for i in range(12)}              # 3 expressive takes per line; voices.py keeps the closest to the reference
-TAKES[5] = 6                                   # "With Higgsfield MCP" needs a quicker read (reference 1.5 s)
+TAKES[5] = 6; TAKES[0] = TAKES[1] = TAKES[11] = 4
+MAXGAP = {0: 0.50, 11: 0.30}                             # keep her pause after "Claude..." (reference 0.48 s)
+#                                  # "With Higgsfield MCP" needs a quicker read (reference 1.5 s)
 STABILITY = {i: 0.3 for i in range(12)}        # expressive but the same voice every line
 VOICE_PITCH = {'M': 245, 'C': 125}             # median pitch each voice should sit at (reference)
 TAKE = {}
+PICK = {1: 'vo/C_d365480f1e50.mp3',   # "That's" a touch higher, then low and falling: the reference's flat statement
+        11: 'vo/M_bf25620a55ba.mp3'}  # falls all the way down: resigned, "I should have known"
 # reference delivery: (start, end) of the matching line in the reference video (ref.mp3), for take picking
 REF_AUDIO = 'ref.mp3'
-REF_SPANS = {0: (0.40, 2.02), 1: (2.48, 3.80), 2: (4.24, 7.80), 3: (8.40, 9.10), 4: (22.50, 24.48), 5: (24.84, 26.40),
+REF_SPANS = {0: (0.40, 2.02), 1: (2.48, 3.40), 2: (4.24, 7.80), 3: (8.40, 9.10), 4: (22.50, 24.48), 5: (24.84, 26.40),
              6: (26.84, 27.90), 7: (29.24, 31.40), 9: (31.32, 35.36), 10: (35.98, 36.60)}
 PAUSE = {0: 0.45, 7: 1.30, 10: 0.70}   # silence before each voice (reference rhythm); default 0.50
 AD = (3, 13.0)                         # the ad runs 13 s after line 3 ("Give me a minute.")
@@ -95,7 +99,7 @@ PHONE_GLOW = (1.0, 0.72, 0.52, 14.0)   # warm screen glow lighting her face from
 PHONE_GLOW_LOC = (0.0, 0.14, 0.03)     # above the phone's top edge, clear of her sleeve, facing her face
 DESK_EXTEND_LEFT = 0.25            # desk reaches further left (-X) for the monitor
 PHONE_FROM = 7                     # she picks up the phone at "He replied."
-PHONE_UNTIL = 99                   # ...and keeps it to the end
+PHONE_UNTIL = 11                   # ...and puts it down to type on the last line ("Yeah... not surprised")
 PHONE_HIDE_SHOTS = ["claude"]
 TYPING = ((-0.23, -0.77, 0.73), (-0.11, -0.77, 0.73))   # both hands resting on the keyboard (reference)        # Claude close-ups: phone away, her arm resting (reference)
 DESK_EXTEND_BACK = 0.06            # desk back edge meets her jacket: she sits right up at the table (image 245)
