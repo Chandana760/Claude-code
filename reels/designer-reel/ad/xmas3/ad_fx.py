@@ -35,10 +35,14 @@ def wrap(line, f, maxw):
         if _d.textlength(cur + ' ' + w, font=f) > maxw and cur: rows.append(cur); cur = w
         else: cur = (cur + ' ' + w).strip()
     return rows + [cur]
+def balance(line, f):
+    """two even lines (no lone word on the second)"""
+    ws = line.split()
+    return min(([' '.join(ws[:k]), ' '.join(ws[k:])] for k in range(1, len(ws))), key=lambda r: max(_d.textlength(x, font=f) for x in r))
 def card(who, name, line):     # (sprite, centre y, role)
-    fl = Fi('SemiBold', 40)
-    return [(sprite(who, Fi('Light', 54), 'white'), 215, 'who'), (sprite(name, fit(name, lambda s: Fi('Black', s), 104, W - 110), 'white'), 300, 'name')] + \
-           [(sprite(r, fl, (255, 240, 235)), 380 + k * 50, 'line') for k, r in enumerate(wrap(line, fl, W - 200))]
+    fl = Fi('SemiBold', 37)     # inside the Instagram grid (y >= 285), below the Reels header
+    return [(sprite(who, Fi('Light', 50), 'white'), 308, 'who'), (sprite(name, fit(name, lambda s: Fi('Black', s), 100, W - 110), 'white'), 388, 'name')] + \
+           [(sprite(r, fl, (255, 240, 235)), 460 + k * 44, 'line') for k, r in enumerate(balance(line, fl))]
 TEXT = [[(sprite('Meet the Drinks of', T('Fredoka-SemiBold', 74), 'white'), 300, 'who'),
          (sprite('Christmas Present', fit('Christmas Present', lambda s: T('TitanOne-Regular', s), 150, W - 70), 'white'), 420, 'name'),
          (sprite('Three drinks. Three festive personalities.', T('Fredoka-Medium', 46), 'white'), 545, 'line'),
@@ -69,7 +73,7 @@ def draw_text(fr, k, u):
 #   hero push-in ~+6.5 %/s, macro creep ~+1.4 %/s, crash zoom on the splash (+12 % in 0.5 s, easing to ~1.42x), locked-off packshot
 # (profile, scale start, scale end, zoom centre x, y as fraction of the frame, roll start, roll end)
 CAM = [('push', 1.00, 1.14, 0.50, 0.62, -0.5, 0.4),     # intro: steady hero push-in toward the elf and gifts
-       ('push', 1.00, 1.20, 0.50, 0.42, 0.5, -0.4),     # cold coffee: steady push-in on the glass
+       ('push', 1.00, 1.16, 0.50, 0.20, 0.5, -0.4),     # cold coffee: steady push-in, centred high so the foam stays clear of the text
        ('creep', 1.22, 1.30, 0.50, 0.55, -0.3, 0.3),    # hot chocolate: tight on the mug and steam, slow macro creep
        ('crash', 1.00, 1.42, 0.50, 0.45, 0.0, 0.0),     # latte: crash zoom into the foam with the burst (the reference splash)
        ('lock', 1.00, 1.00, 0.50, 0.50, 0.0, 0.0)]      # finale: locked off, the light does the work (reference packshot)

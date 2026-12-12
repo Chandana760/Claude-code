@@ -21,10 +21,10 @@ SCRIPT = [   # (who, text with ElevenLabs v3 tags, shot, act, unused) -- lively,
   ('M', "[resigned, knowing, as if she should have known] Yeah... not surprised.", 'wide2', 'flat', 0),   # 11 extra line: end pull-back, she types
 ]
 # captions show the user's script exactly
-CAPTIONS = {0: "Claude, can you design an ad?", 1: "That's Alex's job?", 2: "Alex is on leave until Monday. The campaign launches tomorrow.",
+CAPTIONS = {0: "Claude, can you design an ad?", 1: "That’s Alex's job?", 2: "Alex is on leave until Monday. The campaign launches tomorrow.",
             3: "Give me a minute.", 4: "Wait, you made this?", 5: "With Higgsfield MCP.", 6: "I'm sending it to Alex.",
             7: "He replied. He's asking who made this.", 8: "Tell him it was a team effort.",
-            9: "He says move the logo three pixels to the left.", 10: "He's right.", 11: "Yeah…! Not surprised."}
+            9: "He says move the logo three pixels to the left.", 10: "He's right.", 11: "Yeah …! Not surprised."}
 TAKES = {i: 3 for i in range(12)}              # 3 expressive takes per line; voices.py keeps the closest to the reference
 TAKES[5] = 6; TAKES[0] = TAKES[1] = TAKES[11] = 4
 MAXGAP = {i: 2.0 for i in range(11)}   # approved takes play exactly as auditioned (their pauses are the reference's)
