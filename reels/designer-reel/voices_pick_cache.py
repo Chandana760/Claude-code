@@ -1,0 +1,1 @@
+PICKED = {0: 'vo/M_b2d320460f0e.mp3', 1: 'vo/C_d365480f1e50.mp3', 2: 'vo/M_aa856ad84336.mp3', 3: 'vo/C_87d9807060a4.mp3', 4: 'vo/M_f333b15dc50f.mp3', 5: 'vo/C_2fc70dd14056.mp3', 6: 'vo/M_06a58b82b2fc.mp3', 7: 'vo/M_2f7398f43e5d.mp3', 8: 'vo/C_6e90a13e7823.mp3', 9: 'vo/M_ac1b40b240f8.mp3', 10: 'vo/C_d53b5fdadb18.mp3', 11: 'vo/M_bf25620a55ba.mp3'}
