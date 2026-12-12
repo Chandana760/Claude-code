@@ -24,3 +24,6 @@ reels/replaced-reel/render_tail.log
 reels/skill-reel/build.log
 reels/skill-reel/frames/
 reels/skill-reel/render_part*.log
+reels/mom-reel/frames_wide/
+reels/mom-reel/render_wides.log
+reels/mom-reel/wides_done.txt
