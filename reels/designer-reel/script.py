@@ -27,12 +27,13 @@ CAPTIONS = {0: "Claude, can you design an ad?", 1: "That's Alex's job?", 2: "Ale
             9: "He says move the logo three pixels to the left.", 10: "He's right.", 11: "Yeah…! Not surprised."}
 TAKES = {i: 3 for i in range(12)}              # 3 expressive takes per line; voices.py keeps the closest to the reference
 TAKES[5] = 6; TAKES[0] = TAKES[1] = TAKES[11] = 4
-MAXGAP = {0: 0.50, 11: 0.30}                             # keep her pause after "Claude..." (reference 0.48 s)
+MAXGAP = {i: 2.0 for i in range(11)}   # approved takes play exactly as auditioned (their pauses are the reference's)
+MAXGAP[11] = 0.30                             # keep her pause after "Claude..." (reference 0.48 s)
 #                                  # "With Higgsfield MCP" needs a quicker read (reference 1.5 s)
 STABILITY = {i: 0.3 for i in range(12)}        # expressive but the same voice every line
 VOICE_PITCH = {'M': 245, 'C': 125}             # median pitch each voice should sit at (reference)
 TAKE = {}
-PICK = {9: 'vo/sp/09g.mp3', 8: 'vo/aud3/C8a.mp3', 0: 'vo/sp/00b_r2.mp3', 1: 'vo/sp/01.mp3', 2: 'vo/sp/02.mp3', 3: 'vo/pt/03.mp3',   # reference delivery, approved
+PICK = {10: 'vo/C_d53b5fdadb18.mp3', 7: 'vo/sp/07l.mp3', 9: 'vo/sp/09g.mp3', 8: 'vo/aud3/C8a.mp3', 0: 'vo/sp/00b_r2.mp3', 1: 'vo/sp/01.mp3', 2: 'vo/sp/02.mp3', 3: 'vo/pt/03.mp3',   # reference delivery, approved
         4: 'vo/aud/04B.mp3', 5: 'vo/aud/05B.mp3', 6: 'vo/M_06a58b82b2fc.mp3',   # approved by the user (audition 5B, 6B, 7C)
         11: 'vo/M_bf25620a55ba.mp3'}  # falls all the way down: resigned, "I should have known"
 # reference delivery: (start, end) of the matching line in the reference video (ref.mp3), for take picking
