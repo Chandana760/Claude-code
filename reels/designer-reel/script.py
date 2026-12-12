@@ -4,7 +4,7 @@ claude (B: low desk-level close-up, Claude faces camera, her shoulder soft behin
 maya2  (D: front close-up, no phone)
 maya   (A: front close-up, phone in her hand)
 wide2  (end: wide that slowly pulls back, phone in her hand)
-AD     13 s Christmas coffee launch ad cut in after "Give me a minute." (ad/ folder, composited over the placeholder frames)
+AD     15 s Christmas drinks carousel ad cut in after "Give me a minute." (ad/ folder, composited over the placeholder frames)
 Cut times come from the voices: each line starts PAUSE s after the previous voice ends (voices.py writes lines.json)."""
 SCRIPT = [   # (who, text with ElevenLabs v3 tags, shot, act, unused) -- lively, quick, no sound-effect tags (reference)
   ('M', "[casually calling him] Claude, [short pause] [hopeful, a little sheepish] can you design an ad?", 'wide', 'flat', 0),   # 0 (reference: falling "Claude," pause, lifted question)
@@ -41,9 +41,9 @@ REF_AUDIO = 'ref.mp3'
 REF_SPANS = {0: (0.40, 2.02), 1: (2.48, 3.40), 2: (4.24, 7.80), 3: (8.40, 9.10), 4: (22.50, 24.48), 5: (24.84, 26.40),
              6: (26.84, 27.90), 7: (29.24, 31.40), 9: (31.32, 35.36), 10: (35.98, 36.60)}
 PAUSE = {0: 0.45, 7: 1.30, 10: 0.70}   # silence before each voice (reference rhythm); default 0.50
-AD = (3, 13.0)                         # the ad runs 13 s after line 3 ("Give me a minute.")
+AD = (3, 15.0)                         # the ad runs 15 s after line 3 ("Give me a minute.")
 TAIL = 2.6                             # end pull-back keeps going after the last line
-INSERT_SHOTS = {4: ('wide', 13.0)}     # placeholder frames under the ad
+INSERT_SHOTS = {4: ("wide", 15.0)}     # placeholder frames under the ad
 
 DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: each prop sits where the video has it
   "Monitor":     ((-0.30, 0.02), 74, (1.05, 1.2, 1.32)),   # reference wide: right beside her, turned to face her, edge at her shoulder, top level with her hair
