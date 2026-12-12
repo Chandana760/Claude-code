@@ -95,10 +95,10 @@ DESK_EXTEND_LEFT = 0.25            # desk reaches further left (-X) for the moni
 PHONE_UNTIL = 14
 PHONE_HIDE_SHOTS = ["claude"]
 TYPING = ((-0.23, -0.77, 0.73), (-0.11, -0.77, 0.73))   # both hands resting on the keyboard (reference)        # Claude close-ups: phone away, her arm resting (reference)
-DESK_EXTEND_BACK = -0.08           # desk back edge a little in front of her: she sits behind the desk
+DESK_EXTEND_BACK = 0.06            # desk back edge meets her jacket: she sits right up at the table (image 245)
 TORSO_DOWN = 0.44                  # jacket + top continue down to the chair seat behind the desk edge (sitting, not a bust on the desk)
 DESK_EXTEND_FRONT = 0.30           # desk front edge ~0.65 m in front of her (reference wide)
-DESK_RAISE = -0.07                 # desk top at 0.68: more of her above the desk, like the reference wide
+DESK_RAISE = -0.02                 # desk top cuts her at the elbows (user line, image 246)
 DESK_EXTEND_RIGHT = 0.40           # room right of Claude: no desk end in his low close-up
 # Head faces the camera, a touch toward screen-left (her right) like the reference; lower hz = more to screen-left
 # Pose B (lines 0-13, phone up): head ~10 deg down to the phone; Pose A (14+): level, eyes slightly down to the desk
