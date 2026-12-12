@@ -8,6 +8,8 @@ G = {
     'M7b': ('M', "[reading a message, curious] He replied. He's asking who made this.", 0.5, 19),
     'M9c': ('M', "[reading his message out loud, flat] He says... move the logo three pixels to the left.", 0.5, 43),
     'M9d': ('M', "[reading feedback aloud, a little unimpressed] He says... move the logo three pixels to the left.", 0.5, 57),
+    'M7c': ('M', "[reading her phone, amused] He replied... He's asking who made this.", 0.5, 61),
+    'M7d': ('M', "[reading a message, intrigued] He replied... He's asking who made this!", 0.5, 73),
     'C8a': ('C', "Tell him it was a team effort.", 0.5, 7),
     'C8b': ('C', "[dryly] Tell him it was a team effort.", 0.5, 19),
     'C8c': ('C', "[modest, a little smug] Tell him it was a team effort.", 0.5, 31),

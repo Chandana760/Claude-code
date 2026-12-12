@@ -32,7 +32,7 @@ MAXGAP = {0: 0.50, 11: 0.30}                             # keep her pause after 
 STABILITY = {i: 0.3 for i in range(12)}        # expressive but the same voice every line
 VOICE_PITCH = {'M': 245, 'C': 125}             # median pitch each voice should sit at (reference)
 TAKE = {}
-PICK = {8: 'vo/aud3/C8a.mp3', 0: 'vo/sp/00b_r2.mp3', 1: 'vo/sp/01.mp3', 2: 'vo/sp/02.mp3', 3: 'vo/pt/03.mp3',   # reference delivery, approved
+PICK = {9: 'vo/sp/09g.mp3', 8: 'vo/aud3/C8a.mp3', 0: 'vo/sp/00b_r2.mp3', 1: 'vo/sp/01.mp3', 2: 'vo/sp/02.mp3', 3: 'vo/pt/03.mp3',   # reference delivery, approved
         4: 'vo/aud/04B.mp3', 5: 'vo/aud/05B.mp3', 6: 'vo/M_06a58b82b2fc.mp3',   # approved by the user (audition 5B, 6B, 7C)
         11: 'vo/M_bf25620a55ba.mp3'}  # falls all the way down: resigned, "I should have known"
 # reference delivery: (start, end) of the matching line in the reference video (ref.mp3), for take picking
