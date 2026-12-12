@@ -67,7 +67,7 @@ LIGHT_COLORS = {"Key_DeskWarm": (1.0, 0.90, 0.80), "Key_MayaWarm": (0.92, 0.94, 
 LIGHT_SIZE = {"Key_DeskWarm": 2.2, "Key_MayaWarm": 1.6}    # big soft sources: soft natural shadows
 MASCOT_ROT_Z = -9                  # Claude faces the wide camera
 MASCOT_SHOT_ROT = {"claude": -6}   # close-up: Claude square to the camera (reference)
-PROP_COLORS = {"M_Char_Outfit": (0.45, 0.25, 0.66), "M_Char_Tee": (0.040, 0.036, 0.020),   # same lavender jacket + dark olive top as image 207 under the cleaner light
+PROP_COLORS = {"M_Char_Outfit": (0.25, 0.074, 0.30), "M_Char_Tee": (0.040, 0.036, 0.020),   # pink-lilac jacket (image 235) + dark olive top
                "M_NoteOrange": (1.0, 0.80, 0.12), "M_Paper": (0.92, 0.92, 0.90),   # yellow sticky, white notepad
                "M_Keycaps": (0.028, 0.028, 0.045), "M_KeycapsAccent": (0.05, 0.05, 0.08),   # dark navy keyboard (reference)
                "M_WarmWood": (0.16, 0.115, 0.105), "M_WarmWoodDark": (0.075, 0.055, 0.05), "M_DeskFront": (0.045, 0.032, 0.028),   # grey-brown desk like the reference (sampled), not orange wood
