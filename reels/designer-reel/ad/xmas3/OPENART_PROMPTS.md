@@ -8,7 +8,7 @@ Use the best photoreal model you have (for example Flux Pro / Ultra, or Imagen).
 **Same glassware in every shot:**
 - **Cold coffee:** a tall, straight-sided clear glass (ref `1_cold_coffee.png`).
 - **Hot chocolate:** a clear glass mug with a handle (ref `2_hot_chocolate.png`).
-- **Orange Zest Latte:** a short, wide clear tumbler (the glass in `3_latte_glass.png`, with no logo). It is topped like `4_orange_latte_topping.png`.
+- **Orange Zest Latte:** exactly the glass and layers in `3_orange_zest_latte_clean.png`. This is your reference image with the Backroom Brews logo and text removed. Don't add a logo, latte art or garnish on top.
 
 The files are in `reels/designer-reel/ad/xmas3/ref/`.
 
@@ -36,19 +36,19 @@ The files are in `reels/designer-reel/ad/xmas3/ref/`.
 **Image:** Macro close-up of the top of the same hot chocolate: plump marshmallows, a light cocoa dusting, a glossy chocolate surface, and wisps of steam against a soft red background. Food photography, rich texture.
 **Motion:** slow creep closer, steam rising and swirling, marshmallows softening slightly.
 
-## Shot 6 · The mischievous arrival (8.8–10.6) · refs `3_latte_glass.png` + `4_orange_latte_topping.png`
-**Image:** An Orange Zest Latte in a short, wide clear tumbler with three clear layers: creamy orange-tinted milk at the bottom, a band of espresso, and silky microfoam on top. The top has a latte-art leaf, a thin dried orange wheel and fine orange zest. No logo on the glass. It stands on a round white pedestal. Around it are fresh orange slices, gold stars, a small decorated Christmas tree in burlap and a little toy elf. Christmas-red backdrop with space in the upper third. Warm light, photorealistic product ad.
-**Motion:** smooth side-tracking move from left to right past the glass, gold stars twinkling.
+## Shot 6 · The mischievous arrival (8.8–10.6) · ref `3_orange_zest_latte_clean.png`
+**Image:** Keep this reference exactly: the same short, wide clear tumbler with three layers (pale creamy foam on top, a rich espresso band in the middle, creamy orange-tinted milk at the bottom). Plain glass, no logo or print. It stands on a round white pedestal with a fresh orange wedge, gold stars, a small toy elf, a silver glitter bauble and a small decorated Christmas tree in burlap. Deep Christmas-red backdrop with clear space in the upper third. Warm light, photorealistic product ad.
+**Motion:** smooth side-tracking move from left to right past the glass, gold stars and tree lights twinkling.
 
-## Shot 7 · Orange zest detail (10.6–12.8) · refs `3_latte_glass.png` + `4_orange_latte_topping.png`
-**Image:** Close-up of the same Orange Zest Latte tumbler. The layers are sharply visible (orange cream, espresso, microfoam). The top has latte art, a dried orange wheel and orange zest curls. Red bokeh background with warm golden highlights. Macro food photography.
-**Motion:** slow elegant orbit around the glass, light sparkling on the zest.
+## Shot 7 · Orange zest detail (10.6–12.8) · ref `3_orange_zest_latte_clean.png`
+**Image:** Close-up of the same tumbler from the reference. The three layers are sharp: creamy foam top, espresso band, orange-cream base. Plain glass, no logo. Red bokeh background with warm golden highlights and soft tree lights. Macro food photography.
+**Motion:** slow elegant orbit around the glass, light gliding across the layers.
 
 ## Shot 8 · Three drinks, one Christmas (12.8–15.0) · all three drink refs
 **Image:** A wide hero shot of one long Christmas table against a deep red backdrop, with three drinks side by side and evenly spaced, each in its own styling:
 - left: the tall glass of creamy iced coffee on red-and-green plaid with a wrapped gift;
 - centre: the glass mug of marshmallow hot chocolate on a red velvet sack with a mini tree;
-- right: the layered Orange Zest Latte tumbler on a white pedestal with orange slices and gold stars.
+- right: the layered Orange Zest Latte tumbler (exactly as `3_orange_zest_latte_clean.png`, no logo) on a white pedestal with an orange wedge and gold stars.
 
 Pine branches, candles and baubles connect the three. The upper third is clean red, for the logo. All three are the same size and given equal attention. Photorealistic premium ad.
 **Motion:** slow pull-back revealing the whole table, candles flickering, light snow sparkle.

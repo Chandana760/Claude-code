@@ -4,7 +4,7 @@ import math
 F = lambda w, s: ImageFont.truetype(f'/usr/share/fonts/opentype/inter/Inter-{w}.otf', s)
 from PIL import ImageFilter
 R = {k: Image.open(f'ref/{k}.png').convert('RGB') for k in ('0_intro', '1_cold_coffee', '2_hot_chocolate', '3_latte_glass', '4_orange_latte_topping')}
-_g = R['3_latte_glass']; _b = (120, 280, 250, 345); _g.paste(_g.crop(_b).filter(ImageFilter.GaussianBlur(9)), _b[:2])   # no third-party branding
+R['3_latte_glass'] = Image.open('ref/3_orange_zest_latte_clean.png').convert('RGB')   # same glass, logo removed (clean_ref.py)
 FW, FH = 342, 608
 def crop(img, cx, cy, w):
     h = w * 16 / 9; x0, y0 = cx - w / 2, cy - h / 2
@@ -50,9 +50,9 @@ SHOTS = [
      'The Big Warm Hug / MARSHMALLOW HOT CHOCOLATE / Everyone\'s favourite. Fixes any bad day in one sip.', 'Whip-pan whoosh, soft pour'),
     ('THE CHOCOLATE HERO', '0:07.0 – 0:08.8', crop(R['2_hot_chocolate'], 215, 330, 120), push_in, 'Macro: marshmallows + cocoa dust, steam curling up. Slow creep closer.',
      '(no text, steam moment)', 'Gentle steam hiss, marshmallow squish'),
-    ('THE MISCHIEVOUS ARRIVAL', '0:08.8 – 0:10.6', crop(R['3_latte_glass'], 180, 352, 178), track, 'Medium: SAME clear glass on white pedestal, orange slices, gold stars, mini tree. Side-track left to right.',
+    ('THE MISCHIEVOUS ARRIVAL', '0:08.8 – 0:10.6', crop(R['3_latte_glass'], 180, 352, 178), track, 'Medium: the reference glass exactly (cream / espresso / cream layers), no logo, on white pedestal with orange, gold stars, elf, mini tree. Side-track left to right.',
      'The Cheeky Elf / ORANGE ZEST LATTE / Zesty, spontaneous, a little bit naughty. Mostly nice.', 'Whoosh + sparkle chime'),
-    ('ORANGE ZEST DETAIL', '0:10.6 – 0:12.8', crop(R['3_latte_glass'], 190, 340, 150), orbit, 'Close-up: coffee + orange-cream layers, latte-art top with dried orange wheel + zest. Slow orbit.',
+    ('ORANGE ZEST DETAIL', '0:10.6 – 0:12.8', crop(R['3_latte_glass'], 190, 340, 150), orbit, 'Close-up: the same glass, creamy top, espresso band, orange-cream base; no logo. Slow orbit.',
      '(no text, layers moment)', 'Zest grate, twinkle'),
     ('THREE DRINKS, ONE CHRISTMAS', '0:12.8 – 0:15.0', s8, pull_back, 'Wide hero: all three on one red Christmas table, each in its own styling. Slow pull-back.',
      'MISTLEBREW logo / Which one\'s you?', 'Bells swell, logo chime'),
@@ -73,9 +73,6 @@ for n, (title, tm, img, move, action, text, sound) in enumerate(SHOTS):
     x = PAD + (n % 4) * (CW + PAD); y = TOP + (n // 4) * (CH + PAD)
     d.rounded_rectangle((x, y, x + CW, y + CH), 14, fill=(40, 30, 36))
     fr = img.copy(); move(ImageDraw.Draw(fr))
-    if n == 6:   # topping reference for the Orange Zest Latte
-        ins = R['4_orange_latte_topping'].resize((150, 100)); fr.paste(ins, (FW - 160, 10)); ImageDraw.Draw(fr).rectangle((FW - 160, 10, FW - 10, 110), outline=(255, 230, 120), width=3)
-        ImageDraw.Draw(fr).text((FW - 85, 122), 'topping ref', font=F('Bold', 15), fill=(255, 230, 120), anchor='mm')
     sheet.paste(fr, (x + (CW - FW) // 2, y + 14))
     d.ellipse((x + 14, y + 22, x + 62, y + 70), fill=(200, 20, 40)); d.text((x + 38, y + 46), str(n + 1), font=F('Black', 28), fill='white', anchor='mm')
     ty = y + FH + 26
