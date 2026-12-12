@@ -61,7 +61,8 @@ SKY_STOPS = [(0.0, (0.0060, 0.0042, 0.0200)), (1.0, (0.0200, 0.0110, 0.0480))]  
 LIGHT_SET = {"Key_DeskWarm": (120, (1.15, -1.7, 2.2), (0.45, 0.25, 1.25)),   # soft warm-white key from front-right, above the camera
              "Key_MayaWarm": (55, (-0.45, -1.3, 1.75), (0.45, 0.25, 1.25)),  # neutral fill from front-left: no dark side on her face
              "Practical_DeskLamp": (0, None, None),                       # no lamp on this desk, so no orange lamp glow
-             "Rim_MascotWarm": (45, None, None)}                          # gentle rim on Claude, not an orange flare
+             "Rim_MascotWarm": (45, None, None),                          # gentle rim on Claude, not an orange flare
+             "Rim_WindowPurple": (60, None, None)}                        # dimmer window light: no white glare on the window bars                          # gentle rim on Claude, not an orange flare
 LIGHT_COLORS = {"Key_DeskWarm": (1.0, 0.90, 0.80), "Key_MayaWarm": (0.92, 0.94, 1.0)}   # reference: clean neutral light (soft warm-white key, cool-white fill), not orange
 LIGHT_SIZE = {"Key_DeskWarm": 2.2, "Key_MayaWarm": 1.6}    # big soft sources: soft natural shadows
 MASCOT_ROT_Z = -9                  # Claude faces the wide camera
