@@ -1,0 +1,6 @@
+07d vo/sp/07d.mp3
+07e vo/sp/07e.mp3
+07f vo/sp/07f.mp3
+09d vo/sp/09d.mp3
+09e vo/sp/09e_r1.mp3
+09f vo/sp/09f.mp3
