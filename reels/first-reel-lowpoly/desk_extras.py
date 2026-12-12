@@ -1049,6 +1049,7 @@ def extra_cams(mod):
     if getattr(mod, "PHONE_TARGET", None):                    # Maya holds a phone (reference)
         sc["phone_target"] = list(mod.PHONE_TARGET)
         sc["phone_until"] = int(getattr(mod, "PHONE_UNTIL", 0))
+        sc["phone_from"] = int(getattr(mod, "PHONE_FROM", 0))
         for k in ("BLINK_EVERY", "SQUINT_Z"):
             if getattr(mod, k, None) is not None:
                 sc[k.lower()] = getattr(mod, k)

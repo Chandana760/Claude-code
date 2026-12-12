@@ -1024,7 +1024,11 @@ def animate():
         extend_torso(float(bpy.context.scene["torso_down"]))
     phone_ob = bpy.data.objects.get("Phone")
     _pu = bpy.context.scene.get("phone_until")
-    phone_until = (int(round((LINES[_pu]["t"] - CUT_LEAD) * FPS)) + 1) if _pu is not None else 1
+    phone_until = ((int(round((LINES[_pu]["t"] - CUT_LEAD) * FPS)) + 1) if _pu < len(LINES) else 10 ** 9) if _pu is not None else 1
+    _pf = int(bpy.context.scene.get("phone_from", 0))      # phone picked up at this line's cut (0 = from the start)
+    phone_from = (int(round((LINES[_pf]["t"] - CUT_LEAD) * FPS)) + 1) if _pf > 0 else 1
+    def _held(f):
+        return phone_from <= f < phone_until
     phone_hide = set(bpy.context.scene.get("phone_hide_shots", []))
     static_rig = bool(bpy.context.scene.get("static_rig", False))
     pupil_phone_dz = float(bpy.context.scene.get("pupil_phone_dz", 0.0))
@@ -1163,10 +1167,10 @@ def animate():
                 kb["Arm_Drop"].value = 1.0 if SHOT_AT.get(f) in arm_drop_shots else 0.0
                 kb["Arm_Drop"].keyframe_insert("value", frame=f)
                 if "Arm_Phone" in kb:                     # phone up until the cut set by PHONE_UNTIL (reference)
-                    kb["Arm_Phone"].value = 1.0 if (f < phone_until and SHOT_AT.get(f) not in phone_hide) else 0.0
+                    kb["Arm_Phone"].value = 1.0 if (_held(f) and SHOT_AT.get(f) not in phone_hide) else 0.0
                     kb["Arm_Phone"].keyframe_insert("value", frame=f)
             if phone_ob is not None:
-                _hid = f >= phone_until or SHOT_AT.get(f) in phone_hide
+                _hid = (not _held(f)) or SHOT_AT.get(f) in phone_hide
                 if _hid != phone_prev:                   # phone shown only while held, and not in PHONE_HIDE_SHOTS
                     for _o in (phone_ob, bpy.data.objects.get("PhoneGlow"), bpy.data.objects.get("PhoneHand")):
                         if _o is not None:
@@ -1183,7 +1187,7 @@ def animate():
         if dot_eyes:
             pupils.scale = (1.0, 1.0, 1.0 - 0.85 * clamp(lid))
             pupils.keyframe_insert("scale", index=2, frame=f)
-        if static_rig and f < phone_until:
+        if static_rig and _held(f):
             brow_dz += float(bpy.context.scene.get("brow_phone_dz", 0.0))
         brows.location = brow_base + Vector((0, 0, brow_dz))
         brows.keyframe_insert("location", index=2, frame=f)
@@ -1200,11 +1204,11 @@ def animate():
         gaze = Matrix.Rotation(pg[0], 3, "Z") @ Matrix.Rotation(-pg[1], 3, "X")   # eyeball-style: (yaw right, up)
         if static_rig:                                 # head locked straight; pupils only drop while she reads the phone
             pupils.location = pupil_base + (Vector((float(bpy.context.scene.get("pupil_phone_dx", 0.0)), 0.0, pupil_phone_dz))
-                                            if f < phone_until else Vector())   # eyes on the phone, level after
+                                            if _held(f) else Vector())   # eyes on the phone, level after
             pupils.rotation_euler = (0.0, 0.0, 0.0)
-            head.rotation_euler = (math.radians(float(bpy.context.scene.get("head_phone_pitch", 0.0))) if f < phone_until else 0.0, 0.0,
+            head.rotation_euler = (math.radians(float(bpy.context.scene.get("head_phone_pitch", 0.0))) if _held(f) else 0.0, 0.0,
                                  math.radians(float(bpy.context.scene.get("head_yaw_phone", bpy.context.scene.get("head_yaw", 0.0)))
-                                              if f < phone_until else float(bpy.context.scene.get("head_yaw", 0.0))))   # + = toward Claude (screen right)
+                                              if _held(f) else float(bpy.context.scene.get("head_yaw", 0.0))))   # + = toward Claude (screen right)
         else:
             pupils.location = gaze @ pupil_base
             pupils.rotation_euler = gaze.to_euler()

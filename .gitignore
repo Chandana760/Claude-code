@@ -27,3 +27,8 @@ reels/skill-reel/render_part*.log
 reels/mom-reel/frames_wide/
 reels/mom-reel/render_wides.log
 reels/mom-reel/wides_done.txt
+reels/designer-reel/episode.blend
+reels/designer-reel/episode.blend1
+reels/designer-reel/frames/
+reels/designer-reel/build.log
+reels/designer-reel/__pycache__/
