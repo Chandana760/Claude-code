@@ -101,6 +101,26 @@ PHONE_GLOW = (1.0, 0.72, 0.52, 14.0)   # warm screen glow lighting her face from
 PHONE_GLOW_LOC = (0.0, 0.14, 0.03)     # above the phone's top edge, clear of her sleeve, facing her face
 DESK_EXTEND_LEFT = 0.25            # desk reaches further left (-X) for the monitor
 PHONE_FROM = 7                     # she picks up the phone at "He replied."
+CUT_EARLY = {7: 0.98}              # cut to her phone a beat early: it buzzes on the cut, then she reads it (fx.py puts the buzz on this cut)
+BUZZ = (0.03, 0.78)                # vibration inside the buzz sound (s after it starts), the reference's one long buzz
+def POST_BUILD(bpy, lines, fps, cut_lead):
+    """the phone vibrates in her hand while it buzzes, and its glow flares up on her face (new message)"""
+    import math
+    cut = lines[7]['t'] - cut_lead - CUT_EARLY[7]; b0 = cut + 1.0 / fps      # buzz sound starts one frame after the cut
+    f0, f1 = int(round((b0 + BUZZ[0]) * fps)) + 1, int(round((b0 + BUZZ[1]) * fps)) + 1
+    ph = bpy.data.objects.get('Phone'); gl = bpy.data.objects.get('PhoneGlow')
+    if ph is not None:
+        for f in range(f0 - 1, f1 + 2):        # a key on every frame: frames land exactly on the shake
+            on = f0 <= f <= f1; sgn = 1 if ((f - 1) // 2) % 2 == 0 else -1   # flips on every rendered frame (the reel renders on twos)
+            ph.delta_location = (0.0028 * sgn if on else 0.0, 0.0, 0.0012 * -sgn if on else 0.0)
+            ph.delta_rotation_euler = (0.0, math.radians(1.4) * sgn if on else 0.0, 0.0)
+            ph.keyframe_insert('delta_location', frame=f); ph.keyframe_insert('delta_rotation_euler', frame=f)
+    if gl is not None:
+        e = gl.data.energy
+        for f, k in ((f0 - 1, 1.0), (f0, 2.6), (f0 + 6, 2.0), (f1 + 8, 1.0)):
+            gl.data.energy = e * k; gl.data.keyframe_insert('energy', frame=f)
+        gl.data.energy = e
+    print('POST_BUILD phone buzz frames', f0, f1)
 PHONE_UNTIL = 11                   # ...and puts it down to type on the last line ("Yeah... not surprised")
 PHONE_HIDE_SHOTS = ["claude"]
 TYPING = ((-0.23, -0.77, 0.73), (-0.11, -0.77, 0.73))   # both hands resting on the keyboard (reference)        # Claude close-ups: phone away, her arm resting (reference)

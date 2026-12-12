@@ -1026,7 +1026,7 @@ def animate():
     _pu = bpy.context.scene.get("phone_until")
     phone_until = ((int(round((LINES[_pu]["t"] - CUT_LEAD) * FPS)) + 1) if _pu < len(LINES) else 10 ** 9) if _pu is not None else 1
     _pf = int(bpy.context.scene.get("phone_from", 0))      # phone picked up at this line's cut (0 = from the start)
-    phone_from = (int(round((LINES[_pf]["t"] - CUT_LEAD) * FPS)) + 1) if _pf > 0 else 1
+    phone_from = (int(round((LINES[_pf]["t"] - CUT_LEAD - float(bpy.context.scene.get("phone_from_early", 0.0))) * FPS)) + 1) if _pf > 0 else 1
     def _held(f):
         return phone_from <= f < phone_until
     phone_hide = set(bpy.context.scene.get("phone_hide_shots", []))
@@ -1362,6 +1362,9 @@ if __name__ == "__main__":
             if _o is not None:
                 _o.name = _new
                 _o.data.name = _new
+        _hook = getattr(_m, "POST_BUILD", None)   # episode-specific touches after the build (e.g. a phone that buzzes)
+        if _hook is not None:
+            _hook(bpy, LINES, FPS, CUT_LEAD)
     if blend:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(blend))
     frames = arg("--frames")

@@ -1050,6 +1050,7 @@ def extra_cams(mod):
         sc["phone_target"] = list(mod.PHONE_TARGET)
         sc["phone_until"] = int(getattr(mod, "PHONE_UNTIL", 0))
         sc["phone_from"] = int(getattr(mod, "PHONE_FROM", 0))
+        sc["phone_from_early"] = float(getattr(mod, "CUT_EARLY", {}).get(int(getattr(mod, "PHONE_FROM", 0)), 0.0))   # phone is in hand from that line's (early) cut
         for k in ("BLINK_EVERY", "SQUINT_Z"):
             if getattr(mod, k, None) is not None:
                 sc[k.lower()] = getattr(mod, k)
