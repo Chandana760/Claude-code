@@ -23,7 +23,7 @@ SCRIPT = [
   ('C', "[confidently] Okay! [cheerfully] Charging cables. [warmly] Remember when every device came with its own charger?", 'board', 'tilt'),   # 7 (silent beat on Claude before it, like the reference)
   ('M', "[laughs, relatable] Yeah, the struggle was real!", 'wide', 'thinking'),                           # 8
   ('C', "[upbeat, bright] Exactly! Now USB-C works across so many different devices.", 'board', 'bounce'), # 9
-  ('M', "[nodding, satisfied, warm and relaxed] Much easier.", 'wide', 'flat'),                                             # 10
+  ('M', "[excited, upbeat] Much easier!", 'wide', 'flat'),                                             # 10
   ('C', "[warm, clear, explaining] I'm the device. MCP is the common connection, and your apps are the ports: calendar, messages, notes. If an app supports it, I can plug in and use it.", 'board', 'bounce'),   # 11
   ('M', "That's actually good.", 'maya', 'thinking'),                                                      # 12 ref reading
   ('C', "[matter-of-fact] The app side is called an MCP server.", 'wide', 'bounce'),                       # 13
@@ -64,7 +64,7 @@ MAXGAP.update({7: 0.6, 10: 0.6, 20: 0.6, 22: 0.6})   # keep these takes' own pau
 STRETCH = {20: 0.9, 22: 0.85}
 GAPS = {7: {0: 0.79, 2: 0.683}}   # line 7 un-stretched (the stretch sounded robotic); slower pace from real pauses instead   # user: these were too fast -> slower pace, same pitch and modulation
 # reference rhythm: tight turns, her "No. Simpler." / "I'm five." cut him off, a beat before the punchline
-PAUSE = {0: 0.40, 2: -0.05, 4: 0.0, 7: 1.55, 23: 1.0}
+PAUSE = {0: 0.40, 2: -0.05, 4: 0.0, 7: 1.55, 10: 0.45, 11: 0.549, 23: 1.0}   # 10/11: new upbeat "Much easier!" is shorter; keep everything after it where it was
 TAIL = 1.6
 CUT_IN_WORD = {3: ("ser", 0.13)}   # "through a ser—": cut off mid-word, she cuts in (reference)
 
