@@ -547,6 +547,7 @@ def classroom_board():
     fonts = {}
     PEN = getattr(mod, "BOARD_PEN", 11)          # marker line width (px); episodes can use a finer, neater pen
     TXT_W = getattr(mod, "BOARD_TEXT_WEIGHT", 3)
+    KEEP_TITLE = getattr(mod, "BOARD_WIPE_KEEPS_TITLE", False)
 
     def font(size, path=None):
         key = (size, path or font_path)
@@ -682,8 +683,9 @@ def classroom_board():
                 x0, y0, x1, y1 = bbox(it)
                 ym = (y0 + y1) / 2
                 d.line((x0 - 8, ym, x0 - 8 + (x1 - x0 + 16) * it["strike"], ym), fill=MARKER["red"], width=PEN + 1)
-        if wipe_band is not None:                           # eraser sweeping across
-            d.rectangle((0, 0, int(W * wipe_band), H), fill=(250, 250, 250))
+        if wipe_band is not None:                           # eraser sweeping across (below the headline if it stays)
+            top = int(bbox(items["_title"])[3] + 30) if KEEP_TITLE and "_title" in items else 0
+            d.rectangle((0, top, int(W * wipe_band), H), fill=(250, 250, 250))
         img.save(path)
 
     out = os.path.join(EP_DIR, "board")
@@ -735,7 +737,11 @@ def classroom_board():
         elif op == "wipe":
             band = p
             if p >= 1.0:
+                keep = "_title" if KEEP_TITLE and "_title" in items else None   # episode option: the headline stays (reference)
+                kept = items.get(keep)
                 items.clear(); order.clear(); band = None
+                if kept:
+                    items["_title"] = kept; order.append("_title")
         path = os.path.join(out, f"state_{k + 1:03d}.png")
         render(path, band)
         states.append((t, path))

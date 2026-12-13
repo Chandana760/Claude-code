@@ -10,8 +10,9 @@ _L = _json.load(open(_os.path.join(_HERE, "lines.json")))["lines"]
 CUT_EARLY = {int(k): v for k, v in _json.load(open(_os.path.join(_HERE, "cut_early.json"))).items()}
 
 # same classroom set and set-up as the skill reel (Claude on his book stack at the board's left edge)
-SET_ENV = {"CLASS_BOARD_TITLE_SIZE": "80", "CLASS_PODIUM": "-0.85,-0.04", "CLASS_CLAUDE_YAW": "30"}
-BOARD_PEN, BOARD_TEXT_WEIGHT = 7, 2
+SET_ENV = {"CLASS_BOARD_TITLE_SIZE": "98", "CLASS_PODIUM": "-0.85,-0.04", "CLASS_CLAUDE_YAW": "30"}
+BOARD_PEN, BOARD_TEXT_WEIGHT = 11, 2
+BOARD_WIPE_KEEPS_TITLE = True    # reference: "What's MCP?" stays up when the board is cleared
 CLAUDE_BOARD_TURN_DEG = 10        # faces Maya / camera, turns only lightly to the board as it's written
 POINTER_REACH = 0.97              # stick tip sits on each item as it's written (reference)
 EXPOSURE = -1.65
@@ -20,9 +21,9 @@ EXPOSURE = -1.65
 # Each item starts on the word it belongs to in the reference.
 BOARD = [
   (0, -2.0, "title", "What's MCP?"),
-  (1, 0.95, "write", "w_proto", "protocol", (0.10, 0.24), "blue", 52),              # "a protocol"
+  (1, 0.95, "write", "w_proto", "protocol", (0.10, 0.24), "blue", 70),              # "a protocol"
   (2, 0.10, "strike", "w_proto"),                                                     # "No."
-  (3, 1.40, "write", "w_tools", "tool server", (0.60, 0.24), "blue", 52),           # "call tools"
+  (3, 1.40, "write", "w_tools", "tool server", (0.60, 0.24), "blue", 70),           # "call tools"
   (4, 0.10, "strike", "w_tools"),                                                     # "I'm five."
   (8, 1.10, "wipe",),                                                                 # "Chargers." clean board
   (8, 2.30, "draw", "ph1", "phone", (0.089, 0.36), 104, "black"),                    # "every phone": 3 phones,
@@ -30,18 +31,18 @@ BOARD = [
   (8, 3.10, "draw", "ph3", "phone_sq", (0.33, 0.36), 104, "black"),
   (9, 0.55, "draw", "cables", "tangle", (0.21, 0.78), 222, "black"),                 # "the drawer of cables"
   (10, 2.52, "draw", "cbox", "rect_tall", (0.573, 0.385), 140, "black"),             # "I'm the phone"
-  (10, 2.75, "write", "w_claude", "Claude", (0.508, 0.385), "black", 50),
-  (10, 5.02, "write", "w_cal", "Calendar", (0.79, 0.256), "black", 52),              # "Calendar."
-  (10, 5.74, "write", "w_mail", "Email", (0.826, 0.39), "black", 52),                # "Email."
-  (10, 6.37, "write", "w_notes", "Notes", (0.819, 0.518), "black", 52),              # "Notes."
-  (12, 0.30, "write", "w_mcp", "MCP", (0.67, 0.655), "red", 52),                     # "MCP is the one cable"
+  (10, 2.75, "write", "w_claude", "Claude", (0.508, 0.385), "black", 64),
+  (10, 5.02, "write", "w_cal", "Calendar", (0.79, 0.256), "black", 70),              # "Calendar."
+  (10, 5.74, "write", "w_mail", "Email", (0.826, 0.39), "black", 70),                # "Email."
+  (10, 6.37, "write", "w_notes", "Notes", (0.819, 0.518), "black", 70),              # "Notes."
+  (12, 0.30, "write", "w_mcp", "MCP", (0.67, 0.655), "red", 70),                     # "MCP is the one cable"
   (12, 2.10, "arrow", "f1", (0.642, 0.385), (0.785, 0.27), "red", False),            # "plug in": red cables fan out
   (12, 2.35, "arrow", "f2", (0.642, 0.385), (0.818, 0.39), "red", False),
   (12, 2.60, "arrow", "f3", (0.642, 0.385), (0.812, 0.505), "red", False),
-  (14, 1.80, "write", "w_server", "server", (0.815, 0.645), "green", 52),            # "an MCP server"
-  (14, 2.85, "write", "w_client", "client", (0.516, 0.603), "green", 52),            # "I'm the client"
-  (16, 0.80, "write", "w_api", "API = own socket", (0.044, 0.944), "blue", 52),      # "each app's own socket"
-  (16, 5.00, "write", "w_shape", "MCP = one shape", (0.568, 0.944), "red", 52),      # "all the same shape"
+  (14, 1.80, "write", "w_server", "server", (0.815, 0.645), "green", 70),            # "an MCP server"
+  (14, 2.85, "write", "w_client", "client", (0.516, 0.603), "green", 70),            # "I'm the client"
+  (16, 0.80, "write", "w_api", "API = own socket", (0.044, 0.944), "blue", 70),      # "each app's own socket"
+  (16, 5.00, "write", "w_shape", "MCP = one shape", (0.568, 0.944), "red", 70),      # "all the same shape"
 ]
 
 # Cameras built from the reference frames: shot: (camera, location, look-at, lens, f-stop, focus)
