@@ -646,6 +646,22 @@ def classroom_board():
                                ("ln", (cx + r, cy + r * 0.6, cx - r, cy + r * 0.6)), ("ln", (cx - r, cy + r * 0.6, cx - r, cy - r * 0.6)),
                                ("ln", (cx - r * 0.65, cy - r * 0.15, cx + r * 0.65, cy - r * 0.15)),
                                ("ln", (cx - r * 0.65, cy + r * 0.22, cx + r * 0.35, cy + r * 0.22))]
+                elif it["kind"].startswith("phone"):        # phone with its own plug: body, cord, plug (wide | thin | square)
+                    bw2 = r * 0.6
+                    strokes = [("ln", (cx - bw2, cy - r, cx + bw2, cy - r)), ("ln", (cx + bw2, cy - r, cx + bw2, cy + r)),
+                               ("ln", (cx + bw2, cy + r, cx - bw2, cy + r)), ("ln", (cx - bw2, cy + r, cx - bw2, cy - r)),
+                               ("ln", (cx, cy + r, cx, cy + r * 2.1))]
+                    pw, ph = {"phone": (0.47, 0.245), "phone_thin": (0.18, 0.40), "phone_sq": (0.30, 0.29)}.get(it["kind"], (0.3, 0.3))
+                    y0p = cy + r * 2.1
+                    strokes += [("ln", (cx - r * pw, y0p, cx + r * pw, y0p)), ("ln", (cx + r * pw, y0p, cx + r * pw, y0p + 2 * r * ph)),
+                                ("ln", (cx + r * pw, y0p + 2 * r * ph, cx - r * pw, y0p + 2 * r * ph)), ("ln", (cx - r * pw, y0p + 2 * r * ph, cx - r * pw, y0p))]
+                elif it["kind"] == "rect_tall":             # upright box (e.g. the reference "Claude" box)
+                    hw = r * 0.85
+                    strokes = [("ln", (cx - hw, cy - r, cx + hw, cy - r)), ("ln", (cx + hw, cy - r, cx + hw, cy + r)),
+                               ("ln", (cx + hw, cy + r, cx - hw, cy + r)), ("ln", (cx - hw, cy + r, cx - hw, cy - r))]
+                elif it["kind"] == "tangle":                # drawer of cables: crossed lines
+                    strokes = [("ln", (cx - r, cy - r * 0.10, cx + r * 0.95, cy + r * 0.18)), ("ln", (cx - r * 0.95, cy + r * 0.20, cx + r, cy - r * 0.16)),
+                               ("ln", (cx - r * 0.40, cy - r * 0.30, cx + r * 0.42, cy + r * 0.30))]
                 else:                                       # check mark
                     strokes = [("ln", (cx - r, cy, cx - r * 0.3, cy + r * 0.7)), ("ln", (cx - r * 0.3, cy + r * 0.7, cx + r, cy - r * 0.8))]
                 n = max(1, int(round(len(strokes) * p)))
@@ -658,7 +674,7 @@ def classroom_board():
                 (x0, y0), (x1, y1) = it["p0"], it["p1"]
                 ex, ey = x0 + (x1 - x0) * p, y0 + (y1 - y0) * p
                 d.line((x0, y0, ex, ey), fill=col, width=PEN)
-                if p >= 1:
+                if p >= 1 and it.get("head", True):          # ("arrow", id, p0, p1, colour, False) = plain line
                     ang = math.atan2(y1 - y0, x1 - x0)
                     for da in (2.6, -2.6):
                         d.line((x1, y1, x1 + 3.8 * PEN * math.cos(ang + da), y1 + 3.8 * PEN * math.sin(ang + da)), fill=col, width=PEN)
@@ -709,9 +725,10 @@ def classroom_board():
                 targets.append((t, uv))
             items[iid]["p"] = p
         elif op == "arrow":
-            iid, p0, p1, col = args
+            iid, p0, p1, col, *rest = args
             if iid not in items:
-                items[iid] = {"op": "arrow", "p0": (p0[0] * W, p0[1] * H), "p1": (p1[0] * W, p1[1] * H), "col": col, "p": 0}
+                items[iid] = {"op": "arrow", "p0": (p0[0] * W, p0[1] * H), "p1": (p1[0] * W, p1[1] * H), "col": col, "p": 0,
+                              "head": rest[0] if rest else True}
                 order.append(iid)
                 targets.append((t, p1))
             items[iid]["p"] = p
