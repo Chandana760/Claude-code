@@ -105,6 +105,12 @@ for i, row in enumerate(m.SCRIPT):
                                                 words_of(heard)[:-1] == words_of(cap)[:-1])
     print(f'{i:2d} {who} {"OK " if ok else "CHECK"} heard: {heard}')
     a, tmap = load(path, m.MAXGAP.get(i, 0.14))
+    r = getattr(m, 'STRETCH', {}).get(i)               # slower pace, same pitch and modulation (rubberband)
+    if r:
+        a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-',
+                                          '-af', f'rubberband=tempo={r}:pitchq=quality:formant=preserved:transients=smooth',
+                                          '-f', 'f32le', '-'], input=a.tobytes(), capture_output=True).stdout, np.float32).copy()
+        tmap = (lambda f, r: (lambda t: f(t) / r))(tmap, r)
     cut = getattr(m, 'CUT_IN_WORD', {}).get(i)          # (word, seconds into it): she cuts him off mid-word
     if cut:
         w0 = next(w for w in st['words'] if w.get('type') == 'word' and w['text'].lower().startswith(cut[0]))

@@ -60,6 +60,8 @@ REF_SPANS = {0: (0.34, 3.66), 1: (3.86, 5.53), 2: (5.56, 7.05), 4: (10.38, 11.60
              12: (39.83, 41.60), 21: (59.37, 60.50), 23: (64.40, 66.78)}
 STABILITY, TAKE, LEVEL = {}, {}, {}
 MAXGAP = {i: 0.6 for i in REF_SPANS}          # the reference's own pauses inside its lines stay
+MAXGAP.update({7: 0.6, 10: 0.6, 20: 0.6, 22: 0.6})   # keep these takes' own pauses
+STRETCH = {7: 0.88, 10: 0.86, 20: 0.88, 22: 0.85}   # user: these were too fast -> slower pace, same pitch and modulation
 # reference rhythm: tight turns, her "No. Simpler." / "I'm five." cut him off, a beat before the punchline
 PAUSE = {0: 0.40, 2: -0.05, 4: 0.0, 7: 1.55, 23: 1.0}
 TAIL = 1.6
@@ -119,7 +121,7 @@ BOARD = [
 # Cameras solved from the reference frames: shot: (camera, location, look-at, lens, f-stop, focus)
 CAMS = {
   "wide":   ("Cam_McWide",   (0.201, -3.456, 2.743), (0.116, -1.541, 2.173), 33.9, 8.0, (0.20, -0.02, 1.20)),   # elevated, board big top-left, Claude on his books, Maya right
-  "board":  ("Cam_McBoard",  (-0.497, -1.848, 1.769), (-0.329, 0.144, 1.711), 25.3, 6.0, (-0.20, 0.55, 1.98)),   # board fills the top, Claude under its left side, Maya at the right edge
+  "board":  ("Cam_McBoard",  (-0.497, -1.848, 1.769), (-0.215, 0.144, 1.711), 22.0, 6.0, (-0.20, 0.55, 1.98)),   # board fills the top, Claude under its left side, Maya at the right edge
   "claude": ("Cam_McClaude", (-0.25, -1.75, 1.20), (-0.817, -0.147, 1.20), 72, 2.8, "Mascot_FocusTarget"),       # straight on, board leg right behind him, stick up-right
   "claude_end": ("Cam_McClaudeEnd", (-0.25, -1.75, 1.20), (-0.817, -0.147, 1.20), 72, 2.8, "Mascot_FocusTarget"),  # same close-up, slow pull back to the whole stack + mug
   "maya":   ("Cam_McMaya",   (-0.038, -2.004, 1.679), (0.507, -0.131, 1.236), 61.8, 2.0, "Human_FocusTarget"),   # front-left, a little above: face big, board corner top-left
@@ -132,7 +134,7 @@ MASCOT_SHOT_ROT_ABS = True
 
 # Camera moves measured from the reference: wides push in, board shots push in (long ones more),
 # her close-ups pull back slowly, Claude's close-up holds still, the last shot pulls back to the stack.
-_MOVE = {"wide": 1.05, "board": 1.07, "maya": 0.93, "maya2": 0.92, "claude": 1.0, "claude_end": 0.75}
+_MOVE = {"wide": 1.05, "board": 1.03, "maya": 0.93, "maya2": 0.92, "claude": 1.0, "claude_end": 0.75}
 _SEGS = []
 for _i, _l in enumerate(_L):
     if _i in INSERT_SHOTS:

@@ -55,6 +55,10 @@ MAXW = int(os.environ.get("CAP_W", "820"))
 SIDE = {int(a): int(b) for a, b in (p.split(":") for p in os.environ.get("CAP_SIDE", "").split(",") if p)}
 # CAP_YS="line:y,...": that line's caption top at y instead of CAP_Y (e.g. a close-up with less headroom)
 YS = {int(a): int(b) for a, b in (p.split(":") for p in os.environ.get("CAP_YS", "").split(",") if p)}
+# CAP_MAXLINES=1: one line on screen at a time (a slim caption band); CAP_WORDSYNC=1: each page appears on its
+# first spoken word (lines.json "words") instead of a share of the line by characters. Defaults keep old reels as they were.
+MAXL = int(os.environ.get("CAP_MAXLINES", "2"))
+WSYNC = os.environ.get("CAP_WORDSYNC", "0") == "1"
 k = 0
 for i, l in enumerate(lines):
     probe = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
@@ -62,7 +66,20 @@ for i, l in enumerate(lines):
     cx = W / 2 if xl is None else (xl + W - 24) / 2
     if xl is None:
         rows = wrap(probe, l["text"], MAXW)
-        pages = [rows[j:j + 2] for j in range(0, len(rows), 2)]   # never more than two lines on screen (reference)
+        if MAXL == 1:                                             # one line per page: fewest rows, widths balanced
+            ws = l["text"].split(); tl = lambda a, b: probe.textlength(" ".join(ws[a:b]), font=FONT)
+            for n in range(len(rows), len(ws) + 1):
+                best = {0: (0, [])}                               # best[j]: (max width, cuts) covering ws[:j]
+                for r in range(n):
+                    nb = {}
+                    for j, (mw, cuts) in best.items():
+                        for e in range(j + 1, len(ws) + 1):
+                            w_ = max(mw, tl(j, e))
+                            if w_ <= MAXW and (e not in nb or w_ < nb[e][0]): nb[e] = (w_, cuts + [e])
+                    best = nb
+                if len(ws) in best:
+                    cuts = [0] + best[len(ws)][1]; rows = [" ".join(ws[a:b]) for a, b in zip(cuts, cuts[1:])]; break
+        pages = [rows[j:j + MAXL] for j in range(0, len(rows), MAXL)]   # never more than two lines on screen (reference)
     else:                                                         # narrow side caption: page at sentence ends
         pages = []
         for sent in re.split(r"(?<=[!?.])\s+", l["text"].strip()):
@@ -74,6 +91,10 @@ for i, l in enumerate(lines):
         end = min(end, lines[i + 1]["t"] - 0.07)
     total_chars = sum(len(" ".join(pg)) for pg in pages)
     t0 = start
+    wt = [l["t"] + w["s"] for w in l.get("words", [])] if WSYNC else []
+    pstart, wi = [], 0
+    for pg in pages:
+        pstart.append(wt[min(wi, len(wt) - 1)] - 0.08 if wt else None); wi += len(" ".join(pg).split())
     for pi, pg in enumerate(pages):
         img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
@@ -87,6 +108,8 @@ for i, l in enumerate(lines):
         path = os.path.join(cap_dir, f"{k:02d}.png"); k += 1
         img.save(path)
         t1 = end if pi == len(pages) - 1 else t0 + (end - start) * len(" ".join(pg)) / total_chars
+        if WSYNC and pi < len(pages) - 1:
+            t1 = pstart[pi + 1]
         caps.append((path, t0, t1 if pi == len(pages) - 1 else t1 - 0.04))
         t0 = t1
 
