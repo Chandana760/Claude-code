@@ -1,0 +1,1 @@
+{"language_code":"eng","language_probability":0.901672899723053,"text":"I'm five.","words":[{"text":"I'm","start":0.18,"end":0.4,"type":"word","logprob":0.0},{"text":" ","start":0.4,"end":0.5,"type":"spacing","logprob":-0.02},{"text":"five.","start":0.5,"end":1.06,"type":"word","logprob":-0.02}],"transcription_id":"e2kWwWT59wuoi6WMGPpg","audio_duration_secs":1.253875}
