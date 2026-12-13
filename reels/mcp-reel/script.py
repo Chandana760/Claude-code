@@ -20,7 +20,7 @@ SCRIPT = [
   ('M', "I'm five.", 'wide', 'flat'),                                                                      # 4  ref reading
   ('C', "[hopeful, a little sheepish] Can I say connector?", 'claude', 'tilt'),                            # 5
   ('M', "No.", 'maya', 'flat'),                                                                            # 6  ref reading
-  ('C', "[gives in with a small sigh] Okay. [beat, then a friendly idea] Charging cables. [warm, unhurried, like reminding a friend] Remember when every device came with its own charger?", 'board', 'tilt'),   # 7 (silent beat on Claude before it, like the reference)
+  ('C', "[confidently] Okay! [cheerfully] Charging cables. [warmly] Remember when every device came with its own charger?", 'board', 'tilt'),   # 7 (silent beat on Claude before it, like the reference)
   ('M', "[laughs, relatable] Yeah, the struggle was real!", 'wide', 'thinking'),                           # 8
   ('C', "[upbeat, bright] Exactly! Now USB-C works across so many different devices.", 'board', 'bounce'), # 9
   ('M', "[nodding, satisfied, warm and relaxed] Much easier.", 'wide', 'flat'),                                             # 10
@@ -33,7 +33,7 @@ SCRIPT = [
   ('C', "[confident, listing] For example, your campaign numbers, engagement metrics, analytics data.", 'board', 'bounce'),   # 17
   ('M', "[excited, hopeful] So, you can work with my marketing tools too?", 'maya2', 'thinking'),          # 18
   ('C', "[cheerful, confident] If they're connected, yes!", 'claude', 'bounce'),                           # 19
-  ('M', "[genuinely asking, curious and hopeful, a real question] Can you ALSO read my emails now?", 'maya2', 'thinking'),                        # 20
+  ('M', "[casual, lightly curious, half statement with a small rise at the end] You can also read my emails now?", 'maya2', 'thinking'),                        # 20
   ('C', "If you plug me in.", 'claude', 'tilt'),                                                           # 21 ref reading
   ('M', "[panicked, fast, pleading] Can you unsend the newsletter I just sent to the entire database instead of the test list?", 'maya2', 'surprised'),   # 22
   ('C', "No cable fixes that.", 'claude_end', 'look-away'),                                                # 23 ref reading
@@ -49,7 +49,7 @@ CAPTIONS = {
   15: "It fetches the data I ask for from the app.", 16: "Like what kind of data?",
   17: "For example, your campaign numbers, engagement metrics, analytics data.",
   18: "So, you can work with my marketing tools too?", 19: "If they're connected, yes!",
-  20: "Can you also read my emails now?", 21: "If you plug me in.",
+  20: "You can also read my emails now?", 21: "If you plug me in.",
   22: "Can you unsend the newsletter I just sent to the entire database instead of the test list?",
   23: "No cable fixes that.",
 }
@@ -61,7 +61,7 @@ REF_SPANS = {0: (0.34, 3.66), 1: (3.86, 5.53), 2: (5.56, 7.05), 4: (10.38, 11.60
 STABILITY, TAKE, LEVEL = {}, {}, {}
 MAXGAP = {i: 0.6 for i in REF_SPANS}          # the reference's own pauses inside its lines stay
 MAXGAP.update({7: 0.6, 10: 0.6, 20: 0.6, 22: 0.6})   # keep these takes' own pauses
-STRETCH = {22: 0.85}   # user: these were too fast -> slower pace, same pitch and modulation
+STRETCH = {7: 0.87, 20: 0.9, 22: 0.85}   # user: these were too fast -> slower pace, same pitch and modulation
 # reference rhythm: tight turns, her "No. Simpler." / "I'm five." cut him off, a beat before the punchline
 PAUSE = {0: 0.40, 2: -0.05, 4: 0.0, 7: 1.55, 23: 1.0}
 TAIL = 1.6
