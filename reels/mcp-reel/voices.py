@@ -111,6 +111,14 @@ for i, row in enumerate(m.SCRIPT):
                                           '-af', f'rubberband=tempo={r}:pitchq=quality:formant=preserved:transients=smooth',
                                           '-f', 'f32le', '-'], input=a.tobytes(), capture_output=True).stdout, np.float32).copy()
         tmap = (lambda f, r: (lambda t: f(t) / r))(tmap, r)
+    g = getattr(m, 'GAPS', {}).get(i)                   # {word index: pause after it (s)}: slower pace with no time-stretch
+    if g:
+        ws = [w for w in st['words'] if w.get('type') == 'word']
+        for k in sorted(g, reverse=True):
+            e0, s1 = tmap(ws[k]['end']), tmap(ws[k + 1]['start']); add = g[k] - (s1 - e0)
+            if add > 0:
+                q = int((e0 + s1) / 2 * SR); a = np.concatenate([a[:q], np.zeros(int(add * SR), np.float32), a[q:]])
+                tmap = (lambda f, q, add: (lambda t: f(t) + (add if f(t) * SR >= q else 0)))(tmap, q, add)
     cut = getattr(m, 'CUT_IN_WORD', {}).get(i)          # (word, seconds into it): she cuts him off mid-word
     if cut:
         w0 = next(w for w in st['words'] if w.get('type') == 'word' and w['text'].lower().startswith(cut[0]))

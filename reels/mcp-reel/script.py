@@ -61,7 +61,8 @@ REF_SPANS = {0: (0.34, 3.66), 1: (3.86, 5.53), 2: (5.56, 7.05), 4: (10.38, 11.60
 STABILITY, TAKE, LEVEL = {}, {}, {}
 MAXGAP = {i: 0.6 for i in REF_SPANS}          # the reference's own pauses inside its lines stay
 MAXGAP.update({7: 0.6, 10: 0.6, 20: 0.6, 22: 0.6})   # keep these takes' own pauses
-STRETCH = {7: 0.87, 20: 0.9, 22: 0.85}   # user: these were too fast -> slower pace, same pitch and modulation
+STRETCH = {20: 0.9, 22: 0.85}
+GAPS = {7: {0: 0.79, 2: 0.683}}   # line 7 un-stretched (the stretch sounded robotic); slower pace from real pauses instead   # user: these were too fast -> slower pace, same pitch and modulation
 # reference rhythm: tight turns, her "No. Simpler." / "I'm five." cut him off, a beat before the punchline
 PAUSE = {0: 0.40, 2: -0.05, 4: 0.0, 7: 1.55, 23: 1.0}
 TAIL = 1.6
