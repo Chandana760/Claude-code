@@ -22,8 +22,8 @@ SCRIPT = [
   ('M', "No.", 'maya', 'flat'),                                                                            # 6  ref reading
   ('C', "[confidently] Okay! [cheerfully] Charging cables. [warmly] Remember when every device came with its own charger?", 'board', 'tilt'),   # 7 (silent beat on Claude before it, like the reference)
   ('M', "[laughs, relatable] Yeah, the struggle was real!", 'wide', 'thinking'),                           # 8
-  ('C', "[upbeat, bright] Exactly! Now USB-C works across so many different devices.", 'board', 'bounce'), # 9
-  ('M', "[casually agreeing, light smile] Much easier.", 'wide', 'flat'),                                             # 10
+  ('C', "[upbeat, bright, clear] Exactly! Now one USB-C cable works across so many different devices.", 'board', 'bounce'), # 9
+  ('M', "[agreeing, smiling, relaxed] Oh yeah, totally. Much easier.", 'wide', 'flat'),                                             # 10
   ('C', "[warm, clear, explaining] I'm the device. MCP is the common connection, and your apps are the ports: calendar, messages, notes. If an app supports it, I can plug in and use it.", 'board', 'bounce'),   # 11
   ('M', "That's actually good.", 'maya', 'thinking'),                                                      # 12 ref reading
   ('C', "[matter-of-fact] The app side is called an MCP server.", 'wide', 'bounce'),                       # 13
@@ -42,7 +42,7 @@ CAPTIONS = {
   0: "Claude, explain MCP like I'm five.", 1: "Easy. It's a protocol that—", 2: "No. Simpler.",
   3: "It lets AI connect to apps through a ser—", 4: "I'm five.", 5: "Can I say connector?", 6: "No.",
   7: "Okay. Charging cables. Remember when every device came with its own charger?",
-  8: "Yeah, the struggle was real!", 9: "Exactly! Now USB-C works across so many different devices.",
+  8: "Yeah, the struggle was real!", 9: "Exactly! Now one USB-C cable works across so many different devices.",
   10: "Much easier.",
   11: "I'm the device. MCP is the common connection, and your apps are the ports: calendar, messages, notes. If an app supports it, I can plug in and use it.",
   12: "That's actually good.", 13: "The app side is called an MCP server.", 14: "What does the server do?",
@@ -64,9 +64,10 @@ MAXGAP.update({7: 0.6, 10: 0.6, 20: 0.6, 22: 0.6})   # keep these takes' own pau
 STRETCH = {20: 0.9, 22: 0.85}
 GAPS = {7: {0: 0.79, 2: 0.683}}   # line 7 un-stretched (the stretch sounded robotic); slower pace from real pauses instead   # user: these were too fast -> slower pace, same pitch and modulation
 # reference rhythm: tight turns, her "No. Simpler." / "I'm five." cut him off, a beat before the punchline
-PAUSE = {0: 0.40, 2: -0.05, 4: 0.0, 7: 1.55, 10: 0.5, 11: 0.593, 23: 1.0}   # 10/11: new upbeat "Much easier!" is shorter; keep everything after it where it was
+PAUSE = {0: 0.40, 2: -0.05, 4: 0.0, 7: 1.55, 9: 0.25, 10: 0.3, 11: 0.408, 23: 1.0}   # 9-11: longer USB-C line + new "Much easier." fit the same span; everything after stays where it was
 TAIL = 1.6
-CUT_IN_WORD = {3: ("ser", 0.13)}   # "through a ser—": cut off mid-word, she cuts in (reference)
+CUT_IN_WORD = {3: ("ser", 0.13)}
+KEEP_FROM = {10: "much"}   # "Much easier." voiced after a lead-in ("Oh yeah, totally.") so it lands as a natural agreeing reply; only "Much easier." is kept   # "through a ser—": cut off mid-word, she cuts in (reference)
 
 # Silent beat on Claude after "No." (reference)
 INSERT_SHOTS = {7: ("claude", 1.25)}

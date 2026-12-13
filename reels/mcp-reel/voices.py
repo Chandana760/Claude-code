@@ -101,10 +101,19 @@ for i, row in enumerate(m.SCRIPT):
         path = tts(who, text, m.STABILITY.get(i, 0.5), m.TAKE.get(i, 0))
     st = stt(path)
     heard = st.get('text', '')
+    kf = getattr(m, 'KEEP_FROM', {}).get(i)              # take voiced with a lead-in for a natural reply; keep from this word on
+    if kf:
+        ws = [w for w in st['words'] if w.get('type') == 'word']
+        k0 = next(k for k, w in enumerate(ws) if w['text'].lower().startswith(kf))
+        heard = ' '.join(w['text'] for w in ws[k0:])
     ok = words_of(heard) == words_of(cap) or (i in getattr(m, 'CUT_IN_WORD', {}) and
                                                 words_of(heard)[:-1] == words_of(cap)[:-1])
     print(f'{i:2d} {who} {"OK " if ok else "CHECK"} heard: {heard}')
     a, tmap = load(path, m.MAXGAP.get(i, 0.14))
+    if kf:
+        c = max(0, int((tmap(ws[k0]['start']) - 0.07) * SR)); a = a[c:].copy(); a[:300] *= np.linspace(0, 1, 300)
+        tmap = (lambda f, c: (lambda t: f(t) - c / SR))(tmap, c)
+        st = {**st, 'words': [w for w in st['words'] if w.get('type') == 'word' and w['start'] >= ws[k0]['start']]}
     r = getattr(m, 'STRETCH', {}).get(i)               # slower pace, same pitch and modulation (rubberband)
     if r:
         a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-',
