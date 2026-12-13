@@ -20,10 +20,10 @@ SCRIPT = [
   ('M', "I'm five.", 'wide', 'flat'),                                                                      # 4  ref reading
   ('C', "[hopeful, a little sheepish] Can I say connector?", 'claude', 'tilt'),                            # 5
   ('M', "No.", 'maya', 'flat'),                                                                            # 6  ref reading
-  ('C', "[settling in, patient, like starting a story] Okay. Charging cables. Remember when every device came with its own charger?", 'board', 'tilt'),   # 7 (silent beat on Claude before it, like the reference)
+  ('C', "[gives in with a small sigh] Okay. [beat, then a friendly idea] Charging cables. [warm, unhurried, like reminding a friend] Remember when every device came with its own charger?", 'board', 'tilt'),   # 7 (silent beat on Claude before it, like the reference)
   ('M', "[laughs, relatable] Yeah, the struggle was real!", 'wide', 'thinking'),                           # 8
   ('C', "[upbeat, bright] Exactly! Now USB-C works across so many different devices.", 'board', 'bounce'), # 9
-  ('M', "[impressed, relieved] Much easier.", 'wide', 'flat'),                                             # 10
+  ('M', "[nodding, satisfied, warm and relaxed] Much easier.", 'wide', 'flat'),                                             # 10
   ('C', "[warm, clear, explaining] I'm the device. MCP is the common connection, and your apps are the ports: calendar, messages, notes. If an app supports it, I can plug in and use it.", 'board', 'bounce'),   # 11
   ('M', "That's actually good.", 'maya', 'thinking'),                                                      # 12 ref reading
   ('C', "[matter-of-fact] The app side is called an MCP server.", 'wide', 'bounce'),                       # 13
@@ -33,7 +33,7 @@ SCRIPT = [
   ('C', "[confident, listing] For example, your campaign numbers, engagement metrics, analytics data.", 'board', 'bounce'),   # 17
   ('M', "[excited, hopeful] So, you can work with my marketing tools too?", 'maya2', 'thinking'),          # 18
   ('C', "[cheerful, confident] If they're connected, yes!", 'claude', 'bounce'),                           # 19
-  ('M', "[curious, rising] Can you also read my emails now?", 'maya2', 'thinking'),                        # 20
+  ('M', "[genuinely asking, curious and hopeful, a real question] Can you ALSO read my emails now?", 'maya2', 'thinking'),                        # 20
   ('C', "If you plug me in.", 'claude', 'tilt'),                                                           # 21 ref reading
   ('M', "[panicked, fast, pleading] Can you unsend the newsletter I just sent to the entire database instead of the test list?", 'maya2', 'surprised'),   # 22
   ('C', "No cable fixes that.", 'claude_end', 'look-away'),                                                # 23 ref reading
@@ -61,7 +61,7 @@ REF_SPANS = {0: (0.34, 3.66), 1: (3.86, 5.53), 2: (5.56, 7.05), 4: (10.38, 11.60
 STABILITY, TAKE, LEVEL = {}, {}, {}
 MAXGAP = {i: 0.6 for i in REF_SPANS}          # the reference's own pauses inside its lines stay
 MAXGAP.update({7: 0.6, 10: 0.6, 20: 0.6, 22: 0.6})   # keep these takes' own pauses
-STRETCH = {7: 0.88, 10: 0.86, 20: 0.88, 22: 0.85}   # user: these were too fast -> slower pace, same pitch and modulation
+STRETCH = {22: 0.85}   # user: these were too fast -> slower pace, same pitch and modulation
 # reference rhythm: tight turns, her "No. Simpler." / "I'm five." cut him off, a beat before the punchline
 PAUSE = {0: 0.40, 2: -0.05, 4: 0.0, 7: 1.55, 23: 1.0}
 TAIL = 1.6
@@ -124,8 +124,8 @@ CAMS = {
   "board":  ("Cam_McBoard",  (-0.497, -1.848, 1.769), (-0.215, 0.144, 1.711), 22.0, 6.0, (-0.20, 0.55, 1.98)),   # board fills the top, Claude under its left side, Maya at the right edge
   "claude": ("Cam_McClaude", (-0.25, -1.75, 1.20), (-0.817, -0.147, 1.20), 72, 2.8, "Mascot_FocusTarget"),       # straight on, board leg right behind him, stick up-right
   "claude_end": ("Cam_McClaudeEnd", (-0.25, -1.75, 1.20), (-0.817, -0.147, 1.20), 72, 2.8, "Mascot_FocusTarget"),  # same close-up, slow pull back to the whole stack + mug
-  "maya":   ("Cam_McMaya",   (-0.038, -2.004, 1.679), (0.507, -0.131, 1.236), 61.8, 2.0, "Human_FocusTarget"),   # front-left, a little above: face big, board corner top-left
-  "maya2":  ("Cam_McMaya2",  (-0.038, -2.004, 1.679), (0.507, -0.131, 1.236), 61.8, 2.0, "Human_FocusTarget"),
+  "maya":   ("Cam_McMaya",   (-0.038, -2.004, 1.679), (0.507, -0.131, 1.305), 61.8, 2.0, "Human_FocusTarget"),   # front-left, a little above: face big, board corner top-left
+  "maya2":  ("Cam_McMaya2",  (-0.038, -2.004, 1.679), (0.507, -0.131, 1.305), 61.8, 2.0, "Human_FocusTarget"),
 }
 
 # Claude square to the camera in his close-ups (reference)
