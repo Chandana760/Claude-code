@@ -18,13 +18,44 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _g = {"__name__": "__main__", "__file__": os.path.join(HERE, "sofa_room.py")}
-exec(compile(open(_g["__file__"]).read(), _g["__file__"], "exec"), _g)
+# Morning pose (reference): lying down on her side, cheek on the pillow at armrest height, face only slightly
+# tilted (the head counter-tilts on the neck), forearm resting forward on the cushion - same Maya, new pose.
+POSE = [
+    ("HEAD = Vector((-0.70, 0.62, 0.974))", "HEAD = Vector((-0.64, 0.60, 0.865))"),
+    ("PILLOW = Vector((-0.737, 0.62, 0.613))", "PILLOW = Vector((-0.80, 0.60, 0.635))"),
+    ("TILT = -55 ", "TILT = -80 "),
+    ("(0.45, 0.35, 0.10), bevel=0.03, rot=(0, 35, 0))", "(0.42, 0.36, 0.12), bevel=0.035, rot=(0, 22, 0))"),
+    ('sc["head_pose_offset"] = (R(12), 0.0, 0.0)', 'sc["head_pose_offset"] = (R(8), R(52), 0.0)'),
+    # arms: both forearms come forward and hug a cushion in front of her chest, hands resting on its front
+    ("""    low_arm = [sleeve_tube([(-0.21, -0.03, 1.05), (-0.24, -0.12, 0.97), (-0.23, -0.19, 0.92)], 0.088, 0.08),
+               _ico((-0.23, -0.195, 0.915), 0.082, sub=2),
+               sleeve_tube([(-0.235, -0.21, 0.915), (-0.225, -0.26, 0.89), (-0.21, -0.29, 0.875)], 0.074, 0.066)]
+    top_arm = [sleeve_tube([(0.22, -0.01, 1.06), (0.26, -0.04, 0.96), (0.27, -0.06, 0.87),
+                            (0.26, -0.08, 0.80)], 0.086, 0.07)]""",
+     """    low_arm = [sleeve_tube([(-0.21, -0.03, 1.05), (-0.21, -0.13, 1.00), (-0.20, -0.21, 0.96)], 0.088, 0.08),
+               _ico((-0.20, -0.215, 0.958), 0.08, sub=2),
+               sleeve_tube([(-0.195, -0.23, 0.96), (-0.16, -0.31, 0.965), (-0.11, -0.36, 0.975)], 0.074, 0.064)]
+    top_arm = [sleeve_tube([(0.22, -0.01, 1.06), (0.20, -0.12, 1.00), (0.15, -0.22, 0.96)], 0.086, 0.078),
+               _ico((0.15, -0.225, 0.958), 0.078, sub=2),
+               sleeve_tube([(0.145, -0.24, 0.96), (0.10, -0.31, 0.95), (0.05, -0.34, 0.94)], 0.072, 0.062)]"""),
+    ("""    _rebuild("Human_Hands", [_ico((0.255, -0.09, 0.765), 0.044, scale=(1.1, 0.9, 0.85), sub=2),
+                             _ico((-0.20, -0.325, 0.865), 0.044, scale=(1.1, 0.9, 0.85), sub=2)])""",
+     """    _rebuild("Human_Hands", [_ico((0.03, -0.33, 0.93), 0.05, scale=(1.0, 0.8, 1.1), sub=2),
+                             _ico((-0.07, -0.33, 0.95), 0.05, scale=(1.0, 0.8, 1.1), sub=2)])"""),
+    ("hip = 0.47 * math.exp", "hip = 0.30 * math.exp"),   # lower throw over her hip (she lies flatter)
+]
+_src = open(_g["__file__"]).read()
+for _a, _b in POSE:
+    assert _a in _src, _a
+    _src = _src.replace(_a, _b)
+exec(compile(_src, _g["__file__"], "exec"), _g)
 _mat, _mesh, _box, _ico, _area, hx = (_g[n] for n in ("_mat", "_mesh", "_box", "_ico", "_area", "hx"))
 MASCOT, HEAD = _g["MASCOT"], _g["HEAD"]
 R = math.radians
 
-CLAUDE = Vector((-0.12, -0.40, 0.47))   # Claude a little right/forward of the night spot: clear of her resting hand
-CODEX = Vector((0.18, -0.38, 0.47))     # on the coffee table, right of Claude
+TABLE_DX = -0.30                        # coffee table slides left so the mascots sit right below her (reference)
+CLAUDE = Vector((-0.55, -0.40, 0.47))   # Claude below her face
+CODEX = Vector((-0.13, -0.40, 0.47))    # Codex below her chest, a clear gap between them (reference)
 SUN_TO = Vector((-0.80, 1.35, 1.20))                       # window patch on the back wall behind her
 SUN_FROM = SUN_TO - 2.0 * Vector((1.4, 1.35, -0.30))      # low morning sun through the left-wall window
 
@@ -46,7 +77,7 @@ def apply_morning():
         o = bpy.data.objects.get(n)
         if o:
             bpy.data.objects.remove(o, do_unlink=True)
-    wall = _mat("M_Room_Wall", hx("#E2CFB6"), rough=0.9)
+    wall = _mat("M_Room_Wall", hx("#D9C3A5"), rough=0.9)          # warm beige
     WY0, WY1, WZ0, WZ1 = -0.55, 0.55, 0.85, 2.15       # window opening (left wall, x = -2.2)
     _mesh("Room_Walls", [_box((0, 1.35, 1.6), (8, 0.1, 3.2)),
                          _box((-2.2, (-3 + WY0) / 2, 1.6), (0.1, WY0 + 3, 3.2)),
@@ -83,7 +114,7 @@ def apply_morning():
 
     # 3. New props
     # wall clock above the sofa, hands at ten past eight
-    cx, cz = -0.10, 1.78
+    cx, cz = -0.30, 1.80
     rim = _mat("M_Clock_Rim", hx("#3A3F44"), rough=0.5)
     face = _mat("M_Clock_Face", hx("#F7F3EA"), rough=0.7)
     clock = lambda loc, r, d: (lambda bm: bmesh.ops.create_cone(
@@ -104,9 +135,26 @@ def apply_morning():
         _mesh(f"Clock_Tick{i}", [_box((cx + math.sin(a) * 0.12, 1.257, cz + math.cos(a) * 0.12), (0.008, 0.004, tick),
                                       rot=(0, i * 30, 0))], rim, room)
 
+    # framed painting above the sofa (our own art: a soft sunrise over hills)
+    for n in ("Room_PictureFrame", "Room_Picture"):
+        o = bpy.data.objects.get(n)
+        if o:
+            bpy.data.objects.remove(o, do_unlink=True)
+    PX0, PZ0, PW, PH = 0.42, 1.58, 0.62, 0.46
+    _mesh("Painting_Frame", [_box((PX0, 1.285, PZ0), (PW + 0.06, 0.03, PH + 0.06), bevel=0.006)],
+          _mat("M_Painting_Frame", hx("#8A5A34"), rough=0.6), room)
+    _mesh("Painting_Sky", [_box((PX0, 1.268, PZ0), (PW, 0.01, PH))], _mat("M_Paint_Sky", hx("#F2C9A0"), rough=0.9), room)
+    disc = lambda loc, r: (lambda bm: bmesh.ops.create_cone(
+        bm, cap_ends=True, cap_tris=False, segments=24, radius1=r, radius2=r, depth=0.004,
+        matrix=Matrix.Translation(loc) @ Matrix.Rotation(R(90), 4, "X")))
+    _mesh("Painting_Sun", [disc((PX0 + 0.10, 1.261, PZ0 + 0.02), 0.085)], _mat("M_Paint_Sun", hx("#F29A4A"), rough=0.9), room)
+    _mesh("Painting_HillBack", [_box((PX0 - 0.05, 1.258, PZ0 - 0.11), (0.48, 0.004, 0.16), rot=(0, 10, 0))],
+          _mat("M_Paint_Hill1", hx("#8DAE8A"), rough=0.9), room)
+    _mesh("Painting_HillFront", [_box((PX0 + 0.07, 1.255, PZ0 - 0.15), (0.46, 0.004, 0.12), rot=(0, -6, 0))],
+          _mat("M_Paint_Hill2", hx("#4F7F6E"), rough=0.9), room)
     # coffee mug on the coffee table (right end, in front of the book)
     mug = _mat("M_Mug", hx("#E9A23B"), rough=0.45)
-    MX, MY, TOP = 0.43, -0.46, 0.465
+    MX, MY, TOP = 0.43 + TABLE_DX, -0.46, 0.465
     _mesh("Mug", [_cyl((MX, MY, TOP + 0.045), 0.032, 0.09, 20)], mug, room)
     hm = bpy.data.meshes.new("Mug_Handle")
     tor = bpy.data.objects.new("Mug_Handle", hm)
@@ -134,7 +182,7 @@ def apply_morning():
     # little succulent in a terracotta pot (left end of the table, behind Claude)
     pot = _mat("M_Pot_Terracotta", hx("#C0643C"), rough=0.8)
     leaf = _mat("M_Leaf_Green", hx("#5E9A5A"), rough=0.7)
-    PX, PY = -0.46, -0.17
+    PX, PY = -0.46 + TABLE_DX, -0.17
     _mesh("Succulent_Pot", [_cyl((PX, PY, TOP + 0.035), 0.045, 0.07, 10, r2=0.052)], pot, room)
     _mesh("Succulent", [_ico((PX + 0.03 * math.cos(R(a)), PY + 0.03 * math.sin(R(a)), TOP + 0.085), 0.03,
                              scale=(0.55, 0.55, 1.2), sub=1, rot=(28 * math.sin(R(a)), -28 * math.cos(R(a)), 0))
@@ -160,22 +208,34 @@ def apply_morning():
     _mesh("Cushion_Mustard", [_box((0.74, 0.88, 0.62), (0.36, 0.14, 0.34), bevel=0.05, rot=(-12, 0, -8))],
           _mat("M_Cushion_Mustard", hx("#D9A53A"), rough=0.85), room)
 
+    # hug cushion in front of her chest (her forearms wrap it, hands on its front)
+    hroot = bpy.data.objects["Human_Root"]
+    bpy.context.view_layer.update()
+    hug = _mesh("Cushion_Hug", [_ico((0, 0, 0), 1.0, scale=(0.19, 0.115, 0.27), sub=2)],
+                _mat("M_Cushion_Hug", hx("#D9A53A"), rough=0.85), room)        # big puffy cushion, hands tucked in
+    hug.matrix_world = hroot.matrix_world @ Matrix.Translation((-0.01, -0.30, 0.90)) @ Matrix.Rotation(R(-10), 4, "Y")
+
     # 4. Codex on the coffee table, a little turned to the camera side
     gx = {"__name__": "codex", "__file__": os.path.join(HERE, "codex_mascot.py")}
     exec(compile(open(gx["__file__"]).read(), gx["__file__"], "exec"), gx)
-    croot, _focus = gx["build_codex"](room, location=tuple(CODEX), rot_z=8)
-    gx["add_codex_bloom"](sc, threshold=1.6)            # only the glowing glyph blooms in daylight
+    croot, _focus = gx["build_codex"](room, location=tuple(CODEX), rot_z=0)   # faces the camera
+    gx["add_codex_bloom"](sc, threshold=2.5)            # only the glowing glyph blooms in daylight (no halo on Claude)
+    for n in ("CoffeeTable", "Rug"):
+        o = bpy.data.objects.get(n)
+        if o:
+            o.location.x += TABLE_DX
     claude = bpy.data.objects["Mascot_Root"]
-    claude.location, claude.rotation_euler = CLAUDE, (0, 0, R(4))   # Claude faces the room
+    claude.location, claude.rotation_euler = CLAUDE, (0, 0, 0)   # faces the camera, like the reference
     book = bpy.data.objects.get("Table_Book")
     if book:                                            # book slides back to make room for Codex
         for v in book.data.vertices:
-            v.co += Vector((0.06, 0.12, 0))
+            v.co += Vector((0.16 + TABLE_DX, 0.02, 0))
     rim = bpy.data.objects.get("Rim_MascotWarm")
     if rim:
         tgt = CLAUDE + Vector((0, 0, 0.1))
         rim.location = tgt + Vector((0.35, 0.35, 0.40))
         rim.rotation_euler = (tgt - rim.location).to_track_quat("-Z", "Y").to_euler()
+        rim.data.energy *= 0.35                         # daylight: just a hint of rim, no hot edge
 
     # 5. Daylight
     for n in ("Key_SoftWarm", "Fill_RoomCool", "Rim_HairWarm"):
@@ -183,14 +243,14 @@ def apply_morning():
         if o:
             bpy.data.objects.remove(o, do_unlink=True)
     sd = bpy.data.lights.new("Sun_Morning", "SUN")
-    sd.energy, sd.color, sd.angle = 6.0, (1.0, 0.86, 0.68), R(1.5)
+    sd.energy, sd.color, sd.angle = 2.2, (1.0, 0.86, 0.68), R(5.0)   # gentle, soft-edged morning sun
     sun = bpy.data.objects.new("Sun_Morning", sd)
     lights.objects.link(sun)
     sun.location = SUN_FROM
     sun.rotation_euler = (SUN_TO - SUN_FROM).to_track_quat("-Z", "Y").to_euler()
     # soft daylight bounce from the window side and the room, no hard shadows
-    _area("Fill_Daylight", lights, (-1.2, -1.8, 1.9), (-0.2, 0.4, 0.6), hx("#F3F1EC"), 260, 2.5)
-    _area("Fill_WindowSoft", lights, (-1.9, 0.0, 1.5), (-0.3, 0.3, 0.6), hx("#DDEBF7"), 120, 1.2)
+    _area("Fill_Daylight", lights, (-1.2, -1.8, 1.9), (-0.2, 0.4, 0.6), hx("#F6EFE4"), 150, 2.5)
+    _area("Fill_WindowSoft", lights, (-1.9, 0.0, 1.5), (-0.3, 0.3, 0.6), hx("#DDEBF7"), 60, 1.2)
     _area("Rim_HairMorning", lights, (-0.85, 1.05, 1.25), tuple(HEAD), hx("#FFE9CF"), 14, 0.6)
     _area("Fill_CodexFront", lights, tuple(CODEX + Vector((0.25, -0.55, 0.30))), tuple(CODEX + Vector((0, 0, 0.1))),
           hx("#F4F1FF"), 4, 0.4)
@@ -200,7 +260,7 @@ def apply_morning():
         if bg:
             bg.inputs["Color"].default_value = (*hx("#BFD3E6"), 1)
             bg.inputs["Strength"].default_value = 0.35
-    sc.view_settings.exposure = -0.6
+    sc.view_settings.exposure = -0.9
 
 
 apply_morning()

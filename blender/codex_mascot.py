@@ -36,7 +36,7 @@ CODEX_WIDTH = float(os.environ.get("CODEX_WIDTH", 0.25))   # metres in the sets 
 # rich, saturated ramp: electric blue (upper-left/top) -> violet-indigo -> deep purple (right puff) -> base
 RAMP = ((0.00, "#2673FF"), (0.42, "#5B34E5"), (0.72, "#6C22D9"), (1.00, "#3B1478"))
 GRAD_ANGLE = -55.0                        # gradient axis: rightwards and (more) downwards
-FEET_HEX, GLYPH_HEX = "#191847", "#FFFFFF"
+FEET_HEX, GLYPH_HEX = "#171A55", "#FFFFFF"   # deep navy (reads blue, not grey)
 # Proportions measured from the Codex close-ups in the reference reel (ref.mp4 at 7.6 / 10.2 / 23.4 / 43.2 s),
 # body 1.2 wide: nearly as tall as wide (body top 1.15, feet fully visible under it), a big round left lobe,
 # a round top dome just right of centre, a small high right puff standing forward, a wide rounded bottom.
@@ -90,8 +90,8 @@ def _body_mat(lo, hi):
     """Diagonal LINEAR gradient in object space: 0 at the upper-left, 1 at the lower-right base."""
     m, b = _new_mat("M_Codex_Body")
     nt = m.node_tree
-    b.inputs["Roughness"].default_value = 0.78
-    _spec(b, 0.15)
+    b.inputs["Roughness"].default_value = 0.82
+    _spec(b, 0.05)                      # almost no white sheen: keeps the blue-violet deep and saturated
     tc = nt.nodes.new("ShaderNodeTexCoord")
     mp = nt.nodes.new("ShaderNodeMapping")
     mp.inputs["Rotation"].default_value = (0, R(GRAD_ANGLE), 0)       # x' = x cos a + z sin a
@@ -116,6 +116,7 @@ def _flat_mat(name, hexc, rough):
     m, b = _new_mat(name)
     b.inputs["Base Color"].default_value = (*_lin(hexc), 1)
     b.inputs["Roughness"].default_value = rough
+    _spec(b, 0.05)
     return m
 
 
@@ -228,6 +229,50 @@ def _prism(polys, origin, n):
     return bm
 
 
+def _conform_prism(polys, tree, proud=0.006, reach=0.035):
+    """Extrude each convex 2D outline as a thin bar that follows the body's front surface (like the video's
+    painted-on glow): the front face is a fine ring mesh, every vertex pushed onto the front-most body point
+    within `reach` (a smooth envelope over the facets, so no kinks and never buried), then `proud` forward."""
+    bm = bmesh.new()
+    ring_r = [(dx * reach, dz * reach) for dx, dz in [(0, 0)] +
+              [(math.cos(a), math.sin(a)) for a in (i * math.pi / 4 for i in range(8))] +
+              [(0.5 * math.cos(a), 0.5 * math.sin(a)) for a in (i * math.pi / 4 for i in range(8))]]
+
+    def front_y(x, z):
+        ys = [h[0].y for dx, dz in ring_r
+              for h in (tree.ray_cast(Vector((x + dx, -2.0, z + dz)), Vector((0, 1, 0))),) if h[0] is not None]
+        return min(ys) - proud if ys else None
+
+    for poly in polys:
+        n = len(poly)
+        cx, cz = sum(p[0] for p in poly) / n, sum(p[1] for p in poly) / n
+        rings = []
+        for t in (0.0, 0.25, 0.5, 0.75, 1.0):
+            pts = [(cx, cz)] if t == 0 else [(cx + (x - cx) * t, cz + (z - cz) * t) for x, z in poly]
+            rings.append([Vector((x, 0.0, z)) for x, z in pts])
+        ys = {}
+        for r in rings:
+            for v in r:
+                ys[(round(v.x, 6), round(v.z, 6))] = front_y(v.x, v.z)
+        fallback = min(y for y in ys.values() if y is not None)
+        F = [[bm.verts.new(Vector((v.x, ys[(round(v.x, 6), round(v.z, 6))] or fallback, v.z))) for v in r] for r in rings]
+        c = F[0][0]
+        for i in range(n):
+            bm.faces.new((c, F[1][(i + 1) % n], F[1][i]))
+        for k in range(1, len(F) - 1):
+            for i in range(n):
+                j = (i + 1) % n
+                bm.faces.new((F[k][i], F[k][j], F[k + 1][j], F[k + 1][i]))
+        outer = F[-1]
+        back = [bm.verts.new(v.co + Vector((0, BAR_DEPTH, 0))) for v in outer]
+        bm.faces.new(back)
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new((outer[j], outer[i], back[i], back[j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return bm
+
+
 def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     for o in [o for o in bpy.data.objects if o.name.startswith("Codex_")]:
         bpy.data.objects.remove(o, do_unlink=True)
@@ -290,9 +335,8 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     glyph_m, em = _emit_mat("M_Codex_Glyph", GLYPH_HEX, 3.0)
     meshes = {}
     outl = {k: [[(x, z + BODY_LIFT) for x, z in poly] for poly in v] for k, v in _glyph_outlines().items()}
-    origin, n = _fit_plane([p for v in outl.values() for p in v], tree, [v.co for v in body_me.vertices])
     for name, polys in outl.items():
-        meshes[name] = _prism(polys, origin, n)              # straight pill strokes on one plane, flush
+        meshes[name] = _conform_prism(polys, tree)           # pill strokes that hug the body's curve
     objs = {}
     for name, bm in meshes.items():
         me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); _shade_flat(me)

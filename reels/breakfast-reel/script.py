@@ -35,17 +35,17 @@ CODEX_TAKES = {2: "vo/X_46dd77e35fdd.mp3", 4: "vo/X_sts_d2b100d9cbe2.mp3", 9: "v
 
 # Cameras: {shot: (camera, location, target, lens, f-stop, focus object or point)}
 CAMS = {
-    # front-right, a little above the table: sofa, her on the pillow, both mascots on the table
-    "wide":   ("Cam_MorningWide", (0.50, -2.30, 0.80), (-0.30, 0.25, 0.74), 33, 4.0, (-0.25, -0.05, 0.62)),
+    # front-on, a little above the table (reference wide): her on the pillow, both mascots facing us, lamp + end table left
+    "wide":   ("Cam_MorningWide", (-0.34, -1.72, 0.90), (-0.38, 0.30, 0.72), 30, 4.0, (-0.10, -0.20, 0.60)),
     # closer wide (her + both mascots), for Codex's punchline
-    "wide2":  ("Cam_MorningWide2", (0.34, -1.62, 0.74), (-0.26, 0.18, 0.72), 34, 3.2, (-0.10, -0.25, 0.58)),
+    "wide2":  ("Cam_MorningWide2", (-0.33, -1.30, 0.80), (-0.37, 0.25, 0.71), 30, 3.2, (-0.05, -0.40, 0.58)),
     # Claude close-up at table height, her face soft behind him
-    "claude": ("Cam_ClaudeCU", (-0.02, -1.04, 0.58), (-0.17, 0.0, 0.71), 46, 1.8, "Mascot_FocusTarget"),
+    "claude": ("Cam_ClaudeCU", (-0.49, -1.12, 0.58), (-0.61, 0.0, 0.71), 46, 1.8, "Mascot_FocusTarget"),
     # Codex close-up at table height, the lavender throw soft behind
-    "codex":  ("Cam_CodexCU", (0.32, -1.04, 0.58), (0.10, 0.0, 0.69), 46, 1.8, "Codex_FocusTarget"),
+    "codex":  ("Cam_CodexCU", (-0.08, -1.12, 0.58), (-0.19, 0.0, 0.69), 46, 1.8, "Codex_FocusTarget"),
     # her close-up from the table side, face filling the frame
-    "maya":   ("Cam_MayaCU", (-0.04, -0.62, 0.96), (-0.66, 0.58, 0.90), 36, 2.0, "Human_FocusTarget"),
+    "maya":   ("Cam_MayaCU", (-0.08, -0.66, 0.90), (-0.62, 0.58, 0.84), 36, 2.0, "Human_FocusTarget"),
     # tighter close-up
-    "maya2":  ("Cam_MayaCU2", (-0.22, -0.34, 0.95), (-0.68, 0.60, 0.92), 42, 2.0, "Human_FocusTarget"),
+    "maya2":  ("Cam_MayaCU2", (-0.24, -0.36, 0.89), (-0.62, 0.58, 0.84), 42, 2.0, "Human_FocusTarget"),
 }
-EXPOSURE = -0.6
+EXPOSURE = -0.9
