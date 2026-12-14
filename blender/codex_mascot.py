@@ -40,19 +40,21 @@ FEET_HEX, GLYPH_HEX = "#191847", "#FFFFFF"
 # Proportions measured from the Codex close-ups in the reference reel (ref.mp4 at 7.6 / 10.2 / 23.4 / 43.2 s),
 # body 1.2 wide: nearly as tall as wide (body top 1.15, feet fully visible under it), a big round left lobe,
 # a round top dome just right of centre, a small high right puff standing forward, a wide rounded bottom.
-PUFFS = (((0.00, 0.00, 0.50), 1.00, (0.60, 0.34, 0.33)),   # full round belly (one continuous underside)
-         ((-0.22, 0.00, 0.58), 0.38, (1.0, 0.92, 1.0)),    # round left lobe (blue), flush with the belly: one curve
-         ((-0.01, 0.00, 0.82), 0.33, (1.0, 0.80, 1.0)),    # round top dome
-         ((0.33, -0.06, 0.70), 0.27, (1.0, 0.95, 1.0)))    # high right puff, forward (purple)
+# Re-measured from the full-size reference frame (ref.mp4 @ 7.6 s): a wide belly with three puffs sitting on
+# top of it - left puff (lower), round middle dome (highest), right puff - and a soft crease between them.
+PUFFS = (((0.00, 0.00, 0.44), 1.00, (0.585, 0.36, 0.30)), # wide, full belly (one continuous rounded underside)
+         ((-0.33, 0.00, 0.66), 0.26, (1.0, 0.92, 1.0)),    # left puff (blue)
+         ((0.03, 0.00, 0.77), 0.31, (1.0, 0.85, 1.0)),     # middle dome, highest
+         ((0.35, -0.06, 0.64), 0.23, (1.0, 0.95, 1.0)))    # right puff (purple), a little forward
 FEET = ((-0.27, -0.05, 0.10), (0.25, -0.05, 0.10))
 FOOT_SCALE = (0.15, 0.18, 0.09)
-# Feet stand 0.18 tall; the body is lowered 0.04 so its underside just rests on them, feet fully showing.
-BODY_LIFT = float(os.environ.get("CODEX_LIFT", -0.04))
-BAR_T, BAR_BEVEL = 0.044, 0.015           # capsule strokes with cleanly rounded ends
+BODY_LIFT = float(os.environ.get("CODEX_LIFT", 0.0))   # belly underside (0.14) rests on the feet (0.18 tall)
+BAR_T, BAR_BEVEL = 0.050, 0.016           # capsule strokes with cleanly rounded ends
 BAR_DEPTH = 0.035                         # front-to-back depth of the bars (mostly sunk into the body)
-CHEV_CENTRE, CHEV_HALF, CHEV_LEN = (-0.22, 0.63), 37.0, 0.225  # ">" in from the edge, on the front face
+CHEV_CENTRE, CHEV_HALF, CHEV_LEN = (-0.266, 0.53), 33.6, 0.24  # ">" on the belly below the left puff
 CHEV_APEX = (CHEV_CENTRE[0] + CHEV_LEN * math.cos(R(CHEV_HALF)) / 2, CHEV_CENTRE[1])   # its right-hand tip
-DASH_CENTRE, DASH_LEN = (0.09, 0.56), 0.19                     # "_" right of the tip, a little below its level
+DASH_CENTRE, DASH_LEN = (0.043, 0.452), 0.19                   # "_" low, near the ">" bottom tip, like the video
+GLOW_ENERGY = float(os.environ.get("CODEX_GLOW_W", 0.06))      # faint light the strokes throw on the body
 TOP_SOFTEN = 0.0                          # (no peak to soften on this rounder dome)
 
 
@@ -290,11 +292,45 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
 
     # soft glow on whatever is in front of the face + camera focus target
     ld = bpy.data.lights.get("Codex_FaceGlow") or bpy.data.lights.new("Codex_FaceGlow", "POINT")
-    ld.color, ld.energy, ld.shadow_soft_size = (0.75, 0.82, 1.0), 0.1, 0.05
+    ld.color, ld.energy, ld.shadow_soft_size = (0.85, 0.9, 1.0), GLOW_ENERGY, 0.01
     lo = bpy.data.objects.new("Codex_FaceGlow", ld); C.objects.link(lo); lo.parent = body
-    lo.location = (-0.1, -0.7, 0.47 + BODY_LIFT)
+    lo.location = (-0.12, -0.60, 0.49 + BODY_LIFT)            # just in front of ">_": a soft halo on the body
+    if hasattr(lo, "visible_glossy"):
+        lo.visible_glossy = False                          # halo only, no hot specular dot
+    _drive(ld, "energy", None, root, "glow", f"{GLOW_ENERGY} * glow")
     top = max(v.co.z for v in body_me.vertices)
     focus = _empty("Codex_FocusTarget", C, bounce, loc=(0, -0.3, top * 0.5), size=0.1)
     print(f"Codex mascot: {len(body_me.polygons)} faces, design {width:.2f} x {top:.2f}, "
           f"scene {CODEX_WIDTH:.3f} x {top * k:.3f} m")
     return root, focus
+
+
+def add_codex_bloom(scene, threshold=0.9, strength=1.0, size=0.6):
+    """Soft bloom on the glowing ">_" (Cycles has no bloom): compositor Fog Glow on pixels brighter than
+    `threshold`, which in these sets is only emissive glyphs/screens. Blender 5 compositor node group;
+    safe to call more than once."""
+    ng = scene.compositing_node_group
+    if ng is None:
+        ng = bpy.data.node_groups.new("Compositing", "CompositorNodeTree")
+        scene.compositing_node_group = ng
+    if not any(it.in_out == "OUTPUT" for it in ng.interface.items_tree if getattr(it, "in_out", None)):
+        ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    nodes = ng.nodes
+    rl = next((n for n in nodes if n.type == "R_LAYERS"), None) or nodes.new("CompositorNodeRLayers")
+    out = next((n for n in nodes if n.type == "GROUP_OUTPUT"), None) or nodes.new("NodeGroupOutput")
+    g = nodes.get("Codex_Bloom") or nodes.new("CompositorNodeGlare")
+    g.name = "Codex_Bloom"
+    for sock, vals in (("Type", ("Fog Glow", "FOG_GLOW")), ("Quality", ("High", "HIGH")),
+                       ("Threshold", (threshold,)), ("Strength", (strength,)), ("Size", (size,))):
+        for v in vals:
+            try:
+                g.inputs[sock].default_value = v
+                break
+            except Exception:
+                continue
+    dst = out.inputs[0]
+    src = dst.links[0].from_socket if dst.is_linked else rl.outputs["Image"]
+    if src.node is not g:
+        ng.links.new(src, g.inputs["Image"])
+        ng.links.new(g.outputs[0], dst)
+    return g
