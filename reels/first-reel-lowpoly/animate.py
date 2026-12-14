@@ -57,7 +57,7 @@ SET = arg("--set", "desk")                     # "desk" (standard) | "sofa" (liv
 def build():
     saved = sys.argv
     sys.argv = [saved[0]]                      # keep the build scripts' own CLI flags quiet
-    if SET == "sofa":
+    if SET.startswith("sofa"):
         os.environ["HAIR_FALL"] = "0.12"       # lying down: back hair tucks behind the pillow
         os.environ["HAIR_FRAME"] = "1"         # middle part, face-framing strands curving in, back tucked
     _sp_ep = os.path.join(EP_DIR, "script.py")             # episode can tune the set (e.g. board size) via SET_ENV
