@@ -107,16 +107,16 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     # 1. cute squat cloud (the reference mascot): wider than tall, three soft puffs on top, round sides,
     #    a flatter bottom resting on two short round feet (design units)
     me = bpy.data.meshes.new("Codex_Parts"); bm = bmesh.new()
-    CZ = 0.70                                                   # core centre height
-    for (x, z, r, sx, sz) in ((0.00, -0.10, 0.52, 1.38, 0.80),    # plump round tummy
-                              (-0.47, 0.07, 0.40, 1.0, 0.98),     # big left puff
-                              (-0.02, 0.31, 0.48, 1.0, 0.96),     # big top puff
-                              (0.48, 0.16, 0.43, 1.0, 0.98)):     # big right puff
+    CZ = 0.78                                                   # core centre height
+    for (x, z, r, sx, sz) in ((0.00, -0.10, 0.55, 1.45, 0.76),    # wide bean-shaped bottom
+                              (-0.50, 0.05, 0.36, 1.0, 1.0),      # left puff
+                              (-0.08, 0.30, 0.50, 1.0, 0.96),     # big top puff
+                              (0.50, 0.14, 0.41, 1.0, 1.0)):      # right puff
         _ico(bm, Vector((x, 0, CZ + z)), r, (sx, 0.84, sz))
     bm.to_mesh(me); bm.free()
     tmp = bpy.data.objects.new("Codex_FuseTmp", me); C.objects.link(tmp)
     rm = tmp.modifiers.new("Fuse", "REMESH"); rm.mode, rm.voxel_size = "VOXEL", 0.035
-    sm = tmp.modifiers.new("Soften", "SMOOTH"); sm.factor, sm.iterations = 0.6, 4
+    sm = tmp.modifiers.new("Soften", "SMOOTH"); sm.factor, sm.iterations = 0.5, 2
     fused = _eval(tmp)
     for m_ in list(tmp.modifiers):
         tmp.modifiers.remove(m_)
@@ -132,7 +132,7 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
         dc.ratio *= CODEX_FACES / max(n, 1); bpy.data.meshes.remove(body_me)
     bpy.data.objects.remove(tmp, do_unlink=True); bpy.data.meshes.remove(fused)
 
-    foot_z, foot_r = 0.15, 0.18
+    foot_z, foot_r = 0.15, 0.17
     foot_bottom = foot_z - foot_r * 0.8
     xs = [v.co.x for v in body_me.vertices]
     k = CODEX_WIDTH / (max(xs) - min(xs))
@@ -167,8 +167,8 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
 
     # 2. two round navy feet
     fm = bpy.data.meshes.new("Codex_Feet"); bm = bmesh.new()
-    for x in (-0.30, 0.30):
-        _ico(bm, Vector((x, -0.04, foot_z)), foot_r, (1.0, 1.05, 0.85), sub=2)
+    for x in (-0.36, 0.40):                                        # wide round feet, set apart
+        _ico(bm, Vector((x, -0.04, foot_z)), foot_r, (1.3, 1.1, 0.8), sub=2)
     bm.to_mesh(fm); bm.free(); fm.transform(to_world)
     for p in fm.polygons:
         p.use_smooth = False
@@ -179,14 +179,14 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     from mathutils.bvhtree import BVHTree
     tree = BVHTree.FromPolygons([v.co.copy() for v in body_me.vertices], [tuple(p.vertices) for p in body_me.polygons])
     s = k                                   # design -> world
-    fz = 0.72                               # face centre height (design)
-    th = 0.11 * s                          # stroke thickness
+    fz = 0.78                               # face centre height (design)
+    th = 0.10 * s                          # stroke thickness
     strokes = []                            # (centre x, centre z, length, angle deg) in world units
-    ax, cz, L = -0.06 * s, (fz - foot_bottom) * s, 0.30 * s     # ">" apex (right point), stroke length
+    ax, cz, L = -0.20 * s, (fz - foot_bottom) * s, 0.32 * s     # ">" apex (right point), stroke length
     c35, s35 = math.cos(R(38)), math.sin(R(38))
     for sgn in (1, -1):                     # ">" chevron: two round-capped strokes meeting at the apex
         strokes.append(("chev", ax - c35 * L / 2, cz + sgn * s35 * L / 2, L, -38 * sgn))
-    strokes.append(("cursor", 0.28 * s, cz - s35 * L, 0.22 * s, 0))
+    strokes.append(("cursor", 0.12 * s, cz - s35 * L, 0.26 * s, 0))
     glyph_m = _flat_mat("M_Codex_Glyph", CODEX_GLYPH, 0.4, emit=3.0)
     parts = {}
     for kind, x, z, length, ang in strokes:
