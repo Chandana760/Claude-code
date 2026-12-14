@@ -60,6 +60,8 @@ def build():
     if SET == "sofa":                         # night sofa set only; the morning set keeps her standard hair
         os.environ["HAIR_FALL"] = "0.12"       # lying down: back hair tucks behind the pillow
         os.environ["HAIR_FRAME"] = "1"         # middle part, face-framing strands curving in, back tucked
+    elif SET == "sofa_morning":
+        os.environ["HAIR_FALL"] = "0.34"       # her standard hair, a little longer so it rests on the pillow
     _sp_ep = os.path.join(EP_DIR, "script.py")             # episode can tune the set (e.g. board size) via SET_ENV
     if os.path.exists(_sp_ep):
         import importlib.util as _ilu

@@ -133,7 +133,28 @@ def _emit_mat(name, hexc, strength):
     em.inputs["Color"].default_value = (*_lin(hexc), 1)
     em.inputs["Strength"].default_value = strength
     out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
-    nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+    # fade out only where the stroke is seen edge-on (at the body's silhouette in side views), so the glow
+    # never looks like it sticks out of the mascot; face-on it is untouched
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    vt = nt.nodes.new("ShaderNodeVectorTransform")
+    vt.vector_type, vt.convert_from, vt.convert_to = "VECTOR", "WORLD", "OBJECT"
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    mr = nt.nodes.new("ShaderNodeMapRange")          # camera direction vs Codex's front (-Y): >55 deg off -> fade
+    mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = -0.40, -0.62
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(geo.outputs["Incoming"], vt.inputs["Vector"])
+    nt.links.new(vt.outputs["Vector"], sep.inputs["Vector"])
+    nt.links.new(sep.outputs["Y"], mr.inputs["Value"])
+    lp = nt.nodes.new("ShaderNodeLightPath")         # fade only what the camera sees: the glyph still lights
+    inv = nt.nodes.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1.0   # the body
+    mx = nt.nodes.new("ShaderNodeMath"); mx.operation = "MAXIMUM"
+    nt.links.new(lp.outputs["Is Camera Ray"], inv.inputs[1])
+    nt.links.new(mr.outputs["Result"], mx.inputs[0]); nt.links.new(inv.outputs["Value"], mx.inputs[1])
+    nt.links.new(mx.outputs["Value"], mix.inputs["Fac"])
+    nt.links.new(tr.outputs["BSDF"], mix.inputs[1])        # Fac 0 (seen from the side) -> invisible
+    nt.links.new(em.outputs["Emission"], mix.inputs[2])    # Fac 1 (front / three-quarter) -> glow
+    nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
     return m, em
 
 
