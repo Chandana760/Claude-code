@@ -20,7 +20,7 @@ from mathutils import Matrix, Vector
 
 R = math.radians
 CODEX_WIDTH = float(os.environ.get("CODEX_WIDTH", 0.23))     # metres, body width (Claude is 0.25)
-CODEX_FACES = int(os.environ.get("CODEX_FACES", 280))
+CODEX_FACES = int(os.environ.get("CODEX_FACES", 320))
 CODEX_BLUE, CODEX_VIOLET, CODEX_FEET = "#4656F5", "#A898FA", "#1A1F72"
 CODEX_GLYPH = "#EAF1FF"
 
@@ -107,14 +107,16 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     # 1. cloud body like the Codex logo: a round core with eight round puffs all the way round (design units)
     me = bpy.data.meshes.new("Codex_Parts"); bm = bmesh.new()
     CZ = 0.92                                                   # core centre height
-    _ico(bm, Vector((0, 0, CZ)), 0.52, (1.0, 0.76, 0.96))
-    for i in range(8):                                          # eight big round puffs, like the logo outline
-        a = R(112.5 + i * 45)
-        _ico(bm, Vector((0.54 * math.cos(a), 0, CZ + 0.52 * math.sin(a))), 0.33, (1.0, 0.78, 1.0))
+    _ico(bm, Vector((0, 0, CZ)), 0.58, (1.08, 0.74, 0.98))      # big rounded core: the bumps stay soft (cloud, not petals)
+    for (x, z, r) in ((-0.26, 0.50, 0.32), (0.24, 0.52, 0.30),   # top: two big bumps
+                      (0.55, 0.22, 0.28), (0.56, -0.15, 0.28),   # right side
+                      (0.26, -0.46, 0.30), (-0.22, -0.48, 0.32),  # bottom
+                      (-0.56, -0.13, 0.28), (-0.54, 0.24, 0.27)): # left side
+        _ico(bm, Vector((x, 0, CZ + z)), r, (1.0, 0.78, 1.0))
     bm.to_mesh(me); bm.free()
     tmp = bpy.data.objects.new("Codex_FuseTmp", me); C.objects.link(tmp)
     rm = tmp.modifiers.new("Fuse", "REMESH"); rm.mode, rm.voxel_size = "VOXEL", 0.035
-    sm = tmp.modifiers.new("Soften", "SMOOTH"); sm.factor, sm.iterations = 0.5, 2
+    sm = tmp.modifiers.new("Soften", "SMOOTH"); sm.factor, sm.iterations = 0.5, 3
     fused = _eval(tmp)
     for m_ in list(tmp.modifiers):
         tmp.modifiers.remove(m_)
@@ -180,12 +182,12 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     fz = 0.96                               # face centre height (design)
     th = 0.14 * s                          # stroke thickness
     strokes = []                            # (centre x, centre z, length, angle deg) in world units
-    ax, cz, L = -0.08 * s, (fz - foot_bottom) * s, 0.40 * s     # ">" apex (right point), stroke length
+    ax, cz, L = -0.12 * s, (fz - foot_bottom) * s, 0.40 * s     # ">" apex (right point), stroke length
     c35, s35 = math.cos(R(38)), math.sin(R(38))
     for sgn in (1, -1):                     # ">" chevron: two round-capped strokes meeting at the apex
         strokes.append(("chev", ax - c35 * L / 2, cz + sgn * s35 * L / 2, L, -38 * sgn))
-    strokes.append(("cursor", 0.27 * s, cz - s35 * L, 0.30 * s, 0))
-    glyph_m = _flat_mat("M_Codex_Glyph", CODEX_GLYPH, 0.4, emit=6.0)
+    strokes.append(("cursor", 0.34 * s, cz - s35 * L, 0.26 * s, 0))
+    glyph_m = _flat_mat("M_Codex_Glyph", CODEX_GLYPH, 0.4, emit=3.0)
     parts = {}
     for kind, x, z, length, ang in strokes:
         bm = bmesh.new()
@@ -233,15 +235,15 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     fc = em.inputs["Emission Strength"].driver_add("default_value")
     v = fc.driver.variables.new(); v.name, v.type = "glow", "SINGLE_PROP"
     v.targets[0].id, v.targets[0].data_path = root, '["glow"]'
-    fc.driver.expression = "6.0 * glow"
+    fc.driver.expression = "3.0 * glow"
     cur = glyph_objs["cursor"]
     for path in ("hide_render", "hide_viewport"):
         _drive(cur, path, None, root, "cursor", "cursor < 0.5")
     # soft blue glow light on whatever is in front of the face
     ld = bpy.data.lights.get("Codex_FaceGlow") or bpy.data.lights.new("Codex_FaceGlow", "POINT")
-    ld.color, ld.energy, ld.shadow_soft_size = (0.65, 0.75, 1.0), 0.6, 0.05
+    ld.color, ld.energy, ld.shadow_soft_size = (0.65, 0.75, 1.0), 0.15, 0.05
     lo = bpy.data.objects.new("Codex_FaceGlow", ld); C.objects.link(lo); lo.parent = body
-    lo.location = (0, -0.08, cz)
+    lo.location = (0, -0.15, cz)
     top = max(v.co.z for v in body_me.vertices)
     focus = _empty("Codex_FocusTarget", C, bounce, loc=(0, -0.09, top * 0.5), size=0.03)
     print(f"Codex mascot: {len(body_me.polygons)} faces, width {CODEX_WIDTH} m, height {top:.3f} m")
