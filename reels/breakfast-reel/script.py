@@ -39,11 +39,11 @@ CAMS = {
     # her lying on the pillow behind, Claude and Codex standing on the table facing her side, lamp at the left
     "wide":   ("Cam_MorningWide", (-0.52, -2.80, 1.00), (-0.52, 0.40, 0.72), 40, 5.6, (-0.62, -0.10, 0.65)),
     # closer wide (her + both mascots), for Codex's punchline
-    "wide2":  ("Cam_MorningWide2", (-0.60, -1.75, 0.84), (-0.60, 0.40, 0.76), 38, 4.0, (-0.62, -0.05, 0.65)),
+    "wide2":  ("Cam_MorningWide2", (-0.50, -1.75, 0.84), (-0.50, 0.40, 0.76), 38, 4.0, (-0.62, -0.05, 0.65)),
     # Claude close-up at table height, her face big and soft behind him (reference)
-    "claude": ("Cam_ClaudeCU", (-0.98, -1.20, 0.635), (-0.78, 0.30, 0.86), 52, 1.8, "Mascot_FocusTarget"),
+    "claude": ("Cam_ClaudeCU", (-0.84, -1.20, 0.635), (-0.66, 0.30, 0.86), 52, 1.8, "Mascot_FocusTarget"),
     # Codex close-up at table height, her blanket soft behind (reference)
-    "codex":  ("Cam_CodexCU", (-0.46, -1.20, 0.635), (-0.32, 0.30, 0.86), 52, 1.8, "Codex_FocusTarget"),
+    "codex":  ("Cam_CodexCU", (-0.32, -1.20, 0.635), (-0.18, 0.30, 0.86), 52, 1.8, "Codex_FocusTarget"),
     # her close-up from the table: face on the pillow filling the frame
     "maya":   ("Cam_MayaCU", (-0.45, -0.42, 0.84), (-0.70, 0.60, 0.88), 40, 2.0, "Human_FocusTarget"),
     # tighter close-up
