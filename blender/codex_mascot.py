@@ -1,11 +1,12 @@
 """
-Codex desk mascot (low-poly), built to the user's spec for image_71qTjm.png:
+Codex desk mascot (low-poly), built to the user's spec (image_71qTjm.png), refined for image_yy-rpX.png:
 
-  * body   - 4 overlapping Icospheres (subdivisions=2, Y scale 0.72) boolean-unioned into one faceted cloud
-  * colour - Principled BSDF (roughness 0.8, specular 0.2) driven by a diagonal ShaderNodeTexGradient:
-             upper-left #4FA8FF sky blue -> #6B5CE7 violet -> lower-right #542E91 indigo-purple
-  * feet   - two squashed Icospheres (subdivisions=2, scale 0.15/0.18/0.09), matte #1E2254, roughness 0.85
-  * face   - glowing white ">_": three thin rounded bars (thickness 0.035), Emission #FFFFFF strength 2.5
+  * body   - 4 overlapping Icospheres (subdivisions=2, Y scale 0.72 x 1.25 = plump) boolean-unioned into one
+             faceted cloud; top puff widened/lowered into a rounder dome; front-right puff pushed forward
+  * colour - Principled BSDF (roughness 0.78, specular 0.15) driven by a diagonal ShaderNodeTexGradient:
+             #2673FF electric blue (upper-left/top) -> #5B34E5 violet-indigo -> #6C22D9 purple -> #3B1478 base
+  * feet   - two squashed Icospheres (subdivisions=2, scale 0.15/0.18/0.09), matte #191847, roughness 0.85
+  * face   - chunky ">_": rounded pill bars (thickness 0.07), Emission #FFFFFF strength 3.0
   * every mesh flat shaded; feet + bars parented to the body; origin (0,0,0) at the bottom of the feet
 
 Design units (body ~1.25 wide); build_codex() scales the whole thing to CODEX_WIDTH metres for the sets.
@@ -27,23 +28,25 @@ from mathutils import Matrix, Vector
 R = math.radians
 CODEX_WIDTH = float(os.environ.get("CODEX_WIDTH", 0.25))   # metres in the sets (Claude is 0.25)
 
-BLUE, VIOLET, INDIGO = "#4FA8FF", "#6B5CE7", "#542E91"
-FEET_HEX, GLYPH_HEX = "#1E2254", "#FFFFFF"
-Y_FLAT = 0.72
-PUFFS = (((-0.18, 0.00, 0.48), 0.48),    # wide base / left puff
-         ((0.04, -0.02, 0.66), 0.42),    # tall centre-top puff
-         ((0.34, -0.08, 0.50), 0.34),    # front-right smaller puff
-         ((0.18, 0.00, 0.38), 0.40))     # lower-right base fill
+# rich, saturated ramp: electric blue (upper-left/top) -> violet-indigo -> deep purple (right puff) -> base
+RAMP = ((0.00, "#2673FF"), (0.42, "#5B34E5"), (0.72, "#6C22D9"), (1.00, "#3B1478"))
+GRAD_ANGLE = -55.0                        # gradient axis: rightwards and (more) downwards
+FEET_HEX, GLYPH_HEX = "#191847", "#FFFFFF"
+Y_FLAT = 0.72 * 1.25                      # +25% front-to-back depth: plump, not flat from the side
+PUFFS = (((-0.18, 0.00, 0.48), 0.48, (1.0, 1.0, 1.0)),     # wide base / left puff
+         ((0.04, -0.02, 0.63), 0.42, (1.08, 1.0, 0.86)),   # centre-top puff, wider + lower = rounder dome
+         ((0.37, -0.13, 0.50), 0.35, (1.0, 1.0, 1.0)),     # front-right puff, pushed forward/out (shadows crease)
+         ((0.18, 0.00, 0.38), 0.40, (1.0, 1.0, 1.0)))      # lower-right base fill
 FEET = ((-0.22, -0.05, 0.10), (0.22, -0.05, 0.10))
 FOOT_SCALE = (0.15, 0.18, 0.09)
 # The spec's puffs reach z = -0.02, i.e. below the feet, which would bury them. The cloud is lifted so its
 # underside sits at the feet's middle, the feet showing underneath like the picture. The ">_" moves with it.
 BODY_LIFT = float(os.environ.get("CODEX_LIFT", 0.11))
-BAR_T = 0.035                             # bar thickness
+BAR_T = 0.07                              # chunky pill bars (2x the first 0.035)
 CHEV_ANG, CHEV_LEN = 32.0, 0.19           # 0.19 = length at which the two ">" strokes meet at the apex
 GLYPHS = (("Codex_Chevron", (-0.22, 0.52), CHEV_LEN, CHEV_ANG),    # top stroke of ">" (down to the apex)
           ("Codex_Chevron", (-0.22, 0.42), CHEV_LEN, -CHEV_ANG),   # bottom stroke of ">" (up to the apex)
-          ("Codex_Cursor", (0.04, 0.40), 0.15, 0.0))               # "_"
+          ("Codex_Cursor", (0.045, 0.385), 0.16, 0.0))             # "_", snug to the ">"
 
 
 def _lin(h):
@@ -69,24 +72,30 @@ def _spec(b, v):
             return
 
 
+def _grad_coord(co):
+    a = R(GRAD_ANGLE)
+    return co.x * math.cos(a) + co.z * math.sin(a)
+
+
 def _body_mat(lo, hi):
-    """Diagonal gradient: LINEAR gradient of (x - z)/sqrt2 in object space, 0 at upper-left, 1 at lower-right."""
+    """Diagonal LINEAR gradient in object space: 0 at the upper-left, 1 at the lower-right base."""
     m, b = _new_mat("M_Codex_Body")
     nt = m.node_tree
-    b.inputs["Roughness"].default_value = 0.8
-    _spec(b, 0.2)
+    b.inputs["Roughness"].default_value = 0.78
+    _spec(b, 0.15)
     tc = nt.nodes.new("ShaderNodeTexCoord")
     mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Rotation"].default_value = (0, R(-45), 0)              # x' = (x - z)/sqrt2
+    mp.inputs["Rotation"].default_value = (0, R(GRAD_ANGLE), 0)       # x' = x cos a + z sin a
     s = 1.0 / (hi - lo)
     mp.inputs["Scale"].default_value = (s, s, s)                     # scale first, then rotate, then offset
     mp.inputs["Location"].default_value = (-lo * s, 0, 0)
     gr = nt.nodes.new("ShaderNodeTexGradient"); gr.gradient_type = "LINEAR"
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     els = ramp.color_ramp.elements
-    els[0].position, els[0].color = 0.0, (*_lin(BLUE), 1)
-    els[1].position, els[1].color = 1.0, (*_lin(INDIGO), 1)
-    mid = els.new(0.5); mid.color = (*_lin(VIOLET), 1)
+    els[0].position, els[0].color = RAMP[0][0], (*_lin(RAMP[0][1]), 1)
+    els[1].position, els[1].color = RAMP[-1][0], (*_lin(RAMP[-1][1]), 1)
+    for pos, hexc in RAMP[1:-1]:
+        els.new(pos).color = (*_lin(hexc), 1)
     nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
     nt.links.new(mp.outputs["Vector"], gr.inputs["Vector"])
     nt.links.new(gr.outputs["Fac"], ramp.inputs["Fac"])
@@ -167,8 +176,8 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
         bpy.data.objects.remove(o, do_unlink=True)
 
     # 1. four-puff cloud, boolean union -> one solid, flat faceted mesh
-    puffs = [_ico_obj(f"Codex_Puff{i}", C, Vector(c) + Vector((0, 0, BODY_LIFT)), r, (1, Y_FLAT, 1))
-             for i, (c, r) in enumerate(PUFFS)]
+    puffs = [_ico_obj(f"Codex_Puff{i}", C, Vector(c) + Vector((0, 0, BODY_LIFT)), r, (sx, Y_FLAT * sy, sz))
+             for i, (c, r, (sx, sy, sz)) in enumerate(PUFFS)]
     base = puffs[0]
     for other in puffs[1:]:
         mod = base.modifiers.new(f"Union_{other.name}", "BOOLEAN")
@@ -183,7 +192,7 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     body_me.name = "Codex_Body"
     _shade_flat(body_me)
     body_me.materials.clear()                       # the boolean leaves an empty slot behind
-    d = [(v.co.x - v.co.z) / math.sqrt(2) for v in body_me.vertices]
+    d = [_grad_coord(v.co) for v in body_me.vertices]
     body_me.materials.append(_body_mat(min(d), max(d)))
 
     # rig: Root (placement + design->metres scale) > Bounce (hop/tilt) > Body (squash)
@@ -219,7 +228,7 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     # 3. ">_" from three rounded bars, each pushed onto the front surface (ray cast from the camera side)
     from mathutils.bvhtree import BVHTree
     tree = BVHTree.FromPolygons([v.co.copy() for v in body_me.vertices], [tuple(p.vertices) for p in body_me.polygons])
-    glyph_m, em = _emit_mat("M_Codex_Glyph", GLYPH_HEX, 2.5)
+    glyph_m, em = _emit_mat("M_Codex_Glyph", GLYPH_HEX, 3.0)
     depth = {}                                               # one depth per glyph so the ">" strokes meet
     for name, (x, z), length, ang in GLYPHS:
         z += BODY_LIFT
@@ -248,7 +257,7 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     fc = em.inputs["Strength"].driver_add("default_value")
     v = fc.driver.variables.new(); v.name, v.type = "glow", "SINGLE_PROP"
     v.targets[0].id, v.targets[0].data_path = root, '["glow"]'
-    fc.driver.expression = "2.5 * glow"
+    fc.driver.expression = "3.0 * glow"
     for path in ("hide_render", "hide_viewport"):
         _drive(objs["Codex_Cursor"], path, None, root, "cursor", "cursor < 0.5")
 
