@@ -44,16 +44,16 @@ FEET_HEX, GLYPH_HEX = "#191847", "#FFFFFF"
 # top of it - left puff (lower), round middle dome (highest), right puff - and a soft crease between them.
 PUFFS = (((0.00, 0.00, 0.44), 1.00, (0.585, 0.36, 0.30)), # wide, full belly (one continuous rounded underside)
          ((-0.33, 0.00, 0.66), 0.26, (1.0, 0.92, 1.0)),    # left puff (blue)
-         ((0.03, 0.00, 0.77), 0.31, (1.0, 0.85, 1.0)),     # middle dome, highest
+         ((0.03, 0.00, 0.745), 0.30, (1.0, 0.85, 0.94)),   # middle dome, highest (rounder, not tall)
          ((0.35, -0.06, 0.64), 0.23, (1.0, 0.95, 1.0)))    # right puff (purple), a little forward
 FEET = ((-0.27, -0.05, 0.10), (0.25, -0.05, 0.10))
 FOOT_SCALE = (0.15, 0.18, 0.11)   # 0.22 tall: tops tuck into the belly, no gap
 BODY_LIFT = float(os.environ.get("CODEX_LIFT", 0.0))   # full height, like the video (not squat)
-BAR_T, BAR_BEVEL = 0.050, 0.016           # capsule strokes with cleanly rounded ends
+BAR_T, BAR_BEVEL = 0.050, 0.004           # capsule strokes with cleanly rounded ends
 BAR_DEPTH = 0.035                         # front-to-back depth of the bars (mostly sunk into the body)
 CHEV_CENTRE, CHEV_HALF, CHEV_LEN = (-0.235, 0.535), 33.6, 0.20  # ">" a bit smaller, in from the left edge
 CHEV_APEX = (CHEV_CENTRE[0] + CHEV_LEN * math.cos(R(CHEV_HALF)) / 2, CHEV_CENTRE[1])   # its right-hand tip
-DASH_CENTRE, DASH_LEN = (0.043, 0.462), 0.18                   # "_" low, near the ">" bottom tip, like the video
+DASH_CENTRE, DASH_LEN = (0.07, 0.456), 0.17                   # "_" low, near the ">" bottom tip, like the video
 GLOW_ENERGY = float(os.environ.get("CODEX_GLOW_W", 0.06))      # faint light the strokes throw on the body
 TOP_SOFTEN = 0.0                          # (no peak to soften on this rounder dome)
 
@@ -167,62 +167,64 @@ def _drive(ob, path, idx, root, var, expr):
     return fc
 
 
-def _glyph_quads():
-    """2D outlines (x, z) of the emblem: ">" as two convex quads with a sharp mitred point, "_" as one rectangle."""
+def _capsule(p0, p1, h, cap_segs=8):
+    """Convex 2D outline (x, z) of a pill from p0 to p1 with radius h: clean round ends, no corners."""
+    dx, dz = p1[0] - p0[0], p1[1] - p0[1]
+    base = math.atan2(dz, dx)
+    pts = []
+    for centre, start in ((p1, base - math.pi / 2), (p0, base + math.pi / 2)):
+        for k in range(cap_segs + 1):
+            t = start + math.pi * k / cap_segs
+            pts.append((centre[0] + h * math.cos(t), centre[1] + h * math.sin(t)))
+    return pts
+
+
+def _glyph_outlines():
+    """">" = two pill strokes meeting at the tip; "_" = one pill. Same thickness, clean round ends (video)."""
     h, a = BAR_T / 2, R(CHEV_HALF)
     ax, az = CHEV_APEX
     ca, sa = math.cos(a), math.sin(a)
     top, bot = (ax - CHEV_LEN * ca, az + CHEV_LEN * sa), (ax - CHEV_LEN * ca, az - CHEV_LEN * sa)
-    n_top, n_bot = (sa, ca), (sa, -ca)                     # outward normals of the two arms
-    tip_o, tip_i = (ax + h / sa, az), (ax - h / sa, az)    # mitre points on the outside / inside of the bend
-    off = lambda p, n, k: (p[0] + n[0] * h * k, p[1] + n[1] * h * k)
-    chev = [(off(top, n_top, 1), tip_o, tip_i, off(top, n_top, -1)),
-            (tip_o, off(bot, n_bot, 1), off(bot, n_bot, -1), tip_i)]
     dx, dz = DASH_CENTRE
-    dash = [((dx - DASH_LEN / 2, dz + h), (dx + DASH_LEN / 2, dz + h), (dx + DASH_LEN / 2, dz - h), (dx - DASH_LEN / 2, dz - h))]
-    return {"Codex_Chevron": chev, "Codex_Cursor": dash}
+    return {"Codex_Chevron": [_capsule(top, (ax, az), h), _capsule(bot, (ax, az), h)],
+            "Codex_Cursor": [_capsule((dx - DASH_LEN / 2 + h, dz), (dx + DASH_LEN / 2 - h, dz), h)]}
 
 
-def _fit_plane(quad_sets, tree, lift, proud=0.006):
+def _fit_plane(polys, tree, body_verts, proud=0.008):
     """One flat plane for the whole ">_" (straight, crisp strokes like the video), tilted to the average body
-    normal under the emblem and pushed forward until every sampled surface point is behind it."""
+    normal under the emblem and pushed forward until no body facet under (or near) a stroke pokes through."""
+    xs = [x for poly in polys for x, _ in poly]; zs = [z for poly in polys for _, z in poly]
+    x0, x1, z0, z1 = min(xs) - 0.03, max(xs) + 0.03, min(zs) - 0.03, max(zs) + 0.03
     pts, nrm = [], Vector((0, 0, 0))
-    for quads in quad_sets:
-        for q in quads:
-            for i in range(7):
-                for j in range(3):
-                    u, v = i / 6, j / 2
-                    a = [q[0][k] + (q[1][k] - q[0][k]) * u for k in (0, 1)]
-                    b = [q[3][k] + (q[2][k] - q[3][k]) * u for k in (0, 1)]
-                    x, z = a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v
-                    hit, n = tree.ray_cast(Vector((x, -2.0, z + lift)), Vector((0, 1, 0)))[:2]
-                    if hit:
-                        pts.append(hit); nrm += n
+    for i in range(25):
+        for j in range(13):
+            x, z = x0 + (x1 - x0) * i / 24, z0 + (z1 - z0) * j / 12
+            hit, n = tree.ray_cast(Vector((x, -2.0, z)), Vector((0, 1, 0)))[:2]
+            if hit:
+                pts.append(hit); nrm += n
     n = nrm.normalized() if nrm.length else Vector((0, -1, 0))
     c = sum(pts, Vector((0, 0, 0))) / len(pts)
-    shift = max((p - c).dot(n) for p in pts) + proud       # surface furthest in front of the plane
+    front = [v for v in body_verts if x0 <= v.x <= x1 and z0 <= v.z <= z1 and v.y < c.y + 0.1]
+    shift = max((p - c).dot(n) for p in pts + front) + proud   # every surface point / facet corner behind it
     return c + n * shift, n
 
 
-def _prism(quads, origin, n):
-    """Extrude 2D quads, projected along Y onto the plane (origin, n), BAR_DEPTH back into the body."""
+def _prism(polys, origin, n):
+    """Extrude convex 2D outlines, projected along Y onto the plane (origin, n), BAR_DEPTH back into the body."""
     bm = bmesh.new()
 
     def on_plane(x, z):
-        y = origin.y - (n.x * (x - origin.x) + n.z * (z - origin.z)) / n.y
-        return Vector((x, y, z))
+        return Vector((x, origin.y - (n.x * (x - origin.x) + n.z * (z - origin.z)) / n.y, z))
 
-    for q in quads:
-        f = [on_plane(x, z) for x, z in q]
+    for poly in polys:
+        f = [on_plane(x, z) for x, z in poly]
         fv = [bm.verts.new(p) for p in f]
         bv = [bm.verts.new(p - n * BAR_DEPTH) for p in f]
         bm.faces.new(fv[::-1]); bm.faces.new(bv)
-        for i in range(4):
-            k = (i + 1) % 4
+        for i in range(len(fv)):
+            k = (i + 1) % len(fv)
             bm.faces.new((fv[i], fv[k], bv[k], bv[i]))
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    bmesh.ops.dissolve_limit(bm, angle_limit=R(1), verts=bm.verts[:], edges=bm.edges[:])  # one front face
     return bm
 
 
@@ -287,18 +289,17 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     tree = BVHTree.FromPolygons([v.co.copy() for v in body_me.vertices], [tuple(p.vertices) for p in body_me.polygons])
     glyph_m, em = _emit_mat("M_Codex_Glyph", GLYPH_HEX, 3.0)
     meshes = {}
-    gq = _glyph_quads()
-    lifted = {k: [[(x, z + BODY_LIFT) for x, z in q] for q in v] for k, v in gq.items()}
-    origin, n = _fit_plane(lifted.values(), tree, 0.0)
-    for name, quads in lifted.items():
-        meshes[name] = _prism(quads, origin, n)              # straight strokes on one plane, flush to the face
+    outl = {k: [[(x, z + BODY_LIFT) for x, z in poly] for poly in v] for k, v in _glyph_outlines().items()}
+    origin, n = _fit_plane([p for v in outl.values() for p in v], tree, [v.co for v in body_me.vertices])
+    for name, polys in outl.items():
+        meshes[name] = _prism(polys, origin, n)              # straight pill strokes on one plane, flush
     objs = {}
     for name, bm in meshes.items():
         me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); _shade_flat(me)
         me.materials.append(glyph_m)
         ob = bpy.data.objects.new(name, me); C.objects.link(ob); ob.parent = body
-        bv = ob.modifiers.new("SoftEdges", "BEVEL")          # soft bevelled edges/ends, outline corners only
-        bv.width, bv.segments, bv.limit_method, bv.angle_limit = BAR_BEVEL, 4, "ANGLE", R(30)
+        bv = ob.modifiers.new("SoftEdges", "BEVEL")          # hair-thin soft front edge, no groove/rim
+        bv.width, bv.segments, bv.limit_method, bv.angle_limit = BAR_BEVEL, 2, "ANGLE", R(60)
         bv.harden_normals = False
         if hasattr(ob, "visible_shadow"):
             ob.visible_shadow = False
