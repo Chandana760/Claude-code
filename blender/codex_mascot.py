@@ -47,8 +47,8 @@ PUFFS = (((0.00, 0.00, 0.44), 1.00, (0.585, 0.36, 0.30)), # wide, full belly (on
          ((0.03, 0.00, 0.77), 0.31, (1.0, 0.85, 1.0)),     # middle dome, highest
          ((0.35, -0.06, 0.64), 0.23, (1.0, 0.95, 1.0)))    # right puff (purple), a little forward
 FEET = ((-0.27, -0.05, 0.10), (0.25, -0.05, 0.10))
-FOOT_SCALE = (0.15, 0.18, 0.09)
-BODY_LIFT = float(os.environ.get("CODEX_LIFT", -0.05))  # belly sits down onto the feet: no gap from any side
+FOOT_SCALE = (0.15, 0.18, 0.11)   # 0.22 tall: tops tuck into the belly, no gap
+BODY_LIFT = float(os.environ.get("CODEX_LIFT", 0.0))   # full height, like the video (not squat)
 BAR_T, BAR_BEVEL = 0.050, 0.016           # capsule strokes with cleanly rounded ends
 BAR_DEPTH = 0.035                         # front-to-back depth of the bars (mostly sunk into the body)
 CHEV_CENTRE, CHEV_HALF, CHEV_LEN = (-0.235, 0.535), 33.6, 0.20  # ">" a bit smaller, in from the left edge
@@ -183,35 +183,46 @@ def _glyph_quads():
     return {"Codex_Chevron": chev, "Codex_Cursor": dash}
 
 
-def _prism(quads, tree, lift, segs=12, proud=0.007):
-    """Each 2D quad (long sides q0->q1 and q3->q2) becomes a strip of `segs` cells whose front face follows the
-    body surface (ray cast per vertex, `proud` in front of it), BAR_DEPTH deep, so no end floats off a curve."""
+def _fit_plane(quad_sets, tree, lift, proud=0.006):
+    """One flat plane for the whole ">_" (straight, crisp strokes like the video), tilted to the average body
+    normal under the emblem and pushed forward until every sampled surface point is behind it."""
+    pts, nrm = [], Vector((0, 0, 0))
+    for quads in quad_sets:
+        for q in quads:
+            for i in range(7):
+                for j in range(3):
+                    u, v = i / 6, j / 2
+                    a = [q[0][k] + (q[1][k] - q[0][k]) * u for k in (0, 1)]
+                    b = [q[3][k] + (q[2][k] - q[3][k]) * u for k in (0, 1)]
+                    x, z = a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v
+                    hit, n = tree.ray_cast(Vector((x, -2.0, z + lift)), Vector((0, 1, 0)))[:2]
+                    if hit:
+                        pts.append(hit); nrm += n
+    n = nrm.normalized() if nrm.length else Vector((0, -1, 0))
+    c = sum(pts, Vector((0, 0, 0))) / len(pts)
+    shift = max((p - c).dot(n) for p in pts) + proud       # surface furthest in front of the plane
+    return c + n * shift, n
+
+
+def _prism(quads, origin, n):
+    """Extrude 2D quads, projected along Y onto the plane (origin, n), BAR_DEPTH back into the body."""
     bm = bmesh.new()
 
-    def surf_y(x, z):
-        hit = tree.ray_cast(Vector((x, -2.0, z + lift)), Vector((0, 1, 0)))[0]
-        return (hit.y if hit else -0.3) - proud
+    def on_plane(x, z):
+        y = origin.y - (n.x * (x - origin.x) + n.z * (z - origin.z)) / n.y
+        return Vector((x, y, z))
 
     for q in quads:
-        rows = []
-        for i in range(segs + 1):
-            t = i / segs
-            row = []
-            for a, b in ((q[0], q[1]), (q[3], q[2])):
-                x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
-                y = surf_y(x, z)
-                row.append((bm.verts.new((x, y, z + lift)), bm.verts.new((x, y + BAR_DEPTH, z + lift))))
-            rows.append(row)
-        for i in range(segs):
-            (f0, b0), (f3, b3) = rows[i]
-            (f1, b1), (f2, b2) = rows[i + 1]
-            bm.faces.new((f0, f3, f2, f1)); bm.faces.new((b0, b1, b2, b3))      # front / back
-            bm.faces.new((f0, f1, b1, b0)); bm.faces.new((f3, b3, b2, f2))      # long sides
-        (f0, b0), (f3, b3) = rows[0]
-        (f1, b1), (f2, b2) = rows[-1]
-        bm.faces.new((f0, b0, b3, f3)); bm.faces.new((f1, f2, b2, b1))          # end caps
+        f = [on_plane(x, z) for x, z in q]
+        fv = [bm.verts.new(p) for p in f]
+        bv = [bm.verts.new(p - n * BAR_DEPTH) for p in f]
+        bm.faces.new(fv[::-1]); bm.faces.new(bv)
+        for i in range(4):
+            k = (i + 1) % 4
+            bm.faces.new((fv[i], fv[k], bv[k], bv[i]))
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bmesh.ops.dissolve_limit(bm, angle_limit=R(1), verts=bm.verts[:], edges=bm.edges[:])  # one front face
     return bm
 
 
@@ -276,8 +287,11 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     tree = BVHTree.FromPolygons([v.co.copy() for v in body_me.vertices], [tuple(p.vertices) for p in body_me.polygons])
     glyph_m, em = _emit_mat("M_Codex_Glyph", GLYPH_HEX, 3.0)
     meshes = {}
-    for name, quads in _glyph_quads().items():
-        meshes[name] = _prism(quads, tree, BODY_LIFT)        # strokes hug the curved front, nothing sticks out
+    gq = _glyph_quads()
+    lifted = {k: [[(x, z + BODY_LIFT) for x, z in q] for q in v] for k, v in gq.items()}
+    origin, n = _fit_plane(lifted.values(), tree, 0.0)
+    for name, quads in lifted.items():
+        meshes[name] = _prism(quads, origin, n)              # straight strokes on one plane, flush to the face
     objs = {}
     for name, bm in meshes.items():
         me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); _shade_flat(me)
@@ -311,7 +325,7 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     return root, focus
 
 
-def add_codex_bloom(scene, threshold=0.9, strength=1.0, size=0.6):
+def add_codex_bloom(scene, threshold=0.8, strength=1.6, size=0.7):
     """Soft bloom on the glowing ">_" (Cycles has no bloom): compositor Fog Glow on pixels brighter than
     `threshold`, which in these sets is only emissive glyphs/screens. Blender 5 compositor node group;
     safe to call more than once."""
