@@ -36,7 +36,7 @@ CODEX_WIDTH = float(os.environ.get("CODEX_WIDTH", 0.25))   # metres in the sets 
 # rich, saturated ramp: electric blue (upper-left/top) -> violet-indigo -> deep purple (right puff) -> base
 RAMP = ((0.00, "#2673FF"), (0.42, "#5B34E5"), (0.72, "#6C22D9"), (1.00, "#3B1478"))
 GRAD_ANGLE = -55.0                        # gradient axis: rightwards and (more) downwards
-FEET_HEX, GLYPH_HEX = "#171A55", "#FFFFFF"   # deep navy (reads blue, not grey)
+FEET_HEX, GLYPH_HEX = "#3B3172", "#FFFFFF"   # deep indigo, same family as the body (reference)
 # Proportions measured from the Codex close-ups in the reference reel (ref.mp4 at 7.6 / 10.2 / 23.4 / 43.2 s),
 # body 1.2 wide: nearly as tall as wide (body top 1.15, feet fully visible under it), a big round left lobe,
 # a round top dome just right of centre, a small high right puff standing forward, a wide rounded bottom.
@@ -51,9 +51,9 @@ FOOT_SCALE = (0.15, 0.18, 0.11)   # 0.22 tall: tops tuck into the belly, no gap
 BODY_LIFT = float(os.environ.get("CODEX_LIFT", 0.0))   # full height, like the video (not squat)
 BAR_T, BAR_BEVEL = 0.050, 0.004           # capsule strokes with cleanly rounded ends
 BAR_DEPTH = 0.035                         # front-to-back depth of the bars (mostly sunk into the body)
-CHEV_CENTRE, CHEV_HALF, CHEV_LEN = (-0.235, 0.535), 33.6, 0.20  # ">" a bit smaller, in from the left edge
+CHEV_CENTRE, CHEV_HALF, CHEV_LEN = (-0.19, 0.535), 33.6, 0.20  # ">" a bit smaller, in from the left edge
 CHEV_APEX = (CHEV_CENTRE[0] + CHEV_LEN * math.cos(R(CHEV_HALF)) / 2, CHEV_CENTRE[1])   # its right-hand tip
-DASH_CENTRE, DASH_LEN = (0.07, 0.496), 0.17                   # "_" low by the ">", raised off the facet tip
+DASH_CENTRE, DASH_LEN = (0.085, 0.496), 0.17                   # "_" low by the ">", raised off the facet tip
 GLOW_ENERGY = float(os.environ.get("CODEX_GLOW_W", 0.06))      # faint light the strokes throw on the body
 TOP_SOFTEN = 0.0                          # (no peak to soften on this rounder dome)
 
@@ -229,7 +229,7 @@ def _prism(polys, origin, n):
     return bm
 
 
-def _conform_prism(polys, tree, proud=0.006, reach=0.035):
+def _conform_prism(polys, tree, proud=0.002, reach=0.03):
     """Extrude each convex 2D outline as a thin bar that follows the body's front surface (like the video's
     painted-on glow): the front face is a fine ring mesh, every vertex pushed onto the front-most body point
     within `reach` (a smooth envelope over the facets, so no kinks and never buried), then `proud` forward."""
@@ -242,6 +242,19 @@ def _conform_prism(polys, tree, proud=0.006, reach=0.035):
         ys = [h[0].y for dx, dz in ring_r
               for h in (tree.ray_cast(Vector((x + dx, -2.0, z + dz)), Vector((0, 1, 0))),) if h[0] is not None]
         return min(ys) - proud if ys else None
+
+    # one smooth quadratic surface y(x, z) fitted to the body front under the whole ">_", then moved forward
+    # until it is in front of every facet: gently curved with the body, no kinks over facet ridges
+    import numpy as np
+    xs = [x for poly in polys for x, _ in poly]; zs = [z for poly in polys for _, z in poly]
+    gx = np.linspace(min(xs) - 0.02, max(xs) + 0.02, 24); gz = np.linspace(min(zs) - 0.02, max(zs) + 0.02, 12)
+    S = [(x, z, front_y(x, z)) for x in gx for z in gz]
+    S = [t for t in S if t[2] is not None]
+    A = np.array([[1, x, z, x * x, z * z, x * z] for x, z, _ in S]); Y = np.array([y for _, _, y in S])
+    coef = np.linalg.lstsq(A, Y, rcond=None)[0]
+    surf = lambda x, z: float(coef @ np.array([1, x, z, x * x, z * z, x * z]))
+    lift = max(surf(x, z) - y for x, z, y in S)
+    front_y = lambda x, z: surf(x, z) - lift
 
     for poly in polys:
         n = len(poly)
