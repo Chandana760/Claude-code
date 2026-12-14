@@ -1,15 +1,21 @@
 """
-Codex mascot: a low-poly cloud blob (blue -> violet gradient) with a glowing ">_" terminal face and two
-round navy feet. Same build style as the Claude mascot in desk_characters.py (fused primitives, voxel
-remesh, ~300 flat facets), so the two read as one cast. Reusable in any reel:
+Codex desk mascot (low-poly), built to the user's spec for image_71qTjm.png:
 
-    exec(open("blender/codex_mascot.py").read())        # or importlib
+  * body   - 4 overlapping Icospheres (subdivisions=2, Y scale 0.72) boolean-unioned into one faceted cloud
+  * colour - Principled BSDF (roughness 0.8, specular 0.2) driven by a diagonal ShaderNodeTexGradient:
+             upper-left #4FA8FF sky blue -> #6B5CE7 violet -> lower-right #542E91 indigo-purple
+  * feet   - two squashed Icospheres (subdivisions=2, scale 0.15/0.18/0.09), matte #1E2254, roughness 0.85
+  * face   - glowing white ">_": three thin rounded bars (thickness 0.035), Emission #FFFFFF strength 2.5
+  * every mesh flat shaded; feet + bars parented to the body; origin (0,0,0) at the bottom of the feet
+
+Design units (body ~1.25 wide); build_codex() scales the whole thing to CODEX_WIDTH metres for the sets.
+
+    exec(open("blender/codex_mascot.py").read())
     root, focus = build_codex(collection, location=(x, y, z), rot_z=10)
 
 Rig (custom props on Codex_Root, like Mascot_Root):
-    hop (0..1)      -> 0..6 cm hop          tilt (-1..1) -> +/-15 deg side tilt
-    squash (-1..1)  -> squash/stretch about the feet
-    glow (0..2)     -> face brightness (talk pulses)      cursor (0/1) -> "_" cursor visible (blink)
+    hop (0..1) -> 0..6 cm hop        tilt (-1..1) -> +/-15 deg side tilt     squash (-1..1) -> squash/stretch
+    glow (0..2) -> ">_" brightness   cursor (0/1) -> "_" visible (blink)
 """
 import math
 import os
@@ -19,10 +25,25 @@ import bpy
 from mathutils import Matrix, Vector
 
 R = math.radians
-CODEX_WIDTH = float(os.environ.get("CODEX_WIDTH", 0.25))     # metres, body width (Claude is 0.25)
-CODEX_FACES = int(os.environ.get("CODEX_FACES", 460))
-CODEX_BLUE, CODEX_VIOLET, CODEX_FEET = "#2C52FF", "#8A3CF2", "#2B2896"
-CODEX_GLYPH = "#EAF1FF"
+CODEX_WIDTH = float(os.environ.get("CODEX_WIDTH", 0.25))   # metres in the sets (Claude is 0.25)
+
+BLUE, VIOLET, INDIGO = "#4FA8FF", "#6B5CE7", "#542E91"
+FEET_HEX, GLYPH_HEX = "#1E2254", "#FFFFFF"
+Y_FLAT = 0.72
+PUFFS = (((-0.18, 0.00, 0.48), 0.48),    # wide base / left puff
+         ((0.04, -0.02, 0.66), 0.42),    # tall centre-top puff
+         ((0.34, -0.08, 0.50), 0.34),    # front-right smaller puff
+         ((0.18, 0.00, 0.38), 0.40))     # lower-right base fill
+FEET = ((-0.22, -0.05, 0.10), (0.22, -0.05, 0.10))
+FOOT_SCALE = (0.15, 0.18, 0.09)
+# The spec's puffs reach z = -0.02, i.e. below the feet, which would bury them. The cloud is lifted so its
+# underside sits at the feet's middle, the feet showing underneath like the picture. The ">_" moves with it.
+BODY_LIFT = float(os.environ.get("CODEX_LIFT", 0.11))
+BAR_T = 0.035                             # bar thickness
+CHEV_ANG, CHEV_LEN = 32.0, 0.19           # 0.19 = length at which the two ">" strokes meet at the apex
+GLYPHS = (("Codex_Chevron", (-0.22, 0.52), CHEV_LEN, CHEV_ANG),    # top stroke of ">" (down to the apex)
+          ("Codex_Chevron", (-0.22, 0.42), CHEV_LEN, -CHEV_ANG),   # bottom stroke of ">" (up to the apex)
+          ("Codex_Cursor", (0.04, 0.40), 0.15, 0.0))               # "_"
 
 
 def _lin(h):
@@ -32,55 +53,83 @@ def _lin(h):
     return tuple(c(int(h[i:i + 2], 16)) for i in (1, 3, 5))
 
 
-def _bsdf(m):
+def _new_mat(name):
+    m = bpy.data.materials.get(name)
+    if m:
+        bpy.data.materials.remove(m)
+    m = bpy.data.materials.new(name)
     m.use_nodes = True
-    return next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    return m, next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
 
 
-def _codex_body_mat():
-    m = bpy.data.materials.get("M_Codex_Body") or bpy.data.materials.new("M_Codex_Body")
-    b = _bsdf(m)
-    nt = m.node_tree
-    for n in [n for n in nt.nodes if n.type in ("ATTRIBUTE", "VALTORGB")]:
-        nt.nodes.remove(n)
-    at = nt.nodes.new("ShaderNodeAttribute"); at.attribute_name = "codex_grad"
-    ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = (*_lin(CODEX_BLUE), 1)
-    ramp.color_ramp.elements[1].color = (*_lin(CODEX_VIOLET), 1)
-    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = 0.25, 0.85
-    nt.links.new(at.outputs["Fac"], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
-    b.inputs["Roughness"].default_value = 0.5
+def _spec(b, v):
     for n in ("Specular IOR Level", "Specular"):
         if n in b.inputs:
-            b.inputs[n].default_value = 0.35
-            break
+            b.inputs[n].default_value = v
+            return
+
+
+def _body_mat(lo, hi):
+    """Diagonal gradient: LINEAR gradient of (x - z)/sqrt2 in object space, 0 at upper-left, 1 at lower-right."""
+    m, b = _new_mat("M_Codex_Body")
+    nt = m.node_tree
+    b.inputs["Roughness"].default_value = 0.8
+    _spec(b, 0.2)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Rotation"].default_value = (0, R(-45), 0)              # x' = (x - z)/sqrt2
+    s = 1.0 / (hi - lo)
+    mp.inputs["Scale"].default_value = (s, s, s)                     # scale first, then rotate, then offset
+    mp.inputs["Location"].default_value = (-lo * s, 0, 0)
+    gr = nt.nodes.new("ShaderNodeTexGradient"); gr.gradient_type = "LINEAR"
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    els = ramp.color_ramp.elements
+    els[0].position, els[0].color = 0.0, (*_lin(BLUE), 1)
+    els[1].position, els[1].color = 1.0, (*_lin(INDIGO), 1)
+    mid = els.new(0.5); mid.color = (*_lin(VIOLET), 1)
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    nt.links.new(mp.outputs["Vector"], gr.inputs["Vector"])
+    nt.links.new(gr.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
     return m
 
 
-def _flat_mat(name, hexc, rough=0.7, emit=0.0):
-    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
-    b = _bsdf(m)
+def _flat_mat(name, hexc, rough):
+    m, b = _new_mat(name)
     b.inputs["Base Color"].default_value = (*_lin(hexc), 1)
     b.inputs["Roughness"].default_value = rough
-    if emit:
-        for n in ("Emission Color", "Emission"):
-            if n in b.inputs:
-                b.inputs[n].default_value = (*_lin(hexc), 1)
-                break
-        b.inputs["Emission Strength"].default_value = emit
     return m
 
 
-def _ico(bm, loc, r, scale=(1, 1, 1), sub=3):
-    ret = bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r)
-    M = Matrix.Translation(loc) @ Matrix.Diagonal((*scale, 1))
-    bmesh.ops.transform(bm, matrix=M, verts=ret["verts"])
+def _emit_mat(name, hexc, strength):
+    m = bpy.data.materials.get(name)
+    if m:
+        bpy.data.materials.remove(m)
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        if n.type != "OUTPUT_MATERIAL":
+            nt.nodes.remove(n)
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (*_lin(hexc), 1)
+    em.inputs["Strength"].default_value = strength
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+    return m, em
 
 
-def _eval(ob):
-    bpy.context.view_layer.update()
-    return bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+def _ico_obj(name, coll, loc, r, scale):
+    me = bpy.data.meshes.new(name); bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r)
+    bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me); coll.objects.link(ob)
+    ob.location, ob.scale = loc, scale
+    return ob
+
+
+def _shade_flat(me):
+    for p in me.polygons:               # same result as bpy.ops.object.shade_flat(), no context needed
+        p.use_smooth = False
 
 
 def _empty(name, coll, parent=None, loc=(0, 0, 0), size=0.05, shape="PLAIN_AXES"):
@@ -100,151 +149,116 @@ def _drive(ob, path, idx, root, var, expr):
     return fc
 
 
+def _bar(bm_out, length, ang_deg, centre):
+    """Rounded low-poly bar in the XZ plane, BAR_T thick, slightly deep in Y; rotated about Y then placed."""
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=(length, BAR_T * 0.8, BAR_T), verts=bm.verts)
+    bmesh.ops.bevel(bm, geom=bm.edges[:] + bm.verts[:], offset=BAR_T * 0.45, segments=2,
+                    affect="EDGES", profile=0.5, clamp_overlap=True)
+    M = Matrix.Translation(centre) @ Matrix.Rotation(R(ang_deg), 4, "Y")
+    bmesh.ops.transform(bm, matrix=M, verts=bm.verts)
+    tmp = bpy.data.meshes.new("t"); bm.to_mesh(tmp); bm.free()
+    bm_out.from_mesh(tmp); bpy.data.meshes.remove(tmp)
+
+
 def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     for o in [o for o in bpy.data.objects if o.name.startswith("Codex_")]:
         bpy.data.objects.remove(o, do_unlink=True)
 
-    # 1. cute squat cloud (the reference mascot): wider than tall, three soft puffs on top, round sides,
-    #    a flatter bottom resting on two short round feet (design units)
-    me = bpy.data.meshes.new("Codex_Parts"); bm = bmesh.new()
-    CZ = 0.735                                                  # core centre height
-    for (x, z, r, sx, sz) in ((0.02, -0.14, 0.54, 1.42, 0.72),    # wide tummy band
-                              (-0.54, -0.02, 0.42, 1.0, 1.0),     # round left puff (forms the left side)
-                              (-0.12, 0.30, 0.48, 1.0, 0.96),     # big top puff, left of centre
-                              (0.52, 0.10, 0.40, 1.0, 1.0)):      # right puff, a little lower
-        _ico(bm, Vector((x, 0, CZ + z)), r, (sx, 0.84, sz))
-    bm.to_mesh(me); bm.free()
-    tmp = bpy.data.objects.new("Codex_FuseTmp", me); C.objects.link(tmp)
-    rm = tmp.modifiers.new("Fuse", "REMESH"); rm.mode, rm.voxel_size = "VOXEL", 0.035
-    sm = tmp.modifiers.new("Soften", "SMOOTH"); sm.factor, sm.iterations = 0.5, 1
-    fused = _eval(tmp)
-    for m_ in list(tmp.modifiers):
-        tmp.modifiers.remove(m_)
-    tmp.data = fused; bpy.data.meshes.remove(me)
-    dc = tmp.modifiers.new("Facets", "DECIMATE"); dc.decimate_type = "COLLAPSE"
-    tris = sum(len(p.vertices) - 2 for p in fused.polygons)
-    dc.ratio = CODEX_FACES / tris
-    for _ in range(3):
-        body_me = _eval(tmp)
-        n = len(body_me.polygons)
-        if abs(n - CODEX_FACES) <= 20:
-            break
-        dc.ratio *= CODEX_FACES / max(n, 1); bpy.data.meshes.remove(body_me)
-    bpy.data.objects.remove(tmp, do_unlink=True); bpy.data.meshes.remove(fused)
+    # 1. four-puff cloud, boolean union -> one solid, flat faceted mesh
+    puffs = [_ico_obj(f"Codex_Puff{i}", C, Vector(c) + Vector((0, 0, BODY_LIFT)), r, (1, Y_FLAT, 1))
+             for i, (c, r) in enumerate(PUFFS)]
+    base = puffs[0]
+    for other in puffs[1:]:
+        mod = base.modifiers.new(f"Union_{other.name}", "BOOLEAN")
+        mod.operation, mod.object = "UNION", other
+        if hasattr(mod, "solver"):
+            mod.solver = "EXACT"
+    bpy.context.view_layer.update()
+    body_me = bpy.data.meshes.new_from_object(base.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    body_me.transform(base.matrix_world)            # bake location/scale: body origin = (0,0,0)
+    for p in puffs:
+        me = p.data; bpy.data.objects.remove(p, do_unlink=True); bpy.data.meshes.remove(me)
+    body_me.name = "Codex_Body"
+    _shade_flat(body_me)
+    body_me.materials.clear()                       # the boolean leaves an empty slot behind
+    d = [(v.co.x - v.co.z) / math.sqrt(2) for v in body_me.vertices]
+    body_me.materials.append(_body_mat(min(d), max(d)))
 
-    foot_z, foot_r = 0.16, 0.19
-    foot_bottom = foot_z - foot_r * 0.8
+    # rig: Root (placement + design->metres scale) > Bounce (hop/tilt) > Body (squash)
     xs = [v.co.x for v in body_me.vertices]
-    k = CODEX_WIDTH / (max(xs) - min(xs))
-    to_world = Matrix.Diagonal((k, k, k, 1.0)) @ Matrix.Translation((0, 0, -foot_bottom))
-    body_me.transform(to_world)
-
-    # blue (lower-left) -> violet (upper-right) gradient, per face so the facets stay crisp
-    zs = [v.co.z for v in body_me.vertices]; xs = [v.co.x for v in body_me.vertices]
-    z0, z1, x0, x1 = min(zs), max(zs), min(xs), max(xs)
-    att = body_me.attributes.new("codex_grad", "FLOAT", "FACE")
-    for p in body_me.polygons:
-        c = p.center
-        att.data[p.index].value = 0.35 * (c.z - z0) / (z1 - z0) + 0.65 * (c.x - x0) / (x1 - x0)
-    for p in body_me.polygons:
-        p.use_smooth = False
-    body_me.materials.append(_codex_body_mat())
-
+    width = max(xs) - min(xs)
+    k = CODEX_WIDTH / width
     root = _empty("Codex_Root", C, loc=location, size=0.09, shape="CIRCLE")
     root.rotation_euler = (0, 0, R(rot_z))
+    root.scale = (k, k, k)
     for prop, lo, hi in (("hop", 0, 1), ("tilt", -1, 1), ("squash", -1, 1), ("glow", 0, 2), ("cursor", 0, 1)):
         root[prop] = 1.0 if prop in ("glow", "cursor") else 0.0
         try:
             root.id_properties_ui(prop).update(min=lo, max=hi)
         except Exception:
             pass
-    bounce = _empty("Codex_Bounce", C, root, size=0.05)
-    _drive(bounce, "location", 2, root, "hop", "hop * 0.06")
+    bounce = _empty("Codex_Bounce", C, root, size=0.5)
+    _drive(bounce, "location", 2, root, "hop", f"hop * {0.06 / k:.5f}")
     _drive(bounce, "rotation_euler", 1, root, "tilt", "tilt * 0.2618")
     body = bpy.data.objects.new("Codex_Body", body_me); C.objects.link(body); body.parent = bounce
     for i in range(3):
         _drive(body, "scale", i, root, "squash", "1 - 0.25 * squash" if i == 2 else "1 / sqrt(1 - 0.25 * squash)")
 
-    # 2. two round navy feet
+    # 2. two stubby feet, bottoms at z = 0 (the spec's z 0.10 - 0.09 = 0.01, dropped 1 cm onto the desk)
     fm = bpy.data.meshes.new("Codex_Feet"); bm = bmesh.new()
-    for x in (-0.30, 0.32):                                        # wide round feet, mostly showing under the body
-        _ico(bm, Vector((x, -0.06, foot_z)), foot_r, (1.4, 1.15, 0.82), sub=2)
-    bm.to_mesh(fm); bm.free(); fm.transform(to_world)
-    for p in fm.polygons:
-        p.use_smooth = False
-    fm.materials.append(_flat_mat("M_Codex_Feet", CODEX_FEET, 0.6))
+    for (x, y, z) in FEET:
+        ret = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+        bmesh.ops.transform(bm, matrix=Matrix.Translation((x, y, FOOT_SCALE[2])) @ Matrix.Diagonal((*FOOT_SCALE, 1)),
+                            verts=ret["verts"])
+    bm.to_mesh(fm); bm.free(); _shade_flat(fm)
+    fm.materials.append(_flat_mat("M_Codex_Feet", FEET_HEX, 0.85))
     feet = bpy.data.objects.new("Codex_Feet", fm); C.objects.link(feet); feet.parent = body
 
-    # 3. glowing ">_" face, wrapped onto the front facets
+    # 3. ">_" from three rounded bars, each pushed onto the front surface (ray cast from the camera side)
     from mathutils.bvhtree import BVHTree
     tree = BVHTree.FromPolygons([v.co.copy() for v in body_me.vertices], [tuple(p.vertices) for p in body_me.polygons])
-    s = k                                   # design -> world
-    fz = 0.64                              # face centre height (design)
-    th = 0.085 * s                          # stroke thickness
-    strokes = []                            # (centre x, centre z, length, angle deg) in world units
-    ax, cz, L = -0.14 * s, (fz - foot_bottom) * s, 0.24 * s     # ">" apex (right point), stroke length
-    c35, s35 = math.cos(R(38)), math.sin(R(38))
-    for sgn in (1, -1):                     # ">" chevron: two round-capped strokes meeting at the apex
-        strokes.append(("chev", ax - c35 * L / 2, cz + sgn * s35 * L / 2, L, -38 * sgn))
-    strokes.append(("cursor", 0.10 * s, cz - s35 * L * 0.9, 0.18 * s, 0))
-    glyph_m = _flat_mat("M_Codex_Glyph", CODEX_GLYPH, 0.4, emit=3.0)
-    parts = {}
-    for kind, x, z, length, ang in strokes:
-        bm = bmesh.new()
-        a = R(ang)
-        ux, uz = math.cos(a), math.sin(a)
-        vx, vz = -uz, ux
-        hr = th / 2
-        n = 20
-        grid = []
-        for i in range(n + 1):              # strip along the stroke, tapering into round caps
-            tt = -length / 2 - hr + (length + 2 * hr) * i / n
-            d = max(0.0, abs(tt) - length / 2)
-            w = hr * math.sqrt(max(0.0, 1 - (d / hr) ** 2))
-            w = max(w, hr * 0.12)
-            row = []
-            for j in (-1, 1):
-                px = x + ux * tt + vx * j * w
-                pz = z + uz * tt + vz * j * w
-                hit = tree.ray_cast(Vector((px, -1.0, pz)), Vector((0, 1, 0)))[0]
-                y = (hit.y if hit else -0.3 * s) - 0.0025
-                row.append(bm.verts.new((px, y, pz)))
-            grid.append(row)
-        for i in range(n):
-            bm.faces.new((grid[i][0], grid[i + 1][0], grid[i + 1][1], grid[i][1]))
-        bm.normal_update()
-        ext = bmesh.ops.extrude_face_region(bm, geom=bm.faces[:])
-        bmesh.ops.translate(bm, vec=Vector((0, 0.006, 0)), verts=[e for e in ext["geom"] if isinstance(e, bmesh.types.BMVert)])
-        parts.setdefault(kind, []).append(bm)
-    glyph_objs = {}
-    for kind, bms in parts.items():
-        gm = bpy.data.meshes.new(f"Codex_{kind}")
-        out = bmesh.new()
-        for b in bms:
-            tmpm = bpy.data.meshes.new("t"); b.to_mesh(tmpm); out.from_mesh(tmpm); bpy.data.meshes.remove(tmpm); b.free()
-        bmesh.ops.recalc_face_normals(out, faces=out.faces[:])
-        out.to_mesh(gm); out.free()
-        gm.materials.append(glyph_m)
-        go = bpy.data.objects.new(f"Codex_{'Chevron' if kind == 'chev' else 'Cursor'}", gm)
-        C.objects.link(go); go.parent = body
-        if hasattr(go, "visible_shadow"):
-            go.visible_shadow = False
-        glyph_objs[kind] = go
-    # glow + cursor blink drivers
-    em = glyph_m.node_tree.nodes.get("Principled BSDF") or _bsdf(glyph_m)
-    fc = em.inputs["Emission Strength"].driver_add("default_value")
+    glyph_m, em = _emit_mat("M_Codex_Glyph", GLYPH_HEX, 2.5)
+    depth = {}                                               # one depth per glyph so the ">" strokes meet
+    for name, (x, z), length, ang in GLYPHS:
+        z += BODY_LIFT
+        ux, uz = math.cos(R(ang)), -math.sin(R(ang))         # bar direction after rotation about Y
+        for i in range(13):                                  # front-most facet under the bar: never buried
+            t = i / 12 - 0.5
+            for w in (-BAR_T / 2, 0.0, BAR_T / 2):
+                px, pz = x + ux * length * t - uz * w, z + uz * length * t + ux * w
+                h = tree.ray_cast(Vector((px, -2.0, pz)), Vector((0, 1, 0)))[0]
+                depth[name] = min(depth.get(name, 0.0), h.y if h else -0.34)
+    meshes = {}
+    for name, (x, z), length, ang in GLYPHS:
+        meshes.setdefault(name, bmesh.new())
+        if name == "Codex_Chevron":                          # run each stroke a bar-width past the apex so the
+            e = BAR_T * 0.45                                 # rounded tips overlap into one clean point
+            x, z, length = x + math.cos(R(ang)) * e / 2, z - math.sin(R(ang)) * e / 2, length + e
+        _bar(meshes[name], length, ang, Vector((x, depth[name] + BAR_T * 0.1, z + BODY_LIFT)))
+    objs = {}
+    for name, bm in meshes.items():
+        me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); _shade_flat(me)
+        me.materials.append(glyph_m)
+        ob = bpy.data.objects.new(name, me); C.objects.link(ob); ob.parent = body
+        if hasattr(ob, "visible_shadow"):
+            ob.visible_shadow = False
+        objs[name] = ob
+    fc = em.inputs["Strength"].driver_add("default_value")
     v = fc.driver.variables.new(); v.name, v.type = "glow", "SINGLE_PROP"
     v.targets[0].id, v.targets[0].data_path = root, '["glow"]'
-    fc.driver.expression = "3.0 * glow"
-    cur = glyph_objs["cursor"]
+    fc.driver.expression = "2.5 * glow"
     for path in ("hide_render", "hide_viewport"):
-        _drive(cur, path, None, root, "cursor", "cursor < 0.5")
-    # soft blue glow light on whatever is in front of the face
+        _drive(objs["Codex_Cursor"], path, None, root, "cursor", "cursor < 0.5")
+
+    # soft glow on whatever is in front of the face + camera focus target
     ld = bpy.data.lights.get("Codex_FaceGlow") or bpy.data.lights.new("Codex_FaceGlow", "POINT")
-    ld.color, ld.energy, ld.shadow_soft_size = (0.65, 0.75, 1.0), 0.15, 0.05
+    ld.color, ld.energy, ld.shadow_soft_size = (0.75, 0.82, 1.0), 0.1, 0.05
     lo = bpy.data.objects.new("Codex_FaceGlow", ld); C.objects.link(lo); lo.parent = body
-    lo.location = (0, -0.15, cz)
+    lo.location = (-0.1, -0.7, 0.47 + BODY_LIFT)
     top = max(v.co.z for v in body_me.vertices)
-    focus = _empty("Codex_FocusTarget", C, bounce, loc=(0, -0.09, top * 0.5), size=0.03)
-    print(f"Codex mascot: {len(body_me.polygons)} faces, width {CODEX_WIDTH} m, height {top:.3f} m")
+    focus = _empty("Codex_FocusTarget", C, bounce, loc=(0, -0.3, top * 0.5), size=0.1)
+    print(f"Codex mascot: {len(body_me.polygons)} faces, design {width:.2f} x {top:.2f}, "
+          f"scene {CODEX_WIDTH:.3f} x {top * k:.3f} m")
     return root, focus
