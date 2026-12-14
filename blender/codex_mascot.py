@@ -40,20 +40,23 @@ FEET_HEX, GLYPH_HEX = "#191847", "#FFFFFF"
 # Proportions measured from the Codex close-ups in the reference reel (ref.mp4 at 7.6 / 10.2 / 23.4 / 43.2 s),
 # body 1.2 wide: nearly as tall as wide (body top 1.15, feet fully visible under it), a big round left lobe,
 # a round top dome just right of centre, a small high right puff standing forward, a wide rounded bottom.
-# Re-measured from the full-size reference frame (ref.mp4 @ 7.6 s): a wide belly with three puffs sitting on
-# top of it - left puff (lower), round middle dome (highest), right puff - and a soft crease between them.
-PUFFS = (((0.00, 0.00, 0.44), 1.00, (0.585, 0.36, 0.30)), # wide, full belly (one continuous rounded underside)
-         ((-0.33, 0.00, 0.66), 0.26, (1.0, 0.92, 1.0)),    # left puff (blue)
-         ((0.03, 0.00, 0.745), 0.30, (1.0, 0.85, 0.94)),   # middle dome, highest (rounder, not tall)
-         ((0.35, -0.06, 0.64), 0.23, (1.0, 0.95, 1.0)))    # right puff (purple), a little forward
-FEET = ((-0.27, -0.05, 0.10), (0.25, -0.05, 0.10))
-FOOT_SCALE = (0.15, 0.18, 0.11)   # 0.22 tall: tops tuck into the belly, no gap
+# Measured from the full-size reference frame (ref.mp4 @ 7.6 s), width 1.17: one big rounded body (sides
+# bulge, widest at mid height, no ledge), gentle left shoulder puff, a wide middle dome on top, a big right
+# puff bulging forward/out with a crease against the dome, and a broad flat underside resting on the feet.
+CORE_BOX = 1.2                            # core's lower half squared off: wide, full bottom (not a V)
+PUFFS = (((0.00, 0.00, 0.56), 1.00, (0.56, 0.36, 0.40)),   # big rounded core: fills the body, no holes/ledge
+         ((-0.29, 0.00, 0.63), 0.30, (1.0, 1.2, 1.0)),     # big left lobe (blue)
+         ((-0.04, 0.00, 0.87), 0.27, (1.0, 1.25, 1.0)),    # middle dome, highest, blends into the core
+         ((0.36, -0.02, 0.685), 0.23, (1.0, 1.2, 1.0)))    # right lobe (purple), bulging out
+# lobes a touch deeper than the core so they read as soft puffs with gentle creases between them
+FEET = ((-0.26, -0.04, 0.10), (0.23, -0.04, 0.10))
+FOOT_SCALE = (0.15, 0.17, 0.11)   # 0.22 tall: tops tuck under the body, no gap
 BODY_LIFT = float(os.environ.get("CODEX_LIFT", 0.0))   # full height, like the video (not squat)
-BAR_T, BAR_BEVEL = 0.050, 0.004           # capsule strokes with cleanly rounded ends
+BAR_T, BAR_BEVEL = 0.040, 0.004           # capsule strokes with cleanly rounded ends
 BAR_DEPTH = 0.035                         # front-to-back depth of the bars (mostly sunk into the body)
-CHEV_CENTRE, CHEV_HALF, CHEV_LEN = (-0.235, 0.535), 33.6, 0.20  # ">" a bit smaller, in from the left edge
+CHEV_CENTRE, CHEV_HALF, CHEV_LEN = (-0.25, 0.59), 35.0, 0.18   # ">" on the left of the face, as in the video
 CHEV_APEX = (CHEV_CENTRE[0] + CHEV_LEN * math.cos(R(CHEV_HALF)) / 2, CHEV_CENTRE[1])   # its right-hand tip
-DASH_CENTRE, DASH_LEN = (0.07, 0.456), 0.17                   # "_" low, near the ">" bottom tip, like the video
+DASH_CENTRE, DASH_LEN = (0.045, 0.505), 0.175                  # "_" low, near the ">" bottom tip, like the video
 GLOW_ENERGY = float(os.environ.get("CODEX_GLOW_W", 0.06))      # faint light the strokes throw on the body
 TOP_SOFTEN = 0.0                          # (no peak to soften on this rounder dome)
 
@@ -136,9 +139,18 @@ def _emit_mat(name, hexc, strength):
     return m, em
 
 
-def _ico_obj(name, coll, loc, r, scale):
+def _ico_obj(name, coll, loc, r, scale, box_lower=0.0):
+    """Icosphere (subdivisions=2). box_lower > 0 squares off the lower half (superellipse, exponent 2+box_lower)
+    so the body stays wide and full right down to its rounded bottom, like the reference."""
     me = bpy.data.meshes.new(name); bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r)
+    if box_lower:
+        e = 2.0 + box_lower
+        for v in bm.verts:
+            x, y, z = (c / r for c in v.co)
+            if z < 0:
+                k = (abs(x) ** e + abs(y) ** e + abs(z) ** e) ** (1.0 / e)
+                v.co = Vector((x, y, z)) / max(k, 1e-6) * r
     bm.to_mesh(me); bm.free()
     ob = bpy.data.objects.new(name, me); coll.objects.link(ob)
     ob.location, ob.scale = loc, scale
@@ -233,7 +245,8 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
         bpy.data.objects.remove(o, do_unlink=True)
 
     # 1. four-puff cloud, boolean union -> one solid, flat faceted mesh
-    puffs = [_ico_obj(f"Codex_Puff{i}", C, Vector(c) + Vector((0, 0, BODY_LIFT)), r, (sx, sy, sz))
+    puffs = [_ico_obj(f"Codex_Puff{i}", C, Vector(c) + Vector((0, 0, BODY_LIFT)), r, (sx, sy, sz),
+                      box_lower=CORE_BOX if i == 0 else 0.0)
              for i, (c, r, (sx, sy, sz)) in enumerate(PUFFS)]
     base = puffs[0]
     for other in puffs[1:]:
@@ -315,7 +328,7 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     ld = bpy.data.lights.get("Codex_FaceGlow") or bpy.data.lights.new("Codex_FaceGlow", "POINT")
     ld.color, ld.energy, ld.shadow_soft_size = (0.85, 0.9, 1.0), GLOW_ENERGY, 0.01
     lo = bpy.data.objects.new("Codex_FaceGlow", ld); C.objects.link(lo); lo.parent = body
-    lo.location = (-0.12, -0.60, 0.49 + BODY_LIFT)            # just in front of ">_": a soft halo on the body
+    lo.location = (-0.12, -0.62, 0.56 + BODY_LIFT)            # just in front of ">_": a soft halo on the body
     if hasattr(lo, "visible_glossy"):
         lo.visible_glossy = False                          # halo only, no hot specular dot
     _drive(ld, "energy", None, root, "glow", f"{GLOW_ENERGY} * glow")
