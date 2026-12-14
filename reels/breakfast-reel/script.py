@@ -35,17 +35,18 @@ CODEX_TAKES = {2: "vo/X_46dd77e35fdd.mp3", 4: "vo/X_sts_d2b100d9cbe2.mp3", 9: "v
 
 # Cameras: {shot: (camera, location, target, lens, f-stop, focus object or point)}
 CAMS = {
-    # front-on, a little above the table (reference wide): her on the pillow, both mascots facing us, lamp + end table left
-    "wide":   ("Cam_MorningWide", (-0.34, -1.72, 0.90), (-0.38, 0.30, 0.72), 30, 4.0, (-0.10, -0.20, 0.60)),
+    # reference wide: front-on, a little above the table, looking slightly down - whole table with its legs,
+    # her lying on the pillow behind, Claude and Codex standing on the table facing her side, lamp at the left
+    "wide":   ("Cam_MorningWide", (-0.58, -2.20, 0.86), (-0.58, 0.40, 0.74), 36, 5.6, (-0.62, -0.10, 0.65)),
     # closer wide (her + both mascots), for Codex's punchline
-    "wide2":  ("Cam_MorningWide2", (-0.33, -1.30, 0.80), (-0.37, 0.25, 0.71), 25, 3.2, (-0.05, -0.40, 0.58)),
-    # Claude close-up at table height, her face soft behind him
-    "claude": ("Cam_ClaudeCU", (-0.49, -1.12, 0.58), (-0.61, 0.0, 0.71), 46, 1.8, "Mascot_FocusTarget"),
-    # Codex close-up at table height, the lavender throw soft behind
-    "codex":  ("Cam_CodexCU", (-0.08, -1.12, 0.58), (-0.19, 0.0, 0.69), 46, 1.8, "Codex_FocusTarget"),
-    # her close-up from the table side, face filling the frame
-    "maya":   ("Cam_MayaCU", (-0.08, -0.66, 0.90), (-0.62, 0.58, 0.84), 36, 2.0, "Human_FocusTarget"),
+    "wide2":  ("Cam_MorningWide2", (-0.60, -1.75, 0.84), (-0.60, 0.40, 0.76), 38, 4.0, (-0.62, -0.05, 0.65)),
+    # Claude close-up at table height, her face big and soft behind him (reference)
+    "claude": ("Cam_ClaudeCU", (-0.98, -1.20, 0.635), (-0.78, 0.30, 0.86), 52, 1.8, "Mascot_FocusTarget"),
+    # Codex close-up at table height, her blanket soft behind (reference)
+    "codex":  ("Cam_CodexCU", (-0.46, -1.20, 0.635), (-0.32, 0.30, 0.86), 52, 1.8, "Codex_FocusTarget"),
+    # her close-up from the table: face on the pillow filling the frame
+    "maya":   ("Cam_MayaCU", (-0.45, -0.42, 0.84), (-0.70, 0.60, 0.88), 40, 2.0, "Human_FocusTarget"),
     # tighter close-up
-    "maya2":  ("Cam_MayaCU2", (-0.24, -0.36, 0.89), (-0.62, 0.58, 0.84), 42, 2.0, "Human_FocusTarget"),
+    "maya2":  ("Cam_MayaCU2", (-0.54, -0.18, 0.86), (-0.70, 0.60, 0.89), 42, 2.0, "Human_FocusTarget"),
 }
 EXPOSURE = -0.9
