@@ -1,12 +1,14 @@
 """
-Codex desk mascot (low-poly), built to the user's spec (image_71qTjm.png), refined for image_yy-rpX.png:
+Codex desk mascot (low-poly), built to the user's spec (image_71qTjm.png), refined for image_yy-rpX.png and
+image_yVGobI.png:
 
-  * body   - 4 overlapping Icospheres (subdivisions=2, Y scale 0.72 x 1.25 = plump) boolean-unioned into one
-             faceted cloud; top puff widened/lowered into a rounder dome; front-right puff pushed forward
+  * body   - 3 distinct Icosphere puffs (subdivisions=2, Y scale 0.72 x 1.25 = plump): left main puff, tall
+             round top dome, forward-bulging right puff; boolean-unioned with the valleys between them kept
   * colour - Principled BSDF (roughness 0.78, specular 0.15) driven by a diagonal ShaderNodeTexGradient:
              #2673FF electric blue (upper-left/top) -> #5B34E5 violet-indigo -> #6C22D9 purple -> #3B1478 base
   * feet   - two squashed Icospheres (subdivisions=2, scale 0.15/0.18/0.09), matte #191847, roughness 0.85
-  * face   - chunky ">_": rounded pill bars (thickness 0.07), Emission #FFFFFF strength 3.0
+  * face   - chunky ">_": rounded pill bars (thickness 0.07), Emission #FFFFFF strength 3.0; ">" two equal
+             arms meeting at 75 deg, "_" the length of one arm on the same baseline
   * every mesh flat shaded; feet + bars parented to the body; origin (0,0,0) at the bottom of the feet
 
 Design units (body ~1.25 wide); build_codex() scales the whole thing to CODEX_WIDTH metres for the sets.
@@ -33,20 +35,23 @@ RAMP = ((0.00, "#2673FF"), (0.42, "#5B34E5"), (0.72, "#6C22D9"), (1.00, "#3B1478
 GRAD_ANGLE = -55.0                        # gradient axis: rightwards and (more) downwards
 FEET_HEX, GLYPH_HEX = "#191847", "#FFFFFF"
 Y_FLAT = 0.72 * 1.25                      # +25% front-to-back depth: plump, not flat from the side
-PUFFS = (((-0.18, 0.00, 0.48), 0.48, (1.0, 1.0, 1.0)),     # wide base / left puff
-         ((0.04, -0.02, 0.63), 0.42, (1.08, 1.0, 0.86)),   # centre-top puff, wider + lower = rounder dome
-         ((0.37, -0.13, 0.50), 0.35, (1.0, 1.0, 1.0)),     # front-right puff, pushed forward/out (shadows crease)
-         ((0.18, 0.00, 0.38), 0.40, (1.0, 1.0, 1.0)))      # lower-right base fill
+PUFFS = (((-0.22, 0.00, 0.44), 0.42, (1.0, 1.0, 1.0)),     # left main puff
+         ((-0.02, 0.02, 0.68), 0.40, (1.0, 1.0, 1.0)),     # tall round top dome, clearly above both sides
+         ((0.26, -0.10, 0.46), 0.36, (1.0, 1.0, 1.0)))     # right puff, bulging forward (crease shadow)
 FEET = ((-0.22, -0.05, 0.10), (0.22, -0.05, 0.10))
 FOOT_SCALE = (0.15, 0.18, 0.09)
-# The spec's puffs reach z = -0.02, i.e. below the feet, which would bury them. The cloud is lifted so its
-# underside sits at the feet's middle, the feet showing underneath like the picture. The ">_" moves with it.
-BODY_LIFT = float(os.environ.get("CODEX_LIFT", 0.11))
+# The left puff reaches z = 0.02, inside the feet, which would bury them. The cloud is lifted so its underside
+# sits at the feet's middle, the feet showing underneath like the picture. The ">_" moves with it.
+BODY_LIFT = float(os.environ.get("CODEX_LIFT", 0.07))   # right puff (bottom 0.10) rests on its foot
 BAR_T = 0.07                              # chunky pill bars (2x the first 0.035)
-CHEV_ANG, CHEV_LEN = 32.0, 0.19           # 0.19 = length at which the two ">" strokes meet at the apex
-GLYPHS = (("Codex_Chevron", (-0.22, 0.52), CHEV_LEN, CHEV_ANG),    # top stroke of ">" (down to the apex)
-          ("Codex_Chevron", (-0.22, 0.42), CHEV_LEN, -CHEV_ANG),   # bottom stroke of ">" (up to the apex)
-          ("Codex_Cursor", (0.045, 0.385), 0.16, 0.0))             # "_", snug to the ">"
+CHEV_ANG = 75.0 / 2                       # each arm 37.5 deg off horizontal -> 75 deg at the tip
+CHEV_LEN = 0.19 * 0.75                    # ">" shrunk 25%: compact and upright
+_cx, _base = -0.22, 0.37                  # ">" centred on x = -0.22; its bottom tip and the "_" share z = 0.37
+_dx, _dz = CHEV_LEN * math.cos(R(CHEV_ANG)), CHEV_LEN * math.sin(R(CHEV_ANG))
+_apex = (_cx + _dx / 2, _base + _dz)      # right-pointing tip; arms end at (apex.x - dx, apex.z +/- dz)
+GLYPHS = (("Codex_Chevron", (_apex[0] - _dx / 2, _apex[1] + _dz / 2), CHEV_LEN, CHEV_ANG),    # top arm
+          ("Codex_Chevron", (_apex[0] - _dx / 2, _apex[1] - _dz / 2), CHEV_LEN, -CHEV_ANG),   # bottom arm
+          ("Codex_Cursor", (-0.02, _base), CHEV_LEN, 0.0))         # "_": one arm long, on the ">" baseline
 
 
 def _lin(h):
