@@ -1,6 +1,6 @@
 """
 Codex desk mascot (low-poly), built to the user's spec (image_71qTjm.png), refined for image_yy-rpX.png,
-image_yVGobI.png, image_-i_Pxq.png, image_Rp2_fH.png, image_lcfmLQ.png and image_4DTVLU.png:
+image_yVGobI.png, image_-i_Pxq.png, image_Rp2_fH.png, image_lcfmLQ.png and image_4DTVLU.png; proportions re-measured from the reference video:
 
   * body   - 4 Icospheres (subdivisions=2) boolean-unioned into one watertight cloud: a wide base ellipsoid
              (one continuous flat underside), wide left puff, low round top dome and a forward upper-right
@@ -37,28 +37,23 @@ CODEX_WIDTH = float(os.environ.get("CODEX_WIDTH", 0.25))   # metres in the sets 
 RAMP = ((0.00, "#2673FF"), (0.42, "#5B34E5"), (0.72, "#6C22D9"), (1.00, "#3B1478"))
 GRAD_ANGLE = -55.0                        # gradient axis: rightwards and (more) downwards
 FEET_HEX, GLYPH_HEX = "#191847", "#FFFFFF"
-# 4 parts -> one solid cloud: (centre, radius, scale). The wide base ellipsoid gives one continuous flat
-# underside (no split crease between the puffs); the left, top and front-right puffs give the cloud shape.
-# Base depth: the spec's Y 0.38 stuck ~7 cm out in front of the puffs (Y 0.31) and showed as a rim around
-# the bottom, so it matches the puffs' depth (0.32) and the underside reads as one piece of the cloud.
-PUFFS = (((-0.04, 0.00, 0.30), 1.00, (0.54, 0.32, 0.26)),  # bottom base, tucked in left: right puff is outermost
-         ((-0.28, 0.00, 0.44), 0.38, (1.0, 0.82, 1.0)),    # wide left blue puff
-         ((-0.04, 0.00, 0.56), 0.34, (1.0, 0.82, 1.0)),    # lower, rounder top-centre dome (no tall peak)
-         ((0.24, -0.07, 0.48), 0.33, (1.0, 0.92, 1.0)))    # upper-right purple puff: a distinct rounded lobe
-FEET = ((-0.22, -0.05, 0.10), (0.22, -0.05, 0.10))
+# Proportions measured from the Codex close-ups in the reference reel (ref.mp4 at 7.6 / 10.2 / 23.4 / 43.2 s),
+# body 1.2 wide: nearly as tall as wide (body top 1.15, feet fully visible under it), a big round left lobe,
+# a round top dome just right of centre, a small high right puff standing forward, a wide rounded bottom.
+PUFFS = (((0.00, 0.00, 0.50), 1.00, (0.60, 0.34, 0.33)),   # full round belly (one continuous underside)
+         ((-0.24, 0.00, 0.62), 0.36, (1.0, 0.92, 1.0)),    # round left lobe (blue)
+         ((-0.01, 0.00, 0.82), 0.33, (1.0, 0.80, 1.0)),    # round top dome
+         ((0.33, -0.06, 0.70), 0.27, (1.0, 0.95, 1.0)))    # high right puff, forward (purple)
+FEET = ((-0.27, -0.05, 0.10), (0.25, -0.05, 0.10))
 FOOT_SCALE = (0.15, 0.18, 0.09)
-# The base bottom is at z = 0.04; the cloud is lifted 0.05 so its underside sits at the feet's middle (0.09),
-# the feet showing underneath like the picture. The ">_" moves with it.
-BODY_LIFT = float(os.environ.get("CODEX_LIFT", 0.05))
-BAR_T, BAR_BEVEL = 0.046, 0.015           # plump capsule strokes with cleanly rounded ends
+# Feet stand 0.18 tall; the body is lowered 0.04 so its underside just rests on them, feet fully showing.
+BODY_LIFT = float(os.environ.get("CODEX_LIFT", -0.04))
+BAR_T, BAR_BEVEL = 0.044, 0.015           # capsule strokes with cleanly rounded ends
 BAR_DEPTH = 0.035                         # front-to-back depth of the bars (mostly sunk into the body)
-CHEV_CENTRE, CHEV_HALF, CHEV_LEN = (-0.16, 0.46), 35.0, 0.16  # ">" on the front-left blue, arms +/-35 deg
+CHEV_CENTRE, CHEV_HALF, CHEV_LEN = (-0.30, 0.59), 37.0, 0.225  # ">" on the left lobe, as in the video
 CHEV_APEX = (CHEV_CENTRE[0] + CHEV_LEN * math.cos(R(CHEV_HALF)) / 2, CHEV_CENTRE[1])   # its right-hand tip
-# "_" on the ">"'s bottom baseline: its centre line level with the bottom tip (z 0.368; the 0.40 asked for
-# sat 3 cm above the tip), at x 0.03
-DASH_CENTRE = (0.03, CHEV_CENTRE[1] - CHEV_LEN * math.sin(R(CHEV_HALF)))
-DASH_LEN = 0.13
-TOP_SOFTEN = 0.04                         # the single sharpest top vertex is lowered this much: round dome
+DASH_CENTRE, DASH_LEN = (0.015, 0.49), 0.19                    # "_" right of the tip, just above the bottom tip
+TOP_SOFTEN = 0.0                          # (no peak to soften on this rounder dome)
 
 
 def _lin(h):
