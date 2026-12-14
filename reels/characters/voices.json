@@ -1,0 +1,8 @@
+{
+  "_note": "Standing cast voices (ElevenLabs). Reuse these in every reel unless the user asks for a different voice for a character.",
+  "Maya":   {"key": "M", "voice_id": "dzZghL9aPTcCifX82myZ"},
+  "Claude": {"key": "C", "voice_id": "K6tqiJ0lVwyTVpsyAgQq"},
+  "Codex":  {"key": "X", "voice_id": "r7RYga8dg1UIIL7P5C7G",
+             "style": "dry, deadpan, quietly smug; best delivery = re-voice a reference reading (speech-to-speech) or eleven_v3 with short tags like [deadpan] / [smug]",
+             "model": "blender/codex_mascot.py -> build_codex(collection, location, rot_z)"}
+}

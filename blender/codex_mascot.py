@@ -21,7 +21,7 @@ from mathutils import Matrix, Vector
 R = math.radians
 CODEX_WIDTH = float(os.environ.get("CODEX_WIDTH", 0.25))     # metres, body width (Claude is 0.25)
 CODEX_FACES = int(os.environ.get("CODEX_FACES", 460))
-CODEX_BLUE, CODEX_VIOLET, CODEX_FEET = "#3557FF", "#9A48FF", "#1E1C8C"
+CODEX_BLUE, CODEX_VIOLET, CODEX_FEET = "#2C52FF", "#8A3CF2", "#2B2896"
 CODEX_GLYPH = "#EAF1FF"
 
 
@@ -108,15 +108,15 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     #    a flatter bottom resting on two short round feet (design units)
     me = bpy.data.meshes.new("Codex_Parts"); bm = bmesh.new()
     CZ = 0.735                                                  # core centre height
-    for (x, z, r, sx, sz) in ((0.00, -0.10, 0.55, 1.45, 0.76),    # wide bean-shaped bottom
-                              (-0.52, 0.04, 0.37, 1.0, 1.0),      # left puff
-                              (-0.10, 0.32, 0.50, 1.0, 0.98),     # big top puff
-                              (0.50, 0.14, 0.41, 1.0, 1.0)):      # right puff
+    for (x, z, r, sx, sz) in ((0.02, -0.14, 0.54, 1.42, 0.72),    # wide tummy band
+                              (-0.54, -0.02, 0.42, 1.0, 1.0),     # round left puff (forms the left side)
+                              (-0.12, 0.30, 0.48, 1.0, 0.96),     # big top puff, left of centre
+                              (0.52, 0.10, 0.40, 1.0, 1.0)):      # right puff, a little lower
         _ico(bm, Vector((x, 0, CZ + z)), r, (sx, 0.84, sz))
     bm.to_mesh(me); bm.free()
     tmp = bpy.data.objects.new("Codex_FuseTmp", me); C.objects.link(tmp)
     rm = tmp.modifiers.new("Fuse", "REMESH"); rm.mode, rm.voxel_size = "VOXEL", 0.035
-    sm = tmp.modifiers.new("Soften", "SMOOTH"); sm.factor, sm.iterations = 0.5, 2
+    sm = tmp.modifiers.new("Soften", "SMOOTH"); sm.factor, sm.iterations = 0.5, 1
     fused = _eval(tmp)
     for m_ in list(tmp.modifiers):
         tmp.modifiers.remove(m_)
@@ -132,7 +132,7 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
         dc.ratio *= CODEX_FACES / max(n, 1); bpy.data.meshes.remove(body_me)
     bpy.data.objects.remove(tmp, do_unlink=True); bpy.data.meshes.remove(fused)
 
-    foot_z, foot_r = 0.15, 0.17
+    foot_z, foot_r = 0.16, 0.19
     foot_bottom = foot_z - foot_r * 0.8
     xs = [v.co.x for v in body_me.vertices]
     k = CODEX_WIDTH / (max(xs) - min(xs))
@@ -167,8 +167,8 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
 
     # 2. two round navy feet
     fm = bpy.data.meshes.new("Codex_Feet"); bm = bmesh.new()
-    for x in (-0.34, 0.36):                                        # wide round feet, set apart
-        _ico(bm, Vector((x, -0.04, foot_z)), foot_r, (1.3, 1.1, 0.8), sub=2)
+    for x in (-0.30, 0.32):                                        # wide round feet, mostly showing under the body
+        _ico(bm, Vector((x, -0.06, foot_z)), foot_r, (1.4, 1.15, 0.82), sub=2)
     bm.to_mesh(fm); bm.free(); fm.transform(to_world)
     for p in fm.polygons:
         p.use_smooth = False
@@ -179,14 +179,14 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     from mathutils.bvhtree import BVHTree
     tree = BVHTree.FromPolygons([v.co.copy() for v in body_me.vertices], [tuple(p.vertices) for p in body_me.polygons])
     s = k                                   # design -> world
-    fz = 0.735                              # face centre height (design)
-    th = 0.10 * s                          # stroke thickness
+    fz = 0.64                              # face centre height (design)
+    th = 0.085 * s                          # stroke thickness
     strokes = []                            # (centre x, centre z, length, angle deg) in world units
-    ax, cz, L = -0.20 * s, (fz - foot_bottom) * s, 0.32 * s     # ">" apex (right point), stroke length
+    ax, cz, L = -0.14 * s, (fz - foot_bottom) * s, 0.24 * s     # ">" apex (right point), stroke length
     c35, s35 = math.cos(R(38)), math.sin(R(38))
     for sgn in (1, -1):                     # ">" chevron: two round-capped strokes meeting at the apex
         strokes.append(("chev", ax - c35 * L / 2, cz + sgn * s35 * L / 2, L, -38 * sgn))
-    strokes.append(("cursor", 0.12 * s, cz - s35 * L, 0.26 * s, 0))
+    strokes.append(("cursor", 0.10 * s, cz - s35 * L * 0.9, 0.18 * s, 0))
     glyph_m = _flat_mat("M_Codex_Glyph", CODEX_GLYPH, 0.4, emit=3.0)
     parts = {}
     for kind, x, z, length, ang in strokes:
