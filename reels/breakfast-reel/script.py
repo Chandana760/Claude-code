@@ -40,7 +40,7 @@ CAMS = {
     # closer wide (her + both mascots), for Codex's punchline
     "wide2":  ("Cam_MorningWide2", (0.34, -1.62, 0.74), (-0.26, 0.18, 0.72), 34, 3.2, (-0.10, -0.25, 0.58)),
     # Claude close-up at table height, her face soft behind him
-    "claude": ("Cam_ClaudeCU", (-0.02, -1.04, 0.58), (-0.28, 0.0, 0.71), 46, 1.8, "Mascot_FocusTarget"),
+    "claude": ("Cam_ClaudeCU", (-0.02, -1.04, 0.58), (-0.17, 0.0, 0.71), 46, 1.8, "Mascot_FocusTarget"),
     # Codex close-up at table height, the lavender throw soft behind
     "codex":  ("Cam_CodexCU", (0.32, -1.04, 0.58), (0.10, 0.0, 0.69), 46, 1.8, "Codex_FocusTarget"),
     # her close-up from the table side, face filling the frame
