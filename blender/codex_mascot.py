@@ -20,7 +20,7 @@ from mathutils import Matrix, Vector
 
 R = math.radians
 CODEX_WIDTH = float(os.environ.get("CODEX_WIDTH", 0.25))     # metres, body width (Claude is 0.25)
-CODEX_FACES = int(os.environ.get("CODEX_FACES", 720))
+CODEX_FACES = int(os.environ.get("CODEX_FACES", 460))
 CODEX_BLUE, CODEX_VIOLET, CODEX_FEET = "#3557FF", "#9A48FF", "#1E1C8C"
 CODEX_GLYPH = "#EAF1FF"
 
@@ -107,10 +107,10 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     # 1. cute squat cloud (the reference mascot): wider than tall, three soft puffs on top, round sides,
     #    a flatter bottom resting on two short round feet (design units)
     me = bpy.data.meshes.new("Codex_Parts"); bm = bmesh.new()
-    CZ = 0.78                                                   # core centre height
+    CZ = 0.735                                                  # core centre height
     for (x, z, r, sx, sz) in ((0.00, -0.10, 0.55, 1.45, 0.76),    # wide bean-shaped bottom
-                              (-0.50, 0.05, 0.36, 1.0, 1.0),      # left puff
-                              (-0.08, 0.30, 0.50, 1.0, 0.96),     # big top puff
+                              (-0.52, 0.04, 0.37, 1.0, 1.0),      # left puff
+                              (-0.10, 0.32, 0.50, 1.0, 0.98),     # big top puff
                               (0.50, 0.14, 0.41, 1.0, 1.0)):      # right puff
         _ico(bm, Vector((x, 0, CZ + z)), r, (sx, 0.84, sz))
     bm.to_mesh(me); bm.free()
@@ -167,7 +167,7 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
 
     # 2. two round navy feet
     fm = bpy.data.meshes.new("Codex_Feet"); bm = bmesh.new()
-    for x in (-0.36, 0.40):                                        # wide round feet, set apart
+    for x in (-0.34, 0.36):                                        # wide round feet, set apart
         _ico(bm, Vector((x, -0.04, foot_z)), foot_r, (1.3, 1.1, 0.8), sub=2)
     bm.to_mesh(fm); bm.free(); fm.transform(to_world)
     for p in fm.polygons:
@@ -179,7 +179,7 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     from mathutils.bvhtree import BVHTree
     tree = BVHTree.FromPolygons([v.co.copy() for v in body_me.vertices], [tuple(p.vertices) for p in body_me.polygons])
     s = k                                   # design -> world
-    fz = 0.78                               # face centre height (design)
+    fz = 0.735                              # face centre height (design)
     th = 0.10 * s                          # stroke thickness
     strokes = []                            # (centre x, centre z, length, angle deg) in world units
     ax, cz, L = -0.20 * s, (fz - foot_bottom) * s, 0.32 * s     # ">" apex (right point), stroke length
