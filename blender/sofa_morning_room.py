@@ -22,21 +22,21 @@ _g = {"__name__": "__main__", "__file__": os.path.join(HERE, "sofa_room.py")}
 # ~20 deg and looking down at Claude and Codex on the coffee table. Her lavender blanket is drawn up over her
 # shoulder, hands tucked away (rest_on_pillow). Same Maya, new pose.
 POSE = [
-    ("HEAD = Vector((-0.70, 0.62, 0.974))", "HEAD = Vector((-0.70, 0.60, 0.93))"),      # head over the armrest end
-    ("TILT = -55 ", "TILT = -76 "),                                                      # body slopes down onto the seat
-    ('sc["head_pose_offset"] = (R(12), 0.0, 0.0)', 'sc["head_pose_offset"] = (R(8), R(44), R(-6))'),   # face ~20 deg tilt
-    ("MASCOT = Vector((-0.24, -0.34, 0.47))", "MASCOT = Vector((-0.72, -0.27, 0.5225))"),
+    ("HEAD = Vector((-0.70, 0.62, 0.974))", "HEAD = Vector((-0.68, 0.60, 0.96))"),      # head over the armrest end
+    ("TILT = -55 ", "TILT = -70 "),                                                      # body slopes down onto the seat
+    ('sc["head_pose_offset"] = (R(12), 0.0, 0.0)', 'sc["head_pose_offset"] = (R(10), R(38), R(-6))'),   # face ~20 deg tilt
+    ("MASCOT = Vector((-0.24, -0.34, 0.47))", "MASCOT = Vector((-0.72, -0.27, 0.4675))"),
     ("normalized() * 0.008", "normalized() * 0.0"),      # gaze is set after the head tilt (apply_morning)
     # arms under her blanket: lower arm tucked in against her chest, upper arm resting forward and down so only a
     # little of the sleeve shows before it disappears under the blanket (no hands in frame)
     ("""    low_arm = [sleeve_tube([(-0.21, -0.03, 1.05), (-0.24, -0.12, 0.97), (-0.23, -0.19, 0.92)], 0.088, 0.08),
                _ico((-0.23, -0.195, 0.915), 0.082, sub=2),
                sleeve_tube([(-0.235, -0.21, 0.915), (-0.225, -0.26, 0.89), (-0.21, -0.29, 0.875)], 0.074, 0.066)]""",
-     """    low_arm = [sleeve_tube([(-0.21, -0.03, 1.05), (-0.20, -0.09, 0.98)], 0.085, 0.08)]"""),
+     """    low_arm = [sleeve_tube([(-0.21, -0.03, 1.05), (-0.23, 0.04, 0.97)], 0.085, 0.08)]"""),   # tucked back under her
     ("""    top_arm = [sleeve_tube([(0.22, -0.01, 1.06), (0.26, -0.04, 0.96), (0.27, -0.06, 0.87),
                             (0.26, -0.08, 0.80)], 0.086, 0.07)]""",
-     """    top_arm = [sleeve_tube([(0.22, -0.01, 1.06), (0.22, -0.09, 0.98), (0.17, -0.17, 0.90),
-                            (0.10, -0.21, 0.82)], 0.084, 0.07)]"""),
+     """    top_arm = [sleeve_tube([(0.22, -0.01, 1.06), (0.17, -0.10, 0.96), (0.06, -0.20, 0.88),
+                            (-0.06, -0.26, 0.80)], 0.084, 0.07)]"""),      # forward and down in front of her tummy, under the blanket
 ]
 _src = open(_g["__file__"]).read()
 for _a, _b in POSE:
@@ -48,9 +48,9 @@ MASCOT, HEAD = _g["MASCOT"], _g["HEAD"]
 R = math.radians
 
 TABLE_DX = -0.40                        # coffee table slides left so the mascots sit right below her (reference)
-CLAUDE = Vector((-0.72, -0.27, 0.5225))   # Claude below-left of her face (reference)
-CODEX = Vector((-0.26, -0.27, 0.5225))    # Codex below her shoulder, a clear gap between them (reference)
-PILLOW_TILT = 38                        # her cream pillow, plumped, lying across the armrest and the seat corner
+CLAUDE = Vector((-0.72, -0.27, 0.4675))   # Claude below-left of her face (reference)
+CODEX = Vector((-0.26, -0.27, 0.4675))    # Codex below her shoulder, a clear gap between them (reference)
+PILLOW_TILT = 28                        # her cream pillow, plumped, lying across the armrest and the seat corner
 MID_MASCOTS = (CLAUDE + CODEX) / 2 + Vector((0, 0, 0.10))   # where she looks
 SUN_TO = Vector((-0.80, 1.35, 1.20))                       # window patch on the back wall behind her
 SUN_FROM = SUN_TO - 2.0 * Vector((1.4, 1.35, -0.30))      # low morning sun through the left-wall window
@@ -72,6 +72,42 @@ def _resting_head(sc):
     return r0
 
 
+def _throw_mat():
+    """Her lavender throw as a cosy chunky knit: lavender ribs (bump) with a cream border stripe near the hems."""
+    m = bpy.data.materials.new("M_Throw_Knit")
+    nt = m.node_tree
+    bs = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    bs.inputs["Roughness"].default_value = 0.95
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Object"], sep.inputs[0])
+    # border stripes across the throw near its foot end
+    band = nt.nodes.new("ShaderNodeMath"); band.operation = "SINE"
+    mul = nt.nodes.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = 26.0
+    nt.links.new(sep.outputs["X"], mul.inputs[0]); nt.links.new(mul.outputs[0], band.inputs[0])
+    gt = nt.nodes.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = 0.6
+    nt.links.new(band.outputs[0], gt.inputs[0])
+    zone = nt.nodes.new("ShaderNodeMath"); zone.operation = "GREATER_THAN"; zone.inputs[1].default_value = 0.62
+    nt.links.new(sep.outputs["X"], zone.inputs[0])
+    both = nt.nodes.new("ShaderNodeMath"); both.operation = "MULTIPLY"
+    nt.links.new(gt.outputs[0], both.inputs[0]); nt.links.new(zone.outputs[0], both.inputs[1])
+    mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"
+    mix.inputs[6].default_value = (*hx("#8A78A0"), 1)
+    mix.inputs[7].default_value = (*hx("#EDE3D2"), 1)
+    nt.links.new(both.outputs[0], mix.inputs[0])
+    nt.links.new(mix.outputs[2], bs.inputs["Base Color"])
+    # chunky knit ribs
+    wave = nt.nodes.new("ShaderNodeTexWave")
+    wave.inputs["Scale"].default_value = 60.0
+    wave.inputs["Distortion"].default_value = 2.0
+    nt.links.new(tc.outputs["Object"], wave.inputs["Vector"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.35
+    nt.links.new(wave.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bs.inputs["Normal"])
+    return m
+
+
 def drape(room, x0, waist, x1=1.04, y0=0.18, y1=0.90, loft=0.05, slant=0.20):
     """Her lavender throw (sofa set colour and fabric), dropped as cloth onto her body, hidden legs, pillow and seat,
     relaxed so it hugs her shape and hangs over the seat front; kept in front of the backrest; thick and soft."""
@@ -79,22 +115,22 @@ def drape(room, x0, waist, x1=1.04, y0=0.18, y1=0.90, loft=0.05, slant=0.20):
     SEAT = _g["SEAT_TOP"]
     mat = _mat("M_Blanket_Lavender", hx("#7D6B91"), rough=0.85)
     # hidden hips and bent knees under the blanket: one long rounded mound from her shoulder to her feet
-    hip = Vector((waist.x + 0.18, waist.y - 0.02, SEAT + 0.30))
-    knee = Vector((0.40, waist.y - 0.16, SEAT + 0.32))
-    feet = Vector((0.84, waist.y - 0.06, SEAT + 0.16))
-    legs = _mesh("Blanket_LegsProxy", [_g["sleeve_tube"]([tuple(hip), tuple(knee), tuple(feet)], 0.24, 0.13),
-                                       _ico(tuple(hip), 1.0, scale=(0.30, 0.26, 0.30))], mat, room)
+    hip = Vector((waist.x + 0.18, waist.y - 0.02, SEAT + 0.22))      # lying flat: hip, bent knees, feet
+    knee = Vector((0.40, waist.y - 0.18, SEAT + 0.17))
+    feet = Vector((0.84, waist.y - 0.06, SEAT + 0.10))
+    legs = _mesh("Blanket_LegsProxy", [_g["sleeve_tube"]([tuple(hip), tuple(knee), tuple(feet)], 0.19, 0.10),
+                                       _ico(tuple(hip), 1.0, scale=(0.26, 0.24, 0.22))], mat, room)
     legs.hide_render = legs.hide_viewport = True
     bpy.context.view_layer.update()
     verts, polys = [], []
-    for n in ("Blanket_LegsProxy", "Sofa", "Pillow_Cream", "Blanket_BodyProxy", "Human_Torso", "Room_Floor"):   # arms under it
+    for n in ("Blanket_LegsProxy", "Sofa", "Blanket_BodyProxy", "Human_Torso", "Room_Floor"):   # over her arms and shoulder
         o = bpy.data.objects[n]
         off = len(verts)
         verts += [o.matrix_world @ v.co for v in o.data.vertices]
         polys += [[off + i for i in p.vertices] for p in o.data.polygons]
     bvh = BVHTree.FromPolygons(verts, polys)
     nx, ny = 48, 30
-    xs = lambda j: x0 + slant * j / ny          # top edge runs diagonally over her shoulder (front low, back further down her side)
+    xs = lambda j: x0 + slant * (1 - j / ny) ** 2          # top edge runs diagonally over her shoulder (front low, back further down her side)
     fz = [[0.0] * (nx + 1) for _ in range(ny + 1)]
     for j in range(ny + 1):
         for i in range(nx + 1):
@@ -129,14 +165,24 @@ def drape(room, x0, waist, x1=1.04, y0=0.18, y1=0.90, loft=0.05, slant=0.20):
         for j in range(ny):
             for i in range(nx):
                 bm.faces.new((g[j][i], g[j][i + 1], g[j + 1][i + 1], g[j + 1][i]))
-    ob = _mesh("Blanket", [sheet], mat, room)
+    ob = _mesh("Blanket", [sheet], _throw_mat(), room)
     # soft fabric lumps and folds everywhere (also on the steep front, where height-only folds do not show)
+    for p in ob.data.polygons:
+        p.use_smooth = True                               # soft fabric, not faceted sheet
+    wt = bpy.data.textures.new("Blanket_DrapeFolds", "WOOD")     # soft vertical drape folds down the front
+    wt.wood_type, wt.noise_basis_2, wt.noise_scale, wt.turbulence = "BANDNOISE", "SIN", 0.5, 3.0
+    fd = ob.modifiers.new("DrapeFolds", "DISPLACE")
+    fd.texture, fd.strength, fd.mid_level, fd.texture_coords = wt, 0.05, 0.5, "GLOBAL"
     tex = bpy.data.textures.new("Blanket_Folds", "CLOUDS")
     tex.noise_scale, tex.noise_depth = 0.26, 1
     disp = ob.modifiers.new("Folds", "DISPLACE")
-    disp.texture, disp.strength, disp.mid_level, disp.texture_coords = tex, 0.07, 0.2, "GLOBAL"   # lumps puff outward only
-    dec = ob.modifiers.new("LowPoly", "DECIMATE")
-    dec.ratio = 0.6
+    disp.texture, disp.strength, disp.mid_level, disp.texture_coords = tex, 0.10, 0.2, "GLOBAL"   # lumps puff outward only
+    # smooth hem: no fold noise along the top edge (it made the edge zig-zag), full folds 15 cm in
+    vg = ob.vertex_groups.new(name="Folds")
+    for v in ob.data.vertices:
+        e = x0 + slant * (1 - min(1.0, max(0.0, (v.co.y - y0) / (y1 - y0)))) ** 2
+        vg.add([v.index], max(0.0, min(1.0, (v.co.x - e - 0.02) / 0.15)), "REPLACE")
+    fd.vertex_group = disp.vertex_group = "Folds"
     sol = ob.modifiers.new("Thickness", "SOLIDIFY")
     sol.thickness, sol.offset = 0.07, -1.0
     bev = ob.modifiers.new("SoftEdges", "BEVEL")          # rounded, soft hems all round: no cut sheet edge
@@ -169,23 +215,25 @@ def rest_on_pillow(sc, room):
     spreads over the pillow (not cut by it), her hands are tucked away and her blanket is drawn up to her shoulder."""
     head = bpy.data.objects["Human_Head"]
     root = bpy.data.objects["Human_Root"]
-    # her pillow (same cream pillow), plumped up and lying across the armrest top and the seat corner
+    # her pillow: a plump cream cushion lying half on the armrest top and half over the seat, tilted down toward
+    # the seat (reference); she rests the side of her head on it. It sits behind her face so her glasses stay clear.
     old = bpy.data.objects.get("Pillow_Cream")
     pmat = old.data.materials[0]
     bpy.data.objects.remove(old, do_unlink=True)
     th = R(PILLOW_TILT)
     ax, nz = Vector((math.cos(th), 0, -math.sin(th))), Vector((math.sin(th), 0, math.cos(th)))
-    PT = 0.17                                                   # pillow thickness (plumped)
-    edge = Vector((-0.99, HEAD.y + 0.20, 0.66))                 # leans on the armrest top, behind her head (reference)
-    pc = edge + ax * 0.10 + nz * (PT / 2)
-    _mesh("Pillow_Cream", [_box(tuple(pc - ax * 0.05), (0.58, 0.40, PT), bevel=0.075, rot=(0, PILLOW_TILT, 0))], pmat, room)
-    top = pc + nz * (PT / 2)
-    # lower her (whole body) until the cheek sinks 1.5 cm into the pillow
+    PR = (0.30, 0.25, 0.15)                                     # plump pillow half-sizes
+    pc = Vector((-0.88, HEAD.y + 0.10, 0.68)) + nz * (PR[2] * 0.80)   # straddles the armrest's inner top edge
+    _mesh("Pillow_Cream", [_ico(tuple(pc), 1.0, scale=PR, sub=3, rot=(0, PILLOW_TILT, 0))], pmat, room, smooth=True)
+    top = pc + nz * PR[2]
     r0 = _resting_head(sc)
     hm = bpy.data.objects["Human_HeadMesh"]
-    d = min(nz.dot(hm.matrix_world @ v.co - top) for v in hm.data.vertices)
-    root.location.z += (-0.015 - d) / nz.z
+    hw = [hm.matrix_world @ v.co for v in hm.data.vertices]
+    over = [w for w in hw if abs((w - pc).dot(ax)) < PR[0] * 0.8 and abs(w.y - pc.y) < PR[1] * 0.8]
+    d = min(nz.dot(w - top) for w in over) if over else 0.0
+    root.location += nz * (-0.02 - d)                         # head sinks 2 cm into the pillow
     bpy.context.view_layer.update()
+    print("Pillow:", tuple(round(x, 3) for x in pc), "head moved", round(-0.02 - d, 3), "verts over pillow", len(over))
     # hair on the pillow side lies on the pillow surface instead of disappearing into it
     hair = bpy.data.objects["Human_Hair"]
     mw = hair.matrix_world.copy()
@@ -199,7 +247,7 @@ def rest_on_pillow(sc, room):
             v.co = mi @ w
             n_moved += 1
     head.rotation_euler = r0
-    print("Pillow rest: root dz", round((-0.015 - d) / nz.z, 3), "hair verts laid on pillow", n_moved)
+    print("Pillow rest: hair verts laid on pillow", n_moved)
     # hands tucked away under the blanket (reference: no hands in frame)
     hands = bpy.data.objects["Human_Hands"]
     hands.hide_render = hands.hide_viewport = True
@@ -215,9 +263,9 @@ def rest_on_pillow(sc, room):
     room.objects.link(proxy)
     proxy.hide_render = proxy.hide_viewport = True
     neck = bpy.data.objects["Human_Neck"]
-    nx = max((neck.matrix_world @ v.co).x for v in neck.data.vertices)
+    chest = root.matrix_world @ Vector((0, 0, 0.99))
     waist = root.matrix_world @ Vector((0, 0, 0.72))
-    duvet(room, nx, waist)
+    drape(room, chest.x, waist, slant=-0.15)        # from mid-chest: yellow shoulder shows, forearms and hands under it
 
 
 def apply_morning():
@@ -418,7 +466,7 @@ def apply_morning():
     o = bpy.data.objects.get("CoffeeTable")
     tmat = o.data.materials[0]
     bpy.data.objects.remove(o, do_unlink=True)
-    TW, TD, TCX, TCY, DZ = 1.46, 0.62, TABLE_DX, -0.29, 0.055   # a little higher and nearer the sofa: mascots at her eye line
+    TW, TD, TCX, TCY, DZ = 1.46, 0.62, TABLE_DX, -0.29, 0.0   # a little higher and nearer the sofa: mascots at her eye line
     _mesh("CoffeeTable", [_box((TCX, TCY, 0.445 + DZ), (TW, TD, 0.045), bevel=0.008)]
           + [_box((TCX + sx * (TW / 2 - 0.06), TCY + sy * (TD / 2 - 0.06), (0.425 + DZ) / 2), (0.05, 0.05, 0.425 + DZ))
              for sx in (-1, 1) for sy in (-1, 1)], tmat, room)
