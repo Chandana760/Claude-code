@@ -38,7 +38,7 @@ CAMS = {
     # front-on, a little above the table (reference wide): her on the pillow, both mascots facing us, lamp + end table left
     "wide":   ("Cam_MorningWide", (-0.34, -1.72, 0.90), (-0.38, 0.30, 0.72), 30, 4.0, (-0.10, -0.20, 0.60)),
     # closer wide (her + both mascots), for Codex's punchline
-    "wide2":  ("Cam_MorningWide2", (-0.33, -1.30, 0.80), (-0.37, 0.25, 0.71), 30, 3.2, (-0.05, -0.40, 0.58)),
+    "wide2":  ("Cam_MorningWide2", (-0.33, -1.30, 0.80), (-0.37, 0.25, 0.71), 25, 3.2, (-0.05, -0.40, 0.58)),
     # Claude close-up at table height, her face soft behind him
     "claude": ("Cam_ClaudeCU", (-0.49, -1.12, 0.58), (-0.61, 0.0, 0.71), 46, 1.8, "Mascot_FocusTarget"),
     # Codex close-up at table height, the lavender throw soft behind
