@@ -24,7 +24,7 @@ _g = {"__name__": "__main__", "__file__": os.path.join(HERE, "sofa_room.py")}
 POSE = [
     ("HEAD = Vector((-0.70, 0.62, 0.974))", "HEAD = Vector((-0.70, 0.60, 0.93))"),      # head over the armrest end
     ("TILT = -55 ", "TILT = -76 "),                                                      # body slopes down onto the seat
-    ('sc["head_pose_offset"] = (R(12), 0.0, 0.0)', 'sc["head_pose_offset"] = (R(10), R(38), 0.0)'),   # face ~20 deg tilt
+    ('sc["head_pose_offset"] = (R(12), 0.0, 0.0)', 'sc["head_pose_offset"] = (R(10), R(25), R(-8))'),   # face ~20 deg tilt
     ("MASCOT = Vector((-0.24, -0.34, 0.47))", "MASCOT = Vector((-0.86, -0.27, 0.5225))"),
     ("normalized() * 0.008", "normalized() * 0.0"),      # gaze is set after the head tilt (apply_morning)
 ]
@@ -77,7 +77,7 @@ def drape(room, x0, waist, x1=1.04, y0=0.18, y1=0.90, loft=0.03, slant=0.26):
     legs.hide_render = legs.hide_viewport = True
     bpy.context.view_layer.update()
     verts, polys = [], []
-    for n in ("Blanket_LegsProxy", "Sofa", "Pillow_Cream", "Blanket_BodyProxy", "Human_Torso", "Room_Floor"):
+    for n in ("Blanket_LegsProxy", "Sofa", "Pillow_Cream", "Human_Torso", "Room_Floor"):   # her arm rests on top (reference)
         o = bpy.data.objects[n]
         off = len(verts)
         verts += [o.matrix_world @ v.co for v in o.data.vertices]
@@ -146,7 +146,7 @@ def rest_on_pillow(sc, room):
     th = R(PILLOW_TILT)
     ax, nz = Vector((math.cos(th), 0, -math.sin(th))), Vector((math.sin(th), 0, math.cos(th)))
     PT = 0.15                                                   # pillow thickness
-    edge = Vector((-0.92, HEAD.y + 0.02, 0.68))                 # rests on the armrest's inner top edge
+    edge = Vector((-0.92, HEAD.y + 0.08, 0.68))                 # rests on the armrest's inner top edge
     pc = edge + ax * 0.06 + nz * (PT / 2)
     _mesh("Pillow_Cream", [_box(tuple(pc), (0.52, 0.42, PT), bevel=0.06, rot=(0, PILLOW_TILT, 0))], pmat, room)
     top = pc + nz * (PT / 2)
