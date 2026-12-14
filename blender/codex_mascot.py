@@ -1,15 +1,16 @@
 """
 Codex desk mascot (low-poly), built to the user's spec (image_71qTjm.png), refined for image_yy-rpX.png,
-image_yVGobI.png and image_-i_Pxq.png:
+image_yVGobI.png, image_-i_Pxq.png and image_Rp2_fH.png:
 
   * body   - 4 Icospheres (subdivisions=2) boolean-unioned into one watertight cloud: a wide base ellipsoid
-             (one continuous flat underside), left puff, rounded top dome and front-right purple puff
+             (one continuous flat underside), wide left puff, low round top dome and a forward upper-right
+             purple puff; wider than tall, creases kept
   * colour - Principled BSDF (roughness 0.78, specular 0.15) driven by a diagonal ShaderNodeTexGradient:
              #2673FF electric blue (upper-left/top) -> #5B34E5 violet-indigo -> #6C22D9 purple -> #3B1478 base
   * feet   - two squashed Icospheres (subdivisions=2, scale 0.15/0.18/0.09), matte #191847, roughness 0.85
-  * face   - crisp ">_": sharp-cornered bars (thickness 0.032, bevel 0.004), Emission #FFFFFF strength 3.0;
-             ">" two 0.14 arms at +/-35 deg meeting in a sharp 70 deg point at (-0.14, 0.48), "_" 0.12 long
-             at (-0.02, 0.41), flush on the front (-Y) surface
+  * face   - chunky ">_": bars 0.042 thick with soft 0.008 bevels, Emission #FFFFFF strength 3.0; ">" two
+             0.15 arms at +/-35 deg (70 deg point) centred at (-0.18, 0.44), "_" 0.12 long at (0.01, 0.39),
+             flush on the front (-Y) surface
   * every mesh flat shaded; feet + bars parented to the body; origin (0,0,0) at the bottom of the feet
 
 Design units (body ~1.25 wide); build_codex() scales the whole thing to CODEX_WIDTH metres for the sets.
@@ -37,19 +38,22 @@ GRAD_ANGLE = -55.0                        # gradient axis: rightwards and (more)
 FEET_HEX, GLYPH_HEX = "#191847", "#FFFFFF"
 # 4 parts -> one solid cloud: (centre, radius, scale). The wide base ellipsoid gives one continuous flat
 # underside (no split crease between the puffs); the left, top and front-right puffs give the cloud shape.
-PUFFS = (((0.00, 0.00, 0.34), 1.00, (0.58, 0.36, 0.28)),   # wide solid bottom base
-         ((-0.26, 0.00, 0.48), 0.36, (1.0, 0.80, 1.0)),    # left cloud puff
-         ((-0.02, 0.00, 0.64), 0.38, (1.0, 0.80, 1.0)),    # rounded top dome
-         ((0.26, -0.06, 0.48), 0.33, (1.0, 0.85, 1.0)))    # front-right purple puff
+# Base depth: the spec's Y 0.38 stuck ~7 cm out in front of the puffs (Y 0.31) and showed as a rim around
+# the bottom, so it matches the puffs' depth (0.32) and the underside reads as one piece of the cloud.
+PUFFS = (((0.00, 0.00, 0.30), 1.00, (0.62, 0.32, 0.26)),   # wide solid bottom base (flat underside)
+         ((-0.28, 0.00, 0.44), 0.38, (1.0, 0.82, 1.0)),    # wide left blue puff
+         ((-0.04, 0.00, 0.56), 0.34, (1.0, 0.82, 1.0)),    # lower, rounder top-centre dome (no tall peak)
+         ((0.26, -0.09, 0.48), 0.31, (1.0, 0.88, 1.0)))    # upper-right purple puff, forward: clear crease
 FEET = ((-0.22, -0.05, 0.10), (0.22, -0.05, 0.10))
 FOOT_SCALE = (0.15, 0.18, 0.09)
-# The base bottom is at z = 0.06; the cloud is lifted 0.03 so its underside sits at the feet's middle (0.09),
+# The base bottom is at z = 0.04; the cloud is lifted 0.05 so its underside sits at the feet's middle (0.09),
 # the feet showing underneath like the picture. The ">_" moves with it.
-BODY_LIFT = float(os.environ.get("CODEX_LIFT", 0.03))
-BAR_T, BAR_BEVEL = 0.032, 0.004           # crisp, sharp-cornered bars with a slight bevel
-BAR_DEPTH = 0.03                          # front-to-back depth of the bars (mostly sunk into the body)
-CHEV_APEX, CHEV_HALF, CHEV_LEN = (-0.14, 0.48), 35.0, 0.14   # ">" tip, arms at +/-35 deg (70 deg point)
-DASH_CENTRE, DASH_LEN = (-0.02, 0.41), 0.12                    # "_" next to the bottom tip of ">"
+BODY_LIFT = float(os.environ.get("CODEX_LIFT", 0.05))
+BAR_T, BAR_BEVEL = 0.042, 0.008           # chunky, readable bars with soft bevelled ends
+BAR_DEPTH = 0.035                         # front-to-back depth of the bars (mostly sunk into the body)
+CHEV_CENTRE, CHEV_HALF, CHEV_LEN = (-0.18, 0.44), 35.0, 0.15  # ">" centred here, arms at +/-35 deg
+CHEV_APEX = (CHEV_CENTRE[0] + CHEV_LEN * math.cos(R(CHEV_HALF)) / 2, CHEV_CENTRE[1])   # its right-hand tip
+DASH_CENTRE, DASH_LEN = (0.01, 0.39), 0.12                     # "_" alongside the lower leg of ">"
 
 
 def _lin(h):
@@ -189,7 +193,7 @@ def _prism(quads, y_front, lift):
             bm.faces.new((f[i], f[j], b[j], b[i]))
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=BAR_BEVEL, segments=1, affect="EDGES", clamp_overlap=True)
+    bmesh.ops.dissolve_limit(bm, angle_limit=R(1), verts=bm.verts[:], edges=bm.edges[:])  # one front face
     return bm
 
 
@@ -269,6 +273,9 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
         me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); _shade_flat(me)
         me.materials.append(glyph_m)
         ob = bpy.data.objects.new(name, me); C.objects.link(ob); ob.parent = body
+        bv = ob.modifiers.new("SoftEdges", "BEVEL")          # soft bevelled edges/ends, outline corners only
+        bv.width, bv.segments, bv.limit_method, bv.angle_limit = BAR_BEVEL, 2, "ANGLE", R(30)
+        bv.harden_normals = False
         if hasattr(ob, "visible_shadow"):
             ob.visible_shadow = False
         objs[name] = ob
