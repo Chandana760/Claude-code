@@ -1,14 +1,15 @@
 """
-Codex desk mascot (low-poly), built to the user's spec (image_71qTjm.png), refined for image_yy-rpX.png and
-image_yVGobI.png:
+Codex desk mascot (low-poly), built to the user's spec (image_71qTjm.png), refined for image_yy-rpX.png,
+image_yVGobI.png and image_-i_Pxq.png:
 
-  * body   - 3 distinct Icosphere puffs (subdivisions=2, Y scale 0.72 x 1.25 = plump): left main puff, tall
-             round top dome, forward-bulging right puff; boolean-unioned with the valleys between them kept
+  * body   - 4 Icospheres (subdivisions=2) boolean-unioned into one watertight cloud: a wide base ellipsoid
+             (one continuous flat underside), left puff, rounded top dome and front-right purple puff
   * colour - Principled BSDF (roughness 0.78, specular 0.15) driven by a diagonal ShaderNodeTexGradient:
              #2673FF electric blue (upper-left/top) -> #5B34E5 violet-indigo -> #6C22D9 purple -> #3B1478 base
   * feet   - two squashed Icospheres (subdivisions=2, scale 0.15/0.18/0.09), matte #191847, roughness 0.85
-  * face   - chunky ">_": rounded pill bars (thickness 0.07), Emission #FFFFFF strength 3.0; ">" two equal
-             arms meeting at 75 deg, "_" the length of one arm on the same baseline
+  * face   - crisp ">_": sharp-cornered bars (thickness 0.032, bevel 0.004), Emission #FFFFFF strength 3.0;
+             ">" two 0.14 arms at +/-35 deg meeting in a sharp 70 deg point at (-0.14, 0.48), "_" 0.12 long
+             at (-0.02, 0.41), flush on the front (-Y) surface
   * every mesh flat shaded; feet + bars parented to the body; origin (0,0,0) at the bottom of the feet
 
 Design units (body ~1.25 wide); build_codex() scales the whole thing to CODEX_WIDTH metres for the sets.
@@ -34,24 +35,21 @@ CODEX_WIDTH = float(os.environ.get("CODEX_WIDTH", 0.25))   # metres in the sets 
 RAMP = ((0.00, "#2673FF"), (0.42, "#5B34E5"), (0.72, "#6C22D9"), (1.00, "#3B1478"))
 GRAD_ANGLE = -55.0                        # gradient axis: rightwards and (more) downwards
 FEET_HEX, GLYPH_HEX = "#191847", "#FFFFFF"
-Y_FLAT = 0.72 * 1.25                      # +25% front-to-back depth: plump, not flat from the side
-PUFFS = (((-0.22, 0.00, 0.44), 0.42, (1.0, 1.0, 1.0)),     # left main puff
-         ((-0.02, 0.02, 0.68), 0.40, (1.0, 1.0, 1.0)),     # tall round top dome, clearly above both sides
-         ((0.26, -0.10, 0.46), 0.36, (1.0, 1.0, 1.0)))     # right puff, bulging forward (crease shadow)
+# 4 parts -> one solid cloud: (centre, radius, scale). The wide base ellipsoid gives one continuous flat
+# underside (no split crease between the puffs); the left, top and front-right puffs give the cloud shape.
+PUFFS = (((0.00, 0.00, 0.34), 1.00, (0.58, 0.36, 0.28)),   # wide solid bottom base
+         ((-0.26, 0.00, 0.48), 0.36, (1.0, 0.80, 1.0)),    # left cloud puff
+         ((-0.02, 0.00, 0.64), 0.38, (1.0, 0.80, 1.0)),    # rounded top dome
+         ((0.26, -0.06, 0.48), 0.33, (1.0, 0.85, 1.0)))    # front-right purple puff
 FEET = ((-0.22, -0.05, 0.10), (0.22, -0.05, 0.10))
 FOOT_SCALE = (0.15, 0.18, 0.09)
-# The left puff reaches z = 0.02, inside the feet, which would bury them. The cloud is lifted so its underside
-# sits at the feet's middle, the feet showing underneath like the picture. The ">_" moves with it.
-BODY_LIFT = float(os.environ.get("CODEX_LIFT", 0.07))   # right puff (bottom 0.10) rests on its foot
-BAR_T = 0.07                              # chunky pill bars (2x the first 0.035)
-CHEV_ANG = 75.0 / 2                       # each arm 37.5 deg off horizontal -> 75 deg at the tip
-CHEV_LEN = 0.19 * 0.75                    # ">" shrunk 25%: compact and upright
-_cx, _base = -0.22, 0.37                  # ">" centred on x = -0.22; its bottom tip and the "_" share z = 0.37
-_dx, _dz = CHEV_LEN * math.cos(R(CHEV_ANG)), CHEV_LEN * math.sin(R(CHEV_ANG))
-_apex = (_cx + _dx / 2, _base + _dz)      # right-pointing tip; arms end at (apex.x - dx, apex.z +/- dz)
-GLYPHS = (("Codex_Chevron", (_apex[0] - _dx / 2, _apex[1] + _dz / 2), CHEV_LEN, CHEV_ANG),    # top arm
-          ("Codex_Chevron", (_apex[0] - _dx / 2, _apex[1] - _dz / 2), CHEV_LEN, -CHEV_ANG),   # bottom arm
-          ("Codex_Cursor", (-0.02, _base), CHEV_LEN, 0.0))         # "_": one arm long, on the ">" baseline
+# The base bottom is at z = 0.06; the cloud is lifted 0.03 so its underside sits at the feet's middle (0.09),
+# the feet showing underneath like the picture. The ">_" moves with it.
+BODY_LIFT = float(os.environ.get("CODEX_LIFT", 0.03))
+BAR_T, BAR_BEVEL = 0.032, 0.004           # crisp, sharp-cornered bars with a slight bevel
+BAR_DEPTH = 0.03                          # front-to-back depth of the bars (mostly sunk into the body)
+CHEV_APEX, CHEV_HALF, CHEV_LEN = (-0.14, 0.48), 35.0, 0.14   # ">" tip, arms at +/-35 deg (70 deg point)
+DASH_CENTRE, DASH_LEN = (-0.02, 0.41), 0.12                    # "_" next to the bottom tip of ">"
 
 
 def _lin(h):
@@ -163,17 +161,36 @@ def _drive(ob, path, idx, root, var, expr):
     return fc
 
 
-def _bar(bm_out, length, ang_deg, centre):
-    """Rounded low-poly bar in the XZ plane, BAR_T thick, slightly deep in Y; rotated about Y then placed."""
+def _glyph_quads():
+    """2D outlines (x, z) of the emblem: ">" as two convex quads with a sharp mitred point, "_" as one rectangle."""
+    h, a = BAR_T / 2, R(CHEV_HALF)
+    ax, az = CHEV_APEX
+    ca, sa = math.cos(a), math.sin(a)
+    top, bot = (ax - CHEV_LEN * ca, az + CHEV_LEN * sa), (ax - CHEV_LEN * ca, az - CHEV_LEN * sa)
+    n_top, n_bot = (sa, ca), (sa, -ca)                     # outward normals of the two arms
+    tip_o, tip_i = (ax + h / sa, az), (ax - h / sa, az)    # mitre points on the outside / inside of the bend
+    off = lambda p, n, k: (p[0] + n[0] * h * k, p[1] + n[1] * h * k)
+    chev = [(off(top, n_top, 1), tip_o, tip_i, off(top, n_top, -1)),
+            (tip_o, off(bot, n_bot, 1), off(bot, n_bot, -1), tip_i)]
+    dx, dz = DASH_CENTRE
+    dash = [((dx - DASH_LEN / 2, dz + h), (dx + DASH_LEN / 2, dz + h), (dx + DASH_LEN / 2, dz - h), (dx - DASH_LEN / 2, dz - h))]
+    return {"Codex_Chevron": chev, "Codex_Cursor": dash}
+
+
+def _prism(quads, y_front, lift):
+    """Extrude 2D quads into one slab from y_front backwards, then a slight bevel on every edge."""
     bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
-    bmesh.ops.scale(bm, vec=(length, BAR_T * 0.8, BAR_T), verts=bm.verts)
-    bmesh.ops.bevel(bm, geom=bm.edges[:] + bm.verts[:], offset=BAR_T * 0.45, segments=2,
-                    affect="EDGES", profile=0.5, clamp_overlap=True)
-    M = Matrix.Translation(centre) @ Matrix.Rotation(R(ang_deg), 4, "Y")
-    bmesh.ops.transform(bm, matrix=M, verts=bm.verts)
-    tmp = bpy.data.meshes.new("t"); bm.to_mesh(tmp); bm.free()
-    bm_out.from_mesh(tmp); bpy.data.meshes.remove(tmp)
+    for q in quads:
+        f = [bm.verts.new((x, y_front, z + lift)) for x, z in q]
+        b = [bm.verts.new((x, y_front + BAR_DEPTH, z + lift)) for x, z in q]
+        bm.faces.new(f[::-1]); bm.faces.new(b)
+        for i in range(4):
+            j = (i + 1) % 4
+            bm.faces.new((f[i], f[j], b[j], b[i]))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=BAR_BEVEL, segments=1, affect="EDGES", clamp_overlap=True)
+    return bm
 
 
 def build_codex(C, location=(0, 0, 0), rot_z=0.0):
@@ -181,7 +198,7 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
         bpy.data.objects.remove(o, do_unlink=True)
 
     # 1. four-puff cloud, boolean union -> one solid, flat faceted mesh
-    puffs = [_ico_obj(f"Codex_Puff{i}", C, Vector(c) + Vector((0, 0, BODY_LIFT)), r, (sx, Y_FLAT * sy, sz))
+    puffs = [_ico_obj(f"Codex_Puff{i}", C, Vector(c) + Vector((0, 0, BODY_LIFT)), r, (sx, sy, sz))
              for i, (c, r, (sx, sy, sz)) in enumerate(PUFFS)]
     base = puffs[0]
     for other in puffs[1:]:
@@ -234,23 +251,19 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     from mathutils.bvhtree import BVHTree
     tree = BVHTree.FromPolygons([v.co.copy() for v in body_me.vertices], [tuple(p.vertices) for p in body_me.polygons])
     glyph_m, em = _emit_mat("M_Codex_Glyph", GLYPH_HEX, 3.0)
-    depth = {}                                               # one depth per glyph so the ">" strokes meet
-    for name, (x, z), length, ang in GLYPHS:
-        z += BODY_LIFT
-        ux, uz = math.cos(R(ang)), -math.sin(R(ang))         # bar direction after rotation about Y
-        for i in range(13):                                  # front-most facet under the bar: never buried
-            t = i / 12 - 0.5
-            for w in (-BAR_T / 2, 0.0, BAR_T / 2):
-                px, pz = x + ux * length * t - uz * w, z + uz * length * t + ux * w
-                h = tree.ray_cast(Vector((px, -2.0, pz)), Vector((0, 1, 0)))[0]
-                depth[name] = min(depth.get(name, 0.0), h.y if h else -0.34)
     meshes = {}
-    for name, (x, z), length, ang in GLYPHS:
-        meshes.setdefault(name, bmesh.new())
-        if name == "Codex_Chevron":                          # run each stroke a bar-width past the apex so the
-            e = BAR_T * 0.45                                 # rounded tips overlap into one clean point
-            x, z, length = x + math.cos(R(ang)) * e / 2, z - math.sin(R(ang)) * e / 2, length + e
-        _bar(meshes[name], length, ang, Vector((x, depth[name] + BAR_T * 0.1, z + BODY_LIFT)))
+    for name, quads in _glyph_quads().items():
+        front = 0.0                                          # front-most body facet under any part of the glyph
+        for q in quads:
+            for i in range(5):
+                for j in range(5):
+                    u, v = i / 4, j / 4                      # bilinear grid over the quad
+                    p0 = [q[0][k] * (1 - u) + q[1][k] * u for k in (0, 1)]
+                    p1 = [q[3][k] * (1 - u) + q[2][k] * u for k in (0, 1)]
+                    x, z = (p0[0] * (1 - v) + p1[0] * v, p0[1] * (1 - v) + p1[1] * v)
+                    hit = tree.ray_cast(Vector((x, -2.0, z + BODY_LIFT)), Vector((0, 1, 0)))[0]
+                    front = min(front, hit.y if hit else -0.3)
+        meshes[name] = _prism(quads, front - 0.004, BODY_LIFT)   # flush: a hair proud of the surface
     objs = {}
     for name, bm in meshes.items():
         me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); _shade_flat(me)
