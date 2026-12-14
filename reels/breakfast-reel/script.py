@@ -37,7 +37,7 @@ CODEX_TAKES = {2: "vo/X_46dd77e35fdd.mp3", 4: "vo/X_sts_d2b100d9cbe2.mp3", 9: "v
 CAMS = {
     # reference wide: front-on, a little above the table, looking slightly down - whole table with its legs,
     # her lying on the pillow behind, Claude and Codex standing on the table facing her side, lamp at the left
-    "wide":   ("Cam_MorningWide", (-0.58, -2.20, 0.86), (-0.58, 0.40, 0.74), 36, 5.6, (-0.62, -0.10, 0.65)),
+    "wide":   ("Cam_MorningWide", (-0.52, -2.80, 1.00), (-0.52, 0.40, 0.72), 40, 5.6, (-0.62, -0.10, 0.65)),
     # closer wide (her + both mascots), for Codex's punchline
     "wide2":  ("Cam_MorningWide2", (-0.60, -1.75, 0.84), (-0.60, 0.40, 0.76), 38, 4.0, (-0.62, -0.05, 0.65)),
     # Claude close-up at table height, her face big and soft behind him (reference)
