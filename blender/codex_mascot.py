@@ -47,13 +47,13 @@ PUFFS = (((0.00, 0.00, 0.44), 1.00, (0.585, 0.36, 0.30)), # wide, full belly (on
          ((0.03, 0.00, 0.745), 0.30, (1.0, 0.85, 0.94)),   # middle dome, highest (rounder, not tall)
          ((0.35, -0.06, 0.64), 0.23, (1.0, 0.95, 1.0)))    # right puff (purple), a little forward
 FEET = ((-0.27, -0.05, 0.10), (0.25, -0.05, 0.10))
-FOOT_SCALE = (0.15, 0.18, 0.12)   # 0.24 tall: tops tuck into the belly, no gap
-BODY_LIFT = float(os.environ.get("CODEX_LIFT", 0.05))  # height/width 0.94 and leg showing, like the video
+FOOT_SCALE = (0.15, 0.18, 0.11)   # 0.22 tall: tops tuck into the belly, no gap
+BODY_LIFT = float(os.environ.get("CODEX_LIFT", 0.0))   # full height, like the video (not squat)
 BAR_T, BAR_BEVEL = 0.050, 0.004           # capsule strokes with cleanly rounded ends
 BAR_DEPTH = 0.035                         # front-to-back depth of the bars (mostly sunk into the body)
 CHEV_CENTRE, CHEV_HALF, CHEV_LEN = (-0.235, 0.535), 33.6, 0.20  # ">" a bit smaller, in from the left edge
 CHEV_APEX = (CHEV_CENTRE[0] + CHEV_LEN * math.cos(R(CHEV_HALF)) / 2, CHEV_CENTRE[1])   # its right-hand tip
-DASH_CENTRE, DASH_LEN = (0.07, 0.486), 0.17                   # "_" low by the ">", raised off the facet tip
+DASH_CENTRE, DASH_LEN = (0.07, 0.496), 0.17                   # "_" low by the ">", raised off the facet tip
 GLOW_ENERGY = float(os.environ.get("CODEX_GLOW_W", 0.06))      # faint light the strokes throw on the body
 TOP_SOFTEN = 0.0                          # (no peak to soften on this rounder dome)
 
