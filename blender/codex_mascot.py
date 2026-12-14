@@ -1,6 +1,6 @@
 """
 Codex desk mascot (low-poly), built to the user's spec (image_71qTjm.png), refined for image_yy-rpX.png,
-image_yVGobI.png, image_-i_Pxq.png, image_Rp2_fH.png and image_lcfmLQ.png:
+image_yVGobI.png, image_-i_Pxq.png, image_Rp2_fH.png, image_lcfmLQ.png and image_4DTVLU.png:
 
   * body   - 4 Icospheres (subdivisions=2) boolean-unioned into one watertight cloud: a wide base ellipsoid
              (one continuous flat underside), wide left puff, low round top dome and a forward upper-right
@@ -8,8 +8,9 @@ image_yVGobI.png, image_-i_Pxq.png, image_Rp2_fH.png and image_lcfmLQ.png:
   * colour - Principled BSDF (roughness 0.78, specular 0.15) driven by a diagonal ShaderNodeTexGradient:
              #2673FF electric blue (upper-left/top) -> #5B34E5 violet-indigo -> #6C22D9 purple -> #3B1478 base
   * feet   - two squashed Icospheres (subdivisions=2, scale 0.15/0.18/0.09), matte #191847, roughness 0.85
-  * face   - chunky ">_": bars 0.048 thick with soft rounded 0.012 bevels, Emission #FFFFFF strength 3.0; ">"
-             two 0.16 arms at +/-35 deg (70 deg point) centred at (-0.11, 0.48), "_" 0.13 long at (0.08, 0.41),
+  * face   - capsule ">_": bars 0.046 thick with rounded 0.015 bevels, Emission #FFFFFF strength 3.0; ">"
+             two 0.16 arms at +/-35 deg (70 deg point) centred at (-0.16, 0.46), "_" 0.13 long at x 0.03 on the
+             ">" bottom-tip baseline,
              flush on the front (-Y) surface
   * every mesh flat shaded; feet + bars parented to the body; origin (0,0,0) at the bottom of the feet
 
@@ -43,17 +44,21 @@ FEET_HEX, GLYPH_HEX = "#191847", "#FFFFFF"
 PUFFS = (((-0.04, 0.00, 0.30), 1.00, (0.54, 0.32, 0.26)),  # bottom base, tucked in left: right puff is outermost
          ((-0.28, 0.00, 0.44), 0.38, (1.0, 0.82, 1.0)),    # wide left blue puff
          ((-0.04, 0.00, 0.56), 0.34, (1.0, 0.82, 1.0)),    # lower, rounder top-centre dome (no tall peak)
-         ((0.25, -0.08, 0.48), 0.31, (1.0, 0.88, 1.0)))    # upper-right purple puff: forward, the clean right curve
+         ((0.24, -0.07, 0.48), 0.33, (1.0, 0.92, 1.0)))    # upper-right purple puff: a distinct rounded lobe
 FEET = ((-0.22, -0.05, 0.10), (0.22, -0.05, 0.10))
 FOOT_SCALE = (0.15, 0.18, 0.09)
 # The base bottom is at z = 0.04; the cloud is lifted 0.05 so its underside sits at the feet's middle (0.09),
 # the feet showing underneath like the picture. The ">_" moves with it.
 BODY_LIFT = float(os.environ.get("CODEX_LIFT", 0.05))
-BAR_T, BAR_BEVEL = 0.048, 0.012           # chunky, readable bars with soft rounded ends
+BAR_T, BAR_BEVEL = 0.046, 0.015           # plump capsule strokes with cleanly rounded ends
 BAR_DEPTH = 0.035                         # front-to-back depth of the bars (mostly sunk into the body)
-CHEV_CENTRE, CHEV_HALF, CHEV_LEN = (-0.11, 0.48), 35.0, 0.16  # ">" centred mid-face, arms at +/-35 deg
+CHEV_CENTRE, CHEV_HALF, CHEV_LEN = (-0.16, 0.46), 35.0, 0.16  # ">" on the front-left blue, arms +/-35 deg
 CHEV_APEX = (CHEV_CENTRE[0] + CHEV_LEN * math.cos(R(CHEV_HALF)) / 2, CHEV_CENTRE[1])   # its right-hand tip
-DASH_CENTRE, DASH_LEN = (0.08, 0.41), 0.13                     # "_" close beside the bottom tip of ">"
+# "_" on the ">"'s bottom baseline: its centre line level with the bottom tip (z 0.368; the 0.40 asked for
+# sat 3 cm above the tip), at x 0.03
+DASH_CENTRE = (0.03, CHEV_CENTRE[1] - CHEV_LEN * math.sin(R(CHEV_HALF)))
+DASH_LEN = 0.13
+TOP_SOFTEN = 0.04                         # the single sharpest top vertex is lowered this much: round dome
 
 
 def _lin(h):
@@ -213,6 +218,8 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     bpy.context.view_layer.update()
     body_me = bpy.data.meshes.new_from_object(base.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     body_me.transform(base.matrix_world)            # bake location/scale: body origin = (0,0,0)
+    peak = max(body_me.vertices, key=lambda v: v.co.z)
+    peak.co.z -= TOP_SOFTEN                         # soft rounded dome instead of a pyramid tip
     for p in puffs:
         me = p.data; bpy.data.objects.remove(p, do_unlink=True); bpy.data.meshes.remove(me)
     body_me.name = "Codex_Body"
@@ -274,7 +281,7 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
         me.materials.append(glyph_m)
         ob = bpy.data.objects.new(name, me); C.objects.link(ob); ob.parent = body
         bv = ob.modifiers.new("SoftEdges", "BEVEL")          # soft bevelled edges/ends, outline corners only
-        bv.width, bv.segments, bv.limit_method, bv.angle_limit = BAR_BEVEL, 3, "ANGLE", R(30)
+        bv.width, bv.segments, bv.limit_method, bv.angle_limit = BAR_BEVEL, 4, "ANGLE", R(30)
         bv.harden_normals = False
         if hasattr(ob, "visible_shadow"):
             ob.visible_shadow = False
