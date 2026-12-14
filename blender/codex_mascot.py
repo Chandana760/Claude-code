@@ -48,12 +48,12 @@ PUFFS = (((0.00, 0.00, 0.44), 1.00, (0.585, 0.36, 0.30)), # wide, full belly (on
          ((0.35, -0.06, 0.64), 0.23, (1.0, 0.95, 1.0)))    # right puff (purple), a little forward
 FEET = ((-0.27, -0.05, 0.10), (0.25, -0.05, 0.10))
 FOOT_SCALE = (0.15, 0.18, 0.09)
-BODY_LIFT = float(os.environ.get("CODEX_LIFT", 0.0))   # belly underside (0.14) rests on the feet (0.18 tall)
+BODY_LIFT = float(os.environ.get("CODEX_LIFT", -0.05))  # belly sits down onto the feet: no gap from any side
 BAR_T, BAR_BEVEL = 0.050, 0.016           # capsule strokes with cleanly rounded ends
 BAR_DEPTH = 0.035                         # front-to-back depth of the bars (mostly sunk into the body)
-CHEV_CENTRE, CHEV_HALF, CHEV_LEN = (-0.266, 0.53), 33.6, 0.24  # ">" on the belly below the left puff
+CHEV_CENTRE, CHEV_HALF, CHEV_LEN = (-0.235, 0.535), 33.6, 0.20  # ">" a bit smaller, in from the left edge
 CHEV_APEX = (CHEV_CENTRE[0] + CHEV_LEN * math.cos(R(CHEV_HALF)) / 2, CHEV_CENTRE[1])   # its right-hand tip
-DASH_CENTRE, DASH_LEN = (0.043, 0.452), 0.19                   # "_" low, near the ">" bottom tip, like the video
+DASH_CENTRE, DASH_LEN = (0.043, 0.462), 0.18                   # "_" low, near the ">" bottom tip, like the video
 GLOW_ENERGY = float(os.environ.get("CODEX_GLOW_W", 0.06))      # faint light the strokes throw on the body
 TOP_SOFTEN = 0.0                          # (no peak to soften on this rounder dome)
 
@@ -183,19 +183,35 @@ def _glyph_quads():
     return {"Codex_Chevron": chev, "Codex_Cursor": dash}
 
 
-def _prism(quads, y_front, lift):
-    """Extrude 2D quads into one slab from y_front backwards, then a slight bevel on every edge."""
+def _prism(quads, tree, lift, segs=12, proud=0.007):
+    """Each 2D quad (long sides q0->q1 and q3->q2) becomes a strip of `segs` cells whose front face follows the
+    body surface (ray cast per vertex, `proud` in front of it), BAR_DEPTH deep, so no end floats off a curve."""
     bm = bmesh.new()
+
+    def surf_y(x, z):
+        hit = tree.ray_cast(Vector((x, -2.0, z + lift)), Vector((0, 1, 0)))[0]
+        return (hit.y if hit else -0.3) - proud
+
     for q in quads:
-        f = [bm.verts.new((x, y_front, z + lift)) for x, z in q]
-        b = [bm.verts.new((x, y_front + BAR_DEPTH, z + lift)) for x, z in q]
-        bm.faces.new(f[::-1]); bm.faces.new(b)
-        for i in range(4):
-            j = (i + 1) % 4
-            bm.faces.new((f[i], f[j], b[j], b[i]))
+        rows = []
+        for i in range(segs + 1):
+            t = i / segs
+            row = []
+            for a, b in ((q[0], q[1]), (q[3], q[2])):
+                x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+                y = surf_y(x, z)
+                row.append((bm.verts.new((x, y, z + lift)), bm.verts.new((x, y + BAR_DEPTH, z + lift))))
+            rows.append(row)
+        for i in range(segs):
+            (f0, b0), (f3, b3) = rows[i]
+            (f1, b1), (f2, b2) = rows[i + 1]
+            bm.faces.new((f0, f3, f2, f1)); bm.faces.new((b0, b1, b2, b3))      # front / back
+            bm.faces.new((f0, f1, b1, b0)); bm.faces.new((f3, b3, b2, f2))      # long sides
+        (f0, b0), (f3, b3) = rows[0]
+        (f1, b1), (f2, b2) = rows[-1]
+        bm.faces.new((f0, b0, b3, f3)); bm.faces.new((f1, f2, b2, b1))          # end caps
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    bmesh.ops.dissolve_limit(bm, angle_limit=R(1), verts=bm.verts[:], edges=bm.edges[:])  # one front face
     return bm
 
 
@@ -261,17 +277,7 @@ def build_codex(C, location=(0, 0, 0), rot_z=0.0):
     glyph_m, em = _emit_mat("M_Codex_Glyph", GLYPH_HEX, 3.0)
     meshes = {}
     for name, quads in _glyph_quads().items():
-        front = 0.0                                          # front-most body facet under any part of the glyph
-        for q in quads:
-            for i in range(5):
-                for j in range(5):
-                    u, v = i / 4, j / 4                      # bilinear grid over the quad
-                    p0 = [q[0][k] * (1 - u) + q[1][k] * u for k in (0, 1)]
-                    p1 = [q[3][k] * (1 - u) + q[2][k] * u for k in (0, 1)]
-                    x, z = (p0[0] * (1 - v) + p1[0] * v, p0[1] * (1 - v) + p1[1] * v)
-                    hit = tree.ray_cast(Vector((x, -2.0, z + BODY_LIFT)), Vector((0, 1, 0)))[0]
-                    front = min(front, hit.y if hit else -0.3)
-        meshes[name] = _prism(quads, front - 0.004, BODY_LIFT)   # flush: a hair proud of the surface
+        meshes[name] = _prism(quads, tree, BODY_LIFT)        # strokes hug the curved front, nothing sticks out
     objs = {}
     for name, bm in meshes.items():
         me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); _shade_flat(me)
