@@ -41,7 +41,7 @@ FEET_HEX, GLYPH_HEX = "#191847", "#FFFFFF"
 # body 1.2 wide: nearly as tall as wide (body top 1.15, feet fully visible under it), a big round left lobe,
 # a round top dome just right of centre, a small high right puff standing forward, a wide rounded bottom.
 PUFFS = (((0.00, 0.00, 0.50), 1.00, (0.60, 0.34, 0.33)),   # full round belly (one continuous underside)
-         ((-0.24, 0.00, 0.62), 0.36, (1.0, 0.92, 1.0)),    # round left lobe (blue)
+         ((-0.22, 0.00, 0.58), 0.38, (1.0, 0.92, 1.0)),    # round left lobe (blue), flush with the belly: one curve
          ((-0.01, 0.00, 0.82), 0.33, (1.0, 0.80, 1.0)),    # round top dome
          ((0.33, -0.06, 0.70), 0.27, (1.0, 0.95, 1.0)))    # high right puff, forward (purple)
 FEET = ((-0.27, -0.05, 0.10), (0.25, -0.05, 0.10))
@@ -50,9 +50,9 @@ FOOT_SCALE = (0.15, 0.18, 0.09)
 BODY_LIFT = float(os.environ.get("CODEX_LIFT", -0.04))
 BAR_T, BAR_BEVEL = 0.044, 0.015           # capsule strokes with cleanly rounded ends
 BAR_DEPTH = 0.035                         # front-to-back depth of the bars (mostly sunk into the body)
-CHEV_CENTRE, CHEV_HALF, CHEV_LEN = (-0.30, 0.59), 37.0, 0.225  # ">" on the left lobe, as in the video
+CHEV_CENTRE, CHEV_HALF, CHEV_LEN = (-0.22, 0.63), 37.0, 0.225  # ">" in from the edge, on the front face
 CHEV_APEX = (CHEV_CENTRE[0] + CHEV_LEN * math.cos(R(CHEV_HALF)) / 2, CHEV_CENTRE[1])   # its right-hand tip
-DASH_CENTRE, DASH_LEN = (0.015, 0.49), 0.19                    # "_" right of the tip, just above the bottom tip
+DASH_CENTRE, DASH_LEN = (0.09, 0.56), 0.19                     # "_" right of the tip, a little below its level
 TOP_SOFTEN = 0.0                          # (no peak to soften on this rounder dome)
 
 
