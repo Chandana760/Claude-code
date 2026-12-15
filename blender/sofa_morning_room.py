@@ -24,15 +24,16 @@ _g = {"__name__": "__main__", "__file__": os.path.join(HERE, "sofa_room.py")}
 POSE = [
     ("HEAD = Vector((-0.70, 0.62, 0.974))", "HEAD = Vector((-0.68, 0.60, 0.96))"),      # head over the armrest end
     ("TILT = -55 ", "TILT = -70 "),                                                      # body slopes down onto the seat
-    ('sc["head_pose_offset"] = (R(12), 0.0, 0.0)', 'sc["head_pose_offset"] = (R(10), R(38), R(14))'),   # face ~20 deg tilt
-    ("MASCOT = Vector((-0.24, -0.34, 0.47))", "MASCOT = Vector((-0.72, -0.27, 0.4675))"),
+    ('sc["head_pose_offset"] = (R(12), 0.0, 0.0)', 'sc["head_pose_offset"] = (R(6), R(38), R(2))'),   # face ~20 deg tilt
+    ("MASCOT = Vector((-0.24, -0.34, 0.47))", "MASCOT = Vector((-0.72, -0.35, 0.4675))"),
     ("normalized() * 0.008", "normalized() * 0.0"),      # gaze is set after the head tilt (apply_morning)
     # arms under her blanket: lower arm tucked in against her chest, upper arm resting forward and down so only a
     # little of the sleeve shows before it disappears under the blanket (no hands in frame)
     ("""    low_arm = [sleeve_tube([(-0.21, -0.03, 1.05), (-0.24, -0.12, 0.97), (-0.23, -0.19, 0.92)], 0.088, 0.08),
                _ico((-0.23, -0.195, 0.915), 0.082, sub=2),
                sleeve_tube([(-0.235, -0.21, 0.915), (-0.225, -0.26, 0.89), (-0.21, -0.29, 0.875)], 0.074, 0.066)]""",
-     """    low_arm = [sleeve_tube([(-0.21, -0.03, 1.05), (-0.23, 0.04, 0.97)], 0.085, 0.08)]"""),   # tucked back under her
+     """    low_arm = [sleeve_tube([(-0.21, -0.03, 1.05), (-0.25, -0.13, 1.04), (-0.29, -0.15, 1.12),
+                            (-0.33, -0.07, 1.22)], 0.086, 0.07)]"""),   # forward under her chin, hand under the pillow
     ("""    top_arm = [sleeve_tube([(0.22, -0.01, 1.06), (0.26, -0.04, 0.96), (0.27, -0.06, 0.87),
                             (0.26, -0.08, 0.80)], 0.086, 0.07)]""",
      """    top_arm = [sleeve_tube([(0.22, -0.01, 1.06), (0.17, -0.10, 0.96), (0.06, -0.20, 0.88),
@@ -48,8 +49,8 @@ MASCOT, HEAD = _g["MASCOT"], _g["HEAD"]
 R = math.radians
 
 TABLE_DX = -0.40                        # coffee table slides left so the mascots sit right below her (reference)
-CLAUDE = Vector((-0.72, -0.27, 0.4675))   # Claude below-left of her face (reference)
-CODEX = Vector((-0.26, -0.27, 0.4675))    # Codex below her shoulder, a clear gap between them (reference)
+CLAUDE = Vector((-0.72, -0.35, 0.4675))   # Claude below-left of her face (reference)
+CODEX = Vector((-0.26, -0.35, 0.4675))    # Codex below her shoulder, a clear gap between them (reference)
 PILLOW_TILT = 28                        # her cream pillow, plumped, lying across the armrest and the seat corner
 MID_MASCOTS = (CLAUDE + CODEX) / 2 + Vector((0, 0, 0.10))   # where she looks
 SUN_TO = Vector((-0.80, 1.35, 1.20))                       # window patch on the back wall behind her
@@ -246,8 +247,8 @@ def puffy_duvet(room, root):
     P = lambda z: root.matrix_world @ Vector((0, 0, z))
     y0 = root.matrix_world.translation.y
     hand = root.matrix_world @ Vector((-0.06, -0.26, 0.80))
-    els = [(P(0.80) + Vector((0.02, -0.02, -0.02)), (0.22, 0.27, 0.23)),      # over her chest, below the shoulder
-           (hand + Vector((0.04, -0.02, 0.00)), (0.18, 0.15, 0.15)),         # over her forearm and hand
+    els = [(P(0.84) + Vector((0.02, -0.04, -0.01)), (0.24, 0.30, 0.25)),      # over her chest, below the shoulder
+           (hand + Vector((0.00, -0.03, 0.03)), (0.22, 0.18, 0.18)),         # over her forearm and hand
            (Vector((P(0.50).x + 0.08, y0 - 0.02, S + 0.30)), (0.33, 0.31, 0.27)),  # hip: the big round roll
            (Vector((0.50, y0 - 0.08, S + 0.21)), (0.34, 0.31, 0.20)),        # thighs and knees
            (Vector((0.86, y0 - 0.04, S + 0.15)), (0.22, 0.28, 0.15)),        # feet
@@ -290,7 +291,7 @@ def rest_on_pillow(sc, room):
     bpy.data.objects.remove(old, do_unlink=True)
     th = R(PILLOW_TILT)
     ax, nz = Vector((math.cos(th), 0, -math.sin(th))), Vector((math.sin(th), 0, math.cos(th)))
-    PR = (0.27, 0.24, 0.09)                                    # neat flat cushion half-sizes (reference)
+    PR = (0.28, 0.25, 0.105)                                    # neat flat cushion half-sizes (reference)
     pc = Vector((-0.88, HEAD.y + 0.08, 0.68)) + nz * (PR[2] * 0.80)   # straddles the armrest's inner top edge
     pmat = _mat("M_Pillow_Cushion", hx("#F4EDE0"), rough=0.8)        # bright cream cushion (reference)
     _mesh("Pillow_Cream", [_cushion(pc, PR, PILLOW_TILT)], pmat, room, smooth=True)
@@ -300,7 +301,7 @@ def rest_on_pillow(sc, room):
     hw = [hm.matrix_world @ v.co for v in hm.data.vertices]
     over = [w for w in hw if abs((w - pc).dot(ax)) < PR[0] * 0.8 and abs(w.y - pc.y) < PR[1] * 0.8]
     d = min(nz.dot(w - top) for w in over) if over else 0.0
-    root.location += nz * (-0.02 - d)                         # head sinks 2 cm into the pillow
+    root.location += nz * (-0.04 - d)                         # head sinks 4 cm into the soft pillow
     bpy.context.view_layer.update()
     print("Pillow:", tuple(round(x, 3) for x in pc), "head moved", round(-0.02 - d, 3), "verts over pillow", len(over))
     # hair on the pillow side lies on the pillow surface instead of disappearing into it
@@ -496,9 +497,9 @@ def apply_morning():
     rh = Euler((head.rotation_euler.x + 0.07 + po[0], head.rotation_euler.y + 0.06 + po[1],
                 head.rotation_euler.z - 0.12 + po[2])).to_matrix().to_4x4()
     head_world = hroot.matrix_world @ head.matrix_local.to_translation()
-    look = (MID_MASCOTS - head_world)
+    look = (CLAUDE + Vector((0, 0, 0.10)) - head_world)     # she talks to Claude (reference)
     local = (hroot.matrix_world.to_3x3() @ rh.to_3x3()).inverted() @ look
-    g = Vector((local.x, 0, local.z)).normalized() * 0.014
+    g = Vector((local.x, 0, local.z)).normalized() * 0.016
     print("GAZE local", tuple(round(c, 3) for c in local), "g", tuple(round(c, 4) for c in g),
           "head", tuple(round(c, 3) for c in head_world))
     for v in bpy.data.objects["Human_Pupils"].data.vertices:
@@ -513,7 +514,7 @@ def apply_morning():
     o = bpy.data.objects.get("CoffeeTable")
     tmat = o.data.materials[0]
     bpy.data.objects.remove(o, do_unlink=True)
-    TW, TD, TCX, TCY, DZ = 1.46, 0.62, TABLE_DX, -0.29, 0.0   # a little higher and nearer the sofa: mascots at her eye line
+    TW, TD, TCX, TCY, DZ, DY = 1.46, 0.62, TABLE_DX, -0.37, 0.0, -0.08   # a little higher and nearer the sofa: mascots at her eye line
     _mesh("CoffeeTable", [_box((TCX, TCY, 0.445 + DZ), (TW, TD, 0.045), bevel=0.008)]
           + [_box((TCX + sx * (TW / 2 - 0.06), TCY + sy * (TD / 2 - 0.06), (0.425 + DZ) / 2), (0.05, 0.05, 0.425 + DZ))
              for sx in (-1, 1) for sy in (-1, 1)], tmat, room)
@@ -521,6 +522,7 @@ def apply_morning():
         ob = bpy.data.objects.get(n)
         if ob:
             ob.location.z += DZ
+            ob.location.y += DY             # table a little further out from the sofa (reference)
     o = bpy.data.objects.get("Rug")
     if o:
         o.location.x += TABLE_DX
