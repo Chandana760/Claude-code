@@ -62,3 +62,5 @@ VOICES = {"X": "r7RYga8dg1UIIL7P5C7G"}
 CAM_PATH = {22: (130, (-0.40, -3.20, 1.03), (-0.46, 0.40, 0.72), 40)}
 # pauses inside a take, capped like the reference timing (s)
 MAX_GAP = {"default": 0.6, 15: 0.55, 20: 0.45}
+# a touch quicker on these takes to match the reference pacing (atempo, no pitch change)
+TEMPO = {11: 1.15, 15: 1.15}

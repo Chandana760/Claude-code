@@ -31,6 +31,7 @@ STABILITY = getattr(_m, 'STABILITY', {}) if '_m' in dir() else {}
 CAPTIONS = getattr(_m, 'CAPTIONS', {}) if '_m' in dir() else {}   # per-line caption text when the spoken text differs   # per-line: 0.0 = most expressive (v3 Creative)
 MAX_GAP = getattr(_m, 'MAX_GAP', {}) if '_m' in dir() else {}
 LEVEL = getattr(_m, 'LEVEL', {}) if '_m' in dir() else {}   # per-line loudness in dB (e.g. measured from a reference reading)
+TEMPO = getattr(_m, 'TEMPO', {}) if '_m' in dir() else {}   # line -> atempo (<= 1.2)
 TAKES = getattr(_m, 'TAKES', {}) if '_m' in dir() else {}   # line -> existing audio file(s)
 VOICES.update(getattr(_m, 'VOICES', {}) if '_m' in dir() else {})
 CUT_AFTER = getattr(_m, 'CUT_AFTER', {}) if '_m' in dir() else {}   # line -> word the speaker is cut off after   # per-line cap on pauses inside a take (s); key 'default' for all
@@ -61,6 +62,8 @@ t = 0.4; clips = []; lines = []
 for i, (who, text, shot, act, pause, *cut) in enumerate(SCRIPT):
     a = tts(i, who, text)
     stt = f'vo3/{i:02d}_{who}.stt.json'
+    if i in TAKES:                            # a chosen take is trimmed by ITS OWN word timings (never a stale TTS take's)
+        stt = (TAKES[i] + '.stt.json') if isinstance(TAKES[i], str) else ''
     if os.path.exists(stt) and MAX_GAP:       # word timings (ElevenLabs STT): exact trims, tight inner pauses, clean cut-offs
         ws = [w for w in json.load(open(stt))['words'] if w['type'] == 'word']
         cw = CUT_AFTER.get(i)
@@ -78,6 +81,10 @@ for i, (who, text, shot, act, pause, *cut) in enumerate(SCRIPT):
     else:
         nz = np.where(np.abs(a) > 0.012)[0]
         a = a[max(0, nz[0] - 800): nz[-1] + 2000]
+    if TEMPO.get(i, 1.0) != 1.0:              # a touch quicker to match the reference pacing (atempo <= 1.2, no pitch change)
+        a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-',
+                                          '-af', f'atempo={min(1.2, TEMPO[i])}', '-f', 'f32le', '-'],
+                                         input=a.astype(np.float32).tobytes(), capture_output=True).stdout, np.float32)
     a = a * (0.11 / max(1e-6, float(np.sqrt(np.mean(a[np.abs(a) > 0.02] ** 2)))))   # every line at the same loudness
     a = a * (10 ** (LEVEL.get(i, 0.0) / 20))                                          # ...then the line's own level (quiet / grim / bright)
     if cut:                                   # interrupted line: cut it off with a 30 ms fade
