@@ -36,12 +36,12 @@ POSE = [
                             (-0.245, -0.13, 1.27)], 0.086, 0.066)]"""),   # forearm up to her face, hand under her cheek
     ("""    _rebuild("Human_Hands", [_ico((0.255, -0.09, 0.765), 0.044, scale=(1.1, 0.9, 0.85), sub=2),
                              _ico((-0.20, -0.325, 0.865), 0.044, scale=(1.1, 0.9, 0.85), sub=2)])""",
-     """    _rebuild("Human_Hands", [_ico((-0.09, -0.29, 0.77), 0.044, scale=(1.1, 0.9, 0.85), sub=2),
+     """    _rebuild("Human_Hands", [_ico((0.19, -0.15, 0.71), 0.044, scale=(1.1, 0.9, 0.85), sub=2),
                              _ico((-0.225, -0.10, 1.34), 0.055, scale=(0.42, 1.05, 1.3), sub=2)])"""),   # flat palm under her cheek   # forward under her chin, hand under the pillow
     ("""    top_arm = [sleeve_tube([(0.22, -0.01, 1.06), (0.26, -0.04, 0.96), (0.27, -0.06, 0.87),
                             (0.26, -0.08, 0.80)], 0.086, 0.07)]""",
-     """    top_arm = [sleeve_tube([(0.22, -0.01, 1.06), (0.17, -0.10, 0.96), (0.06, -0.20, 0.88),
-                            (-0.06, -0.26, 0.80)], 0.084, 0.07)]"""),      # forward and down in front of her tummy, under the blanket
+     """    top_arm = [sleeve_tube([(0.22, -0.01, 1.06), (0.25, -0.05, 0.96), (0.24, -0.09, 0.86),
+                            (0.20, -0.13, 0.76)], 0.084, 0.07)]"""),      # lying smoothly along her side, hand under the blanket at her hip
 ]
 _src = open(_g["__file__"]).read()
 for _a, _b in POSE:
@@ -279,15 +279,43 @@ def _blanket_mat(xe):
     return m
 
 
+def _hem(room, blanket, root, ze=0.93):
+    """Finish the blanket's top edge: smooth out dents, trim it cleanly across her chest (a plane square to her
+    body) and run a soft rolled hem along the cut, so the edge looks stitched, not torn."""
+    me = blanket.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    for _ in range(6):                                    # soften the creases where the soft shapes join
+        bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    axis = (root.matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized()
+    co = root.matrix_world @ Vector((0, 0, ze))
+    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=axis, clear_outer=True)
+    rim = [v.co.copy() for v in bm.verts if v.is_boundary]
+    bm.to_mesh(me)
+    bm.free()
+    if len(rim) < 6:
+        print("Hem: no rim", len(rim))
+        return
+    ri = root.matrix_world.inverted()
+    rim.sort(key=lambda w: math.atan2((ri @ w).x, -(ri @ w).y))
+    step = max(1, len(rim) // 40)
+    ring = rim[::step]
+    ring = ring + ring[:3]                                # closed loop
+    _mesh("Blanket_Hem", [_g["sleeve_tube"]([tuple(w) for w in ring], 0.034, 0.034)],
+          _mat("M_Blanket_HemLav", hx("#9886BF"), rough=0.9), room, smooth=True)
+    print("Hem: rim", len(rim), "points")
+
+
 def puffy_duvet(room, root):
     """Her lavender blanket as one neat, puffy duvet (reference): a smooth soft mound from just below her
     shoulder over her hip and knees to her feet, rolling down over the seat front; forearms and hands under it."""
     S = _g["SEAT_TOP"]
     P = lambda z: root.matrix_world @ Vector((0, 0, z))
     y0 = root.matrix_world.translation.y
-    hand = root.matrix_world @ Vector((-0.06, -0.26, 0.80))
+    hand = root.matrix_world @ Vector((0.19, -0.15, 0.71))
     els = [(P(0.82) + Vector((0.02, -0.04, -0.01)), (0.24, 0.30, 0.24)),      # up to her chest, shoulder out (reference)
-           (hand + Vector((0.00, -0.03, 0.03)), (0.22, 0.18, 0.18)),         # over her forearm and hand
+           (hand + Vector((0.00, -0.03, 0.00)), (0.18, 0.18, 0.16)),         # over her forearm and hand
            (Vector((P(0.50).x + 0.10, y0 - 0.02, S + 0.27)), (0.40, 0.31, 0.22)),  # hip: a long soft roll
            (Vector((0.52, y0 - 0.08, S + 0.19)), (0.40, 0.31, 0.17)),        # thighs and knees
            (Vector((0.86, y0 - 0.04, S + 0.15)), (0.22, 0.28, 0.15)),        # feet
@@ -323,6 +351,7 @@ def puffy_duvet(room, root):
     ct = bpy.data.textures.new("Duvet_Lumps", "CLOUDS")
     ct.noise_scale = 0.3
     # (no lumpy displacement: it pitted the surface with dark specks that read as tears)
+    _hem(room, ob, root)
     # cosy knit blanket look: lavender ribs with a cream border stripe just inside its top edge
     xe = min(v.co.x for v in me.vertices)
     me.materials.clear()
