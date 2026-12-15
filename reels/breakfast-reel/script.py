@@ -7,7 +7,7 @@ SCRIPT = [
   ('M', "What should I eat for breakfast?", 'wide', 'thinking', 0.2),
   ('C', "[politely] Happy to help! Are we looking for something healthy, filling, quick, or—", 'claude', 'excited', 0.35),
   ('X', "Pancakes.", 'codex', 'flat', 0.0),
-  ('C', "[mildly] I'm not finished asking.", 'claude', 'flat', 0.35),   # eyes stay normal (reference)
+  ('C', "[annoyed, slightly offended] I'm not finished asking.", 'claude', 'flat', 0.35),   # eyes stay normal (reference)
   ('X', "[deadpan, unbothered] I am.", 'codex', 'flat', 0.3),
   ('C', "[earnest] On a scale of one to ten, how do you feel about pancakes?", 'claude', 'tilt', 0.45),
   ('M', "[hesitant, sleepy, half asleep] ...Six?", 'maya', 'thinking', 0.4),
@@ -47,14 +47,14 @@ CAMS = {
     # Codex close-up at table height, her blanket soft behind (reference)
     "codex":  ("Cam_CodexCU", (-0.28, -1.35, 0.53), (-0.27, 0.30, 0.66), 50, 2.8, "Codex_FocusTarget"),     # further back, as the reference
     # her close-up from the table: face on the pillow filling the frame
-    "maya":   ("Cam_MayaCU", (-0.47, -0.50, 0.64), (-0.68, 0.60, 0.78), 38, 2.0, "Human_FocusTarget"),   # whole head with wall above (reference)   # her head now lies lower, on the seat-corner pillow
+    "maya":   ("Cam_MayaCU", (-0.47, -0.48, 0.55), (-0.68, 0.60, 0.97), 40, 2.0, "Human_FocusTarget"),   # whole head with wall above (reference)   # her head now lies lower, on the seat-corner pillow
     # tighter close-up
     "maya2":  ("Cam_MayaCU2", (-0.54, -0.18, 0.76), (-0.68, 0.60, 0.83), 42, 2.0, "Human_FocusTarget"),
 }
 EXPOSURE = -0.9
 
 # reference line readings re-voiced in Maya's / Claude's voices (speech-to-speech) where the words match the reference
-REF_TAKES = {0: "vo/M_sts_00eat.mp3", 3: "vo/C_tts_03b.mp3", 6: "vo/M_tts_06c.mp3", 15: "vo/M_sts_15u.mp3", 14: "vo/C_sts_14.mp3", 19: "vo/M_sts_19.mp3", 21: "vo/M_sts_21.mp3"}
+REF_TAKES = {0: "vo/M_sts_00eat.mp3", 3: "vo/C_tts_03c.mp3", 6: "vo/M_tts_06c.mp3", 15: "vo/M_sts_15u.mp3", 14: "vo/C_sts_14.mp3", 19: "vo/M_sts_19.mp3", 21: "vo/M_sts_21.mp3"}
 TAKES = {**CODEX_TAKES, **REF_TAKES}
 CAPTIONS = {8: "I'd like them on a plate!", 6: "Six?", 13: "Guilt?",
             15: "Enough! I make decisions for everyone all day. I can't decide this."}   # read calm like the reference     # read dry like the reference; caption keeps the script's words
@@ -64,6 +64,6 @@ CAM_PATH = {22: (130, (-0.40, -3.20, 1.03), (-0.46, 0.40, 0.72), 40)}
 # pauses inside a take, capped like the reference timing (s)
 MAX_GAP = {"default": 0.6, 20: 0.45}
 # a touch quicker on these takes to match the reference pacing (atempo, no pitch change)
-TEMPO = {3: 1.2, 11: 1.15, 15: 1.12}
+TEMPO = {3: 1.1, 11: 1.15, 15: 1.12}
 # her close-up is rolled so her face sits near level, as in the reference (degrees)
-CAM_ROLL = {"maya": 26}
+CAM_ROLL = {"maya": 10}   # her head still tilts ~17 deg like the reference

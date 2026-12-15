@@ -46,6 +46,6 @@ Captions sit inside the Instagram grid at the same height in every shot, clear o
 ## Update (matched to the reference again)
 - Claude / Codex close-ups: camera near table height, further back (lens 50, f2.8): mascot standing on the table at centre, her face large and readable behind (reference).
 - Codex turned 15 degrees toward her (reference).
-- Maya close-up: whole head with wall above (lens 38), camera rolled 26 degrees so her face sits level (reference).
+- Maya close-up: camera low, looking slightly up; face in the lower middle with wall above (lens 40), rolled 10 degrees so her head keeps the reference's gentle tilt.
 - Claude's eyes: normal on "I'm not finished asking", small squares on "But I had a list ready" (reference).
-- Captions: y 300 on the wides, y 255 on the mascot close-ups (above her face), y 1440 on her close-ups (over her sleeve); all inside the IG 3:4 grid.
+- Captions: top band everywhere like the reference (y 300 on the wides, y 255 on all close-ups), inside the IG 3:4 grid, never on a face.
