@@ -55,7 +55,7 @@ R = math.radians
 TABLE_DX = -0.40                        # coffee table slides left so the mascots sit right below her (reference)
 CLAUDE = Vector((-0.72, -0.35, 0.4675))   # Claude below-left of her face (reference)
 CODEX = Vector((-0.26, -0.35, 0.4675))    # Codex below her shoulder, a clear gap between them (reference)
-PILLOW_TILT = 28                        # her cream pillow, plumped, lying across the armrest and the seat corner
+PILLOW_TILT = 20                        # her cream pillow, plumped, lying across the armrest and the seat corner
 MID_MASCOTS = (CLAUDE + CODEX) / 2 + Vector((0, 0, 0.10))   # where she looks
 SUN_TO = Vector((-0.80, 1.35, 1.20))                       # window patch on the back wall behind her
 SUN_FROM = SUN_TO - 2.0 * Vector((1.4, 1.35, -0.30))      # low morning sun through the left-wall window
@@ -316,8 +316,8 @@ def puffy_duvet(room, root):
     hand = root.matrix_world @ Vector((0.19, -0.15, 0.71))
     els = [(P(0.86) + Vector((0.02, -0.04, -0.01)), (0.27, 0.31, 0.25)),      # up over her chest to the upper arm (user mark)
            (hand + Vector((0.00, -0.03, 0.00)), (0.18, 0.18, 0.16)),         # over her forearm and hand
-           (Vector((P(0.50).x + 0.10, y0 - 0.02, S + 0.27)), (0.40, 0.31, 0.22)),  # hip: a long soft roll
-           (Vector((0.52, y0 - 0.08, S + 0.19)), (0.40, 0.31, 0.17)),        # thighs and knees
+           (Vector((P(0.50).x + 0.10, y0 - 0.02, S + 0.22)), (0.40, 0.31, 0.20)),  # hip: a long soft roll
+           (Vector((0.52, y0 - 0.08, S + 0.16)), (0.40, 0.31, 0.15)),        # thighs and knees
            (Vector((0.86, y0 - 0.04, S + 0.15)), (0.22, 0.28, 0.15)),        # feet
            (Vector((0.28, y0 - 0.30, S + 0.07)), (0.58, 0.12, 0.10)),        # front rolling over the seat
            # resting on the seat all the way along: no air under her (she lies ON the sofa)
@@ -379,8 +379,8 @@ def rest_on_pillow(sc, room):
     bpy.data.objects.remove(old, do_unlink=True)
     th = R(PILLOW_TILT)
     ax, nz = Vector((math.cos(th), 0, -math.sin(th))), Vector((math.sin(th), 0, math.cos(th)))
-    PR = (0.28, 0.25, 0.105)                                    # neat flat cushion half-sizes (reference)
-    pc = Vector((-0.88, HEAD.y + 0.08, 0.68)) + nz * (PR[2] * 0.80)   # straddles the armrest's inner top edge
+    PR = (0.36, 0.25, 0.105)                                    # long flat cushion: reaches the seat under her elbow
+    pc = Vector((-0.88, HEAD.y + 0.08, 0.68)) + nz * (PR[2] * 0.80) + ax * 0.12 + Vector((0, 0, -0.09))   # lower, in the seat corner: she lies ON the seat   # straddles the armrest's inner top edge
     pmat = _mat("M_Pillow_Cushion", hx("#F4EDE0"), rough=0.8)        # bright cream cushion (reference)
     _mesh("Pillow_Cream", [_cushion(pc, PR, PILLOW_TILT)], pmat, room, smooth=True)
     top = pc + nz * PR[2]
