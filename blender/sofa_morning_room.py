@@ -279,7 +279,7 @@ def _blanket_mat(xe):
     return m
 
 
-def _hem(room, blanket, root, ze=0.93):
+def _hem(room, blanket, root, ze=1.00):
     """Finish the blanket's top edge: smooth out dents, trim it cleanly across her chest (a plane square to her
     body) and run a soft rolled hem along the cut, so the edge looks stitched, not torn."""
     me = blanket.data
@@ -314,7 +314,7 @@ def puffy_duvet(room, root):
     P = lambda z: root.matrix_world @ Vector((0, 0, z))
     y0 = root.matrix_world.translation.y
     hand = root.matrix_world @ Vector((0.19, -0.15, 0.71))
-    els = [(P(0.82) + Vector((0.02, -0.04, -0.01)), (0.24, 0.30, 0.24)),      # up to her chest, shoulder out (reference)
+    els = [(P(0.86) + Vector((0.02, -0.04, -0.01)), (0.27, 0.31, 0.25)),      # up over her chest to the upper arm (user mark)
            (hand + Vector((0.00, -0.03, 0.00)), (0.18, 0.18, 0.16)),         # over her forearm and hand
            (Vector((P(0.50).x + 0.10, y0 - 0.02, S + 0.27)), (0.40, 0.31, 0.22)),  # hip: a long soft roll
            (Vector((0.52, y0 - 0.08, S + 0.19)), (0.40, 0.31, 0.17)),        # thighs and knees

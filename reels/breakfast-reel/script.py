@@ -15,7 +15,7 @@ SCRIPT = [
   ('M', "[exasperated] I'd like them on a plate!", 'maya', 'surprised', 0.35),
   ('X', "She's getting hungrier.", 'codex', 'flat', 0.4),
   ('C', "[defensive] I'm just trying to be helpful.", 'claude', 'look-away', 0.35),
-  ('X', "You've asked three questions about one pancake.", 'wide', 'flat', 0.35),
+  ('X', "You've asked three questions just to choose pancakes?", 'wide', 'flat', 0.35),
   ('C', "[curious] Are we optimizing for taste, health, or guilt?", 'claude', 'tilt', 0.45),
   ('M', "[confused] Guilt?", 'maya', 'surprised', 0.35),
   ('C', "[matter-of-fact] It's a common breakfast outcome.", 'claude', 'tilt', 0.35),
@@ -26,11 +26,11 @@ SCRIPT = [
   ('M', "[flatly] Email it to me.", 'maya', 'flat', 0.35),
   ('C', "[excited] Really? You want to see it?", 'claude', 'excited', 0.35),
   ('M', "[deadpan] No.", 'maya', 'flat', 0.45),
-  ('X', "See? I told you four questions ago.", 'wide_end', 'flat', 0.5),
+  ('X', "See? I told you four questions ago.", 'wide', 'flat', 0.5),
 ]
 # Codex takes chosen earlier (voice_design/CHOSEN.md), by line index
 CODEX_TAKES = {2: "vo/X_46dd77e35fdd.mp3", 4: "vo/X_sts_d2b100d9cbe2.mp3", 9: "vo/X_sts_b2c5906130eb.mp3",
-               11: "vo/X_splice_onepancake.wav", 16: ["vo/X_sts_f77a9961aea4.mp3", "vo/X_c3f257eebbee.mp3"],
+               11: "vo/X_5c0c802a5c5d.mp3", 16: ["vo/X_sts_f77a9961aea4.mp3", "vo/X_c3f257eebbee.mp3"],
                22: "vo/X_sts_4469003f376c.mp3"}
 
 # Cameras: {shot: (camera, location, target, lens, f-stop, focus object or point)}
@@ -52,3 +52,8 @@ CAMS = {
     "maya2":  ("Cam_MayaCU2", (-0.54, -0.18, 0.76), (-0.68, 0.60, 0.83), 42, 2.0, "Human_FocusTarget"),
 }
 EXPOSURE = -0.9
+
+TAKES = CODEX_TAKES
+VOICES = {"X": "r7RYga8dg1UIIL7P5C7G"}
+# ending (reference): the wide slowly pulls back over the last line, ending on the wide_end framing
+CAM_PATH = {22: (130, (-0.40, -3.20, 1.03), (-0.46, 0.40, 0.72), 40)}

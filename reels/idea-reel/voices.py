@@ -31,6 +31,8 @@ STABILITY = getattr(_m, 'STABILITY', {}) if '_m' in dir() else {}
 CAPTIONS = getattr(_m, 'CAPTIONS', {}) if '_m' in dir() else {}   # per-line caption text when the spoken text differs   # per-line: 0.0 = most expressive (v3 Creative)
 MAX_GAP = getattr(_m, 'MAX_GAP', {}) if '_m' in dir() else {}
 LEVEL = getattr(_m, 'LEVEL', {}) if '_m' in dir() else {}   # per-line loudness in dB (e.g. measured from a reference reading)
+TAKES = getattr(_m, 'TAKES', {}) if '_m' in dir() else {}   # line -> existing audio file(s)
+VOICES.update(getattr(_m, 'VOICES', {}) if '_m' in dir() else {})
 CUT_AFTER = getattr(_m, 'CUT_AFTER', {}) if '_m' in dir() else {}   # line -> word the speaker is cut off after   # per-line cap on pauses inside a take (s); key 'default' for all
 
 CAPTION = lambda t: re.sub(r'\s+', ' ', re.sub(r'\[[^\]]*\]', '', t)).strip()
@@ -38,6 +40,14 @@ SR = 44100
 os.makedirs('vo3', exist_ok=True)
 
 def tts(i, who, text):
+    if i in TAKES:                            # a take already chosen for this line (e.g. Codex): no new generation
+        fs = TAKES[i] if isinstance(TAKES[i], list) else [TAKES[i]]
+        parts = []
+        for f in fs:
+            raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout
+            x = np.frombuffer(raw, np.float32); nz = np.where(np.abs(x) > 0.012)[0]
+            parts += [x[max(0, nz[0] - 800): nz[-1] + 2000], np.zeros(int(0.3 * SR), np.float32)]
+        return np.concatenate(parts[:-1])
     path = f'vo3/{i:02d}_{who}.mp3'
     if not os.path.exists(path):
         body = json.dumps({'text': text, 'model_id': 'eleven_v3', 'voice_settings': {'stability': STABILITY.get(i, 0.5)}}).encode()

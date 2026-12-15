@@ -489,7 +489,7 @@ def style_for_episode():
         import importlib.util
         spec = importlib.util.spec_from_file_location("ep_cams", sp)
         mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
-        cams.update(getattr(mod, "CAMS", {}))
+        cams.update({k: v for k, v in getattr(mod, "CAMS", {}).items() if len(v) == 4})   # 6-tuples: built later
         sky = bpy.data.materials.get("M_TwilightSky")
         stops = getattr(mod, "SKY_STOPS", None)     # (position, (r, g, b)) bottom -> top
         if sky and stops:
@@ -1008,6 +1008,7 @@ def animate():
 
 
     vis = analyze_voice()
+    xroot = bpy.data.objects.get("Codex_Root")        # Codex (sets that have him): talks with glow + tiny hops
     no_voice = {k: not any(v[0] for v in vis[k].values()) for k in ("M", "C")}   # placeholder audio: use line envelopes
     pose_off = tuple(bpy.context.scene.get("head_pose_offset", (0.0, 0.0, 0.0)))   # set-specific resting pose
     lid_base = float(bpy.context.scene.get("lid_base", 0.0))                       # tired: lids rest lower
@@ -1335,9 +1336,25 @@ def animate():
             sq_key.value = clamp((1 - eye_z) / max(1e-6, 1 - float(bpy.context.scene.get("squint_z", 0.30))))
             sq_key.keyframe_insert("value", frame=f)
 
+        # ---------------- Codex mascot ----------------
+        if xroot is not None:
+            xl = speaking(t, "X")
+            xe = vis.get("X", {}).get(f, (0.0, 0.0, 0.0))[0] if xl else 0.0
+            xs = 0.03 * math.sin(t * 1.9 + 1.3)          # idle breathing, out of step with Claude
+            xh = 0.0
+            if xl:
+                s0 = t - xl["t"]
+                xh = 0.14 * bump(s0, 0.03, 0.30)          # one small dry hop as he starts
+                xs += 0.14 * bump(s0, 0.0, 0.05) + 0.14 * bump(s0, 0.30, 0.42) - 0.08 * xe
+            xroot["hop"], xroot["squash"], xroot["tilt"] = clamp(xh), clamp(xs, -1, 1), 0.0
+            xroot["glow"] = 1.0 + 0.7 * xe                 # ">_" brightens with his voice
+            xroot["cursor"] = 1.0 if (xl or (t % 1.0) < 0.55) else 0.0   # "_" blinks while idle, solid while talking
+            for p in ("hop", "squash", "tilt", "glow", "cursor"):
+                xroot.keyframe_insert(f'["{p}"]', frame=f)
+
     # Lip sync / acting curves: linear between per-frame keys
     for ob in (bpy.data.objects["Human_Mouth"].data.shape_keys, bpy.data.objects["Human_Eyelids"].data.shape_keys,
-               brows, head, root, eyes):
+               brows, head, root, eyes) + ((xroot,) if xroot is not None else ()):
         ad = ob.animation_data
         if ad and ad.action:
             for fc in all_fcurves(ad.action):
