@@ -12,21 +12,21 @@ SCRIPT = [
   ('C', "[cheerful] On a scale of one to ten, how do you feel about pancakes?", 'claude', 'tilt', 0.45),
   ('M', "[unsure] Six?", 'maya', 'thinking', 0.4),
   ('C', "[helpful] Would you like your pancake options as a list or a table?", 'claude', 'bounce', 0.4),
-  ('M', "[exasperated] I'd like them on a plate!", 'maya2', 'surprised', 0.35),
+  ('M', "[exasperated] I'd like them on a plate!", 'maya', 'surprised', 0.35),
   ('X', "She's getting hungrier.", 'codex', 'flat', 0.4),
   ('C', "[defensive] I'm just trying to be helpful.", 'claude', 'look-away', 0.35),
-  ('X', "You've asked three questions about one pancake.", 'wide2', 'flat', 0.35),
+  ('X', "You've asked three questions about one pancake.", 'wide', 'flat', 0.35),
   ('C', "[curious] Are we optimizing for taste, health, or guilt?", 'claude', 'tilt', 0.45),
   ('M', "[confused] Guilt?", 'maya', 'surprised', 0.35),
   ('C', "[matter-of-fact] It's a common breakfast outcome.", 'claude', 'tilt', 0.35),
-  ('M', "[frustrated] Enough! I make decisions for everyone all day. I can't decide this.", 'maya2', 'worried', 0.45),
+  ('M', "[frustrated] Enough! I make decisions for everyone all day. I can't decide this.", 'maya', 'worried', 0.45),
   ('X', "Then don't. Heat the pan, mix, pour, and flip. Done.", 'codex', 'flat', 0.4),
-  ('M', "[relieved] Fine. Pancakes, it is.", 'maya2', 'flat', 0.45),
+  ('M', "[relieved] Fine. Pancakes, it is.", 'maya', 'flat', 0.45),
   ('C', "[disappointed] But I had a list ready.", 'claude', 'look-away', 0.4),
-  ('M', "[flatly] Email it to me.", 'maya2', 'flat', 0.35),
+  ('M', "[flatly] Email it to me.", 'maya', 'flat', 0.35),
   ('C', "[excited] Really? You want to see it?", 'claude', 'excited', 0.35),
-  ('M', "[deadpan] No.", 'maya2', 'flat', 0.45),
-  ('X', "See? I told you four questions ago.", 'wide', 'flat', 0.5),
+  ('M', "[deadpan] No.", 'maya', 'flat', 0.45),
+  ('X', "See? I told you four questions ago.", 'wide_end', 'flat', 0.5),
 ]
 # Codex takes chosen earlier (voice_design/CHOSEN.md), by line index
 CODEX_TAKES = {2: "vo/X_46dd77e35fdd.mp3", 4: "vo/X_sts_d2b100d9cbe2.mp3", 9: "vo/X_sts_b2c5906130eb.mp3",
@@ -38,7 +38,9 @@ CAMS = {
     # reference wide: front-on, a little above the table, looking slightly down - whole table with its legs,
     # her lying on the pillow behind, Claude and Codex standing on the table facing her side, lamp at the left
     "wide":   ("Cam_MorningWide", (-0.52, -2.80, 1.00), (-0.52, 0.40, 0.72), 40, 5.6, (-0.62, -0.10, 0.65)),
-    # closer wide (her + both mascots), for Codex's punchline
+    # ending (reference): the wide slowly pulls back; this is where the move ends
+    "wide_end": ("Cam_MorningWideEnd", (-0.40, -3.20, 1.03), (-0.46, 0.40, 0.72), 40, 5.6, (-0.62, -0.10, 0.65)),
+    # closer wide (her + both mascots), spare
     "wide2":  ("Cam_MorningWide2", (-0.50, -1.75, 0.84), (-0.50, 0.40, 0.76), 38, 4.0, (-0.62, -0.05, 0.65)),
     # Claude close-up at table height, her face big and soft behind him (reference)
     "claude": ("Cam_ClaudeCU", (-0.84, -1.20, 0.60), (-0.66, 0.30, 0.82), 52, 1.8, "Mascot_FocusTarget"),

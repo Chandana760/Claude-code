@@ -260,7 +260,7 @@ def _blanket_mat(xe):
         mu = nt.nodes.new("ShaderNodeMath"); mu.operation = "MULTIPLY"
         nt.links.new(lo.outputs[0], mu.inputs[0]); nt.links.new(hi.outputs[0], mu.inputs[1])
         return mu
-    b1, b2 = band(0.07, 0.10), band(0.13, 0.145)
+    b1, b2 = band(9.0, 9.1), band(9.2, 9.3)          # plain lavender (no stripes), like the reference
     add = nt.nodes.new("ShaderNodeMath"); add.operation = "ADD"
     nt.links.new(b1.outputs[0], add.inputs[0]); nt.links.new(b2.outputs[0], add.inputs[1])
     mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"
@@ -286,8 +286,7 @@ def puffy_duvet(room, root):
     P = lambda z: root.matrix_world @ Vector((0, 0, z))
     y0 = root.matrix_world.translation.y
     hand = root.matrix_world @ Vector((-0.06, -0.26, 0.80))
-    els = [(P(0.84) + Vector((0.02, -0.04, -0.01)), (0.24, 0.30, 0.25)),      # over her chest
-           (root.matrix_world @ Vector((0.17, 0.02, 1.01)), (0.17, 0.25, 0.17)),   # up over her shoulder
+    els = [(P(0.82) + Vector((0.02, -0.04, -0.01)), (0.24, 0.30, 0.24)),      # up to her chest, shoulder out (reference)
            (hand + Vector((0.00, -0.03, 0.03)), (0.22, 0.18, 0.18)),         # over her forearm and hand
            (Vector((P(0.50).x + 0.10, y0 - 0.02, S + 0.27)), (0.40, 0.31, 0.22)),  # hip: a long soft roll
            (Vector((0.52, y0 - 0.08, S + 0.19)), (0.40, 0.31, 0.17)),        # thighs and knees
@@ -555,9 +554,9 @@ def apply_morning():
     rh = Euler((head.rotation_euler.x + 0.07 + po[0], head.rotation_euler.y + 0.06 + po[1],
                 head.rotation_euler.z - 0.12 + po[2])).to_matrix().to_4x4()
     head_world = hroot.matrix_world @ head.matrix_local.to_translation()
-    look = (CLAUDE + Vector((0, 0, 0.10)) - head_world)     # she talks to Claude (reference)
+    look = (MID_MASCOTS - head_world)
     local = (hroot.matrix_world.to_3x3() @ rh.to_3x3()).inverted() @ look
-    g = Vector((local.x, 0, local.z)).normalized() * 0.016
+    g = Vector((local.x, 0, local.z)).normalized() * 0.008     # small: dot pupils stay on the eye
     print("GAZE local", tuple(round(c, 3) for c in local), "g", tuple(round(c, 4) for c in g),
           "head", tuple(round(c, 3) for c in head_world))
     for v in bpy.data.objects["Human_Pupils"].data.vertices:
