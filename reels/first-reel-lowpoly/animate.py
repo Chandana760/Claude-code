@@ -1348,7 +1348,7 @@ def animate():
                 xs += 0.14 * bump(s0, 0.0, 0.05) + 0.14 * bump(s0, 0.30, 0.42) - 0.08 * xe
             xroot["hop"], xroot["squash"], xroot["tilt"] = clamp(xh), clamp(xs, -1, 1), 0.0
             xroot["glow"] = 1.0 + 0.7 * xe                 # ">_" brightens with his voice
-            xroot["cursor"] = 1.0 if (xl or (t % 1.0) < 0.55) else 0.0   # "_" blinks while idle, solid while talking
+            xroot["cursor"] = 1.0                          # ">_" always complete (his look never changes)
             for p in ("hop", "squash", "tilt", "glow", "cursor"):
                 xroot.keyframe_insert(f'["{p}"]', frame=f)
 

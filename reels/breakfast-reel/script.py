@@ -4,27 +4,27 @@ Cast: Maya (M), Claude (C), Codex (X). Shot pattern, angles and pacing follow th
 who, text with ElevenLabs v3 tags, shot, acting, pause before (s)."""
 
 SCRIPT = [
-  ('M', "[sleepy, thinking] What should I eat for breakfast?", 'wide', 'thinking', 0.2),
-  ('C', "[eager, upbeat] Happy to help! Are we looking for something healthy, filling, quick, or—", 'claude', 'excited', 0.35),
+  ('M', "[sleepy, slow] What should I eat for breakfast?", 'wide', 'thinking', 0.2),
+  ('C', "[politely] Happy to help! Are we looking for something healthy, filling, quick, or—", 'claude', 'excited', 0.35),
   ('X', "Pancakes.", 'codex', 'flat', 0.0),
-  ('C', "[slightly offended] I'm not finished asking.", 'claude', 'squint', 0.35),
+  ('C', "[mildly] I'm not finished asking.", 'claude', 'squint', 0.35),
   ('X', "I am.", 'codex', 'flat', 0.3),
-  ('C', "[cheerful] On a scale of one to ten, how do you feel about pancakes?", 'claude', 'tilt', 0.45),
-  ('M', "[unsure] Six?", 'maya', 'thinking', 0.4),
-  ('C', "[helpful] Would you like your pancake options as a list or a table?", 'claude', 'bounce', 0.4),
-  ('M', "[exasperated] I'd like them on a plate!", 'maya', 'surprised', 0.35),
+  ('C', "[earnest] On a scale of one to ten, how do you feel about pancakes?", 'claude', 'tilt', 0.45),
+  ('M', "[unsure, sleepy] Six?", 'maya', 'thinking', 0.4),
+  ('C', "[calm, helpful] Would you like your pancake options as a list or a table?", 'claude', 'bounce', 0.4),
+  ('M', "[tired, dry] I'd like them on a plate.", 'maya', 'surprised', 0.35),
   ('X', "She's getting hungrier.", 'codex', 'flat', 0.4),
-  ('C', "[defensive] I'm just trying to be helpful.", 'claude', 'look-away', 0.35),
+  ('C', "[calmly] I'm just trying to be helpful.", 'claude', 'look-away', 0.35),
   ('X', "You've asked three questions just to choose pancakes?", 'wide', 'flat', 0.35),
   ('C', "[curious] Are we optimizing for taste, health, or guilt?", 'claude', 'tilt', 0.45),
-  ('M', "[confused] Guilt?", 'maya', 'surprised', 0.35),
+  ('M', "[quietly, confused] Guilt?", 'maya', 'surprised', 0.35),
   ('C', "[matter-of-fact] It's a common breakfast outcome.", 'claude', 'tilt', 0.35),
-  ('M', "[frustrated] Enough! I make decisions for everyone all day. I can't decide this.", 'maya', 'worried', 0.45),
+  ('M', "[tired, firm] Enough! I make decisions for everyone all day. I can't decide this.", 'maya', 'worried', 0.45),
   ('X', "Then don't. Heat the pan, mix, pour, and flip. Done.", 'codex', 'flat', 0.4),
-  ('M', "[relieved] Fine. Pancakes, it is.", 'maya', 'flat', 0.45),
-  ('C', "[disappointed] But I had a list ready.", 'claude', 'look-away', 0.4),
+  ('M', "[resigned] Fine. Pancakes, it is.", 'maya', 'flat', 0.45),
+  ('C', "[a little disappointed] But I had a list ready.", 'claude', 'look-away', 0.4),
   ('M', "[flatly] Email it to me.", 'maya', 'flat', 0.35),
-  ('C', "[excited] Really? You want to see it?", 'claude', 'excited', 0.35),
+  ('C', "[hopeful] Really? You want to see it?", 'claude', 'excited', 0.35),
   ('M', "[deadpan] No.", 'maya', 'flat', 0.45),
   ('X', "See? I told you four questions ago.", 'wide', 'flat', 0.5),
 ]
@@ -37,7 +37,7 @@ CODEX_TAKES = {2: "vo/X_46dd77e35fdd.mp3", 4: "vo/X_sts_d2b100d9cbe2.mp3", 9: "v
 CAMS = {
     # reference wide: front-on, a little above the table, looking slightly down - whole table with its legs,
     # her lying on the pillow behind, Claude and Codex standing on the table facing her side, lamp at the left
-    "wide":   ("Cam_MorningWide", (-0.52, -2.80, 1.00), (-0.52, 0.40, 0.72), 40, 5.6, (-0.62, -0.10, 0.65)),
+    "wide":   ("Cam_MorningWide", (-0.52, -2.35, 0.96), (-0.52, 0.40, 0.70), 40, 5.6, (-0.62, -0.10, 0.65)),   # tighter, as the reference
     # ending (reference): the wide slowly pulls back; this is where the move ends
     "wide_end": ("Cam_MorningWideEnd", (-0.40, -3.20, 1.03), (-0.46, 0.40, 0.72), 40, 5.6, (-0.62, -0.10, 0.65)),
     # closer wide (her + both mascots), spare
@@ -53,7 +53,10 @@ CAMS = {
 }
 EXPOSURE = -0.9
 
-TAKES = CODEX_TAKES
+# reference line readings re-voiced in Maya's / Claude's voices (speech-to-speech) where the words match the reference
+REF_TAKES = {14: "vo/C_sts_14.mp3", 19: "vo/M_sts_19.mp3", 21: "vo/M_sts_21.mp3"}
+TAKES = {**CODEX_TAKES, **REF_TAKES}
+CAPTIONS = {8: "I'd like them on a plate!"}     # read dry like the reference; caption keeps the script's words
 VOICES = {"X": "r7RYga8dg1UIIL7P5C7G"}
 # ending (reference): the wide slowly pulls back over the last line, ending on the wide_end framing
 CAM_PATH = {22: (130, (-0.40, -3.20, 1.03), (-0.46, 0.40, 0.72), 40)}

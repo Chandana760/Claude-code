@@ -7,10 +7,10 @@ Characters built: hair=sleek glasses=big outfit=lavender mascot=claude/orange
 /home/user/Claude-code/blender/sofa_room.py:24: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
 Pillow: (-0.841, 0.68, 0.754) head moved 0.044 verts over pillow 138
-Hem: rim 83 points
+Hem: rim 83 points (no tube)
 Duvet: 4420 verts, edge x -0.392
 GAZE local (-0.009, -1.028, -0.254) g (-0.0003, 0.0, -0.008) head (-0.655, 0.6, 1.006)
 Codex mascot: 238 faces, design 1.15 x 1.03, scene 0.250 x 0.224 m
 Sun light-linking: excluded 18 Maya objects
 Info: Saved as "episode.blend"
-episode frames: 1530
+episode frames: 1489

@@ -264,7 +264,7 @@ def _blanket_mat(xe):
     add = nt.nodes.new("ShaderNodeMath"); add.operation = "ADD"
     nt.links.new(b1.outputs[0], add.inputs[0]); nt.links.new(b2.outputs[0], add.inputs[1])
     mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"
-    mix.inputs[6].default_value = (*hx("#8F7DBA")[:3], 1)
+    mix.inputs[6].default_value = (*hx("#8A78C2")[:3], 1)
     mix.inputs[7].default_value = (*hx("#EFE6D6")[:3], 1)
     nt.links.new(add.outputs[0], mix.inputs[0])
     nt.links.new(mix.outputs[2], bs.inputs["Base Color"])
@@ -279,7 +279,7 @@ def _blanket_mat(xe):
     return m
 
 
-def _hem(room, blanket, root, ze=1.00):
+def _hem(room, blanket, root, ze=1.00, tube=True):
     """Finish the blanket's top edge: smooth out dents, trim it cleanly across her chest (a plane square to her
     body) and run a soft rolled hem along the cut, so the edge looks stitched, not torn."""
     me = blanket.data
@@ -294,8 +294,8 @@ def _hem(room, blanket, root, ze=1.00):
     rim = [v.co.copy() for v in bm.verts if v.is_boundary]
     bm.to_mesh(me)
     bm.free()
-    if len(rim) < 6:
-        print("Hem: no rim", len(rim))
+    if not tube or len(rim) < 6:
+        print("Hem: rim", len(rim), "points (no tube)")
         return
     ri = root.matrix_world.inverted()
     rim.sort(key=lambda w: math.atan2((ri @ w).x, -(ri @ w).y))
@@ -351,7 +351,14 @@ def puffy_duvet(room, root):
     ct = bpy.data.textures.new("Duvet_Lumps", "CLOUDS")
     ct.noise_scale = 0.3
     # (no lumpy displacement: it pitted the surface with dark specks that read as tears)
-    _hem(room, ob, root)
+    _hem(room, ob, root, tube=False)              # clean trim, no stitched tube (reference: plain thick edge)
+    # low-poly faceted duvet like the reference (same flat facets as the characters), with a soft thick edge
+    dc = ob.modifiers.new("LowPoly", "DECIMATE")
+    dc.ratio = 0.07
+    so = ob.modifiers.new("Thick", "SOLIDIFY")
+    so.thickness, so.offset, so.use_even_offset, so.use_rim = 0.045, -1.0, True, True
+    for p in me.polygons:
+        p.use_smooth = False
     # cosy knit blanket look: lavender ribs with a cream border stripe just inside its top edge
     xe = min(v.co.x for v in me.vertices)
     me.materials.clear()
@@ -480,7 +487,7 @@ def apply_morning():
 
     # 3. New props
     # wall clock above the sofa, hands at ten past eight
-    cx, cz = -1.12, 1.66                                   # clock right of the painting, centres level
+    cx, cz = -1.78, 1.66                                   # clock moved left, out of the caption band in the wide shots
     rim = _mat("M_Clock_Rim", hx("#3A3F44"), rough=0.5)
     face = _mat("M_Clock_Face", hx("#F7F3EA"), rough=0.7)
     clock = lambda loc, r, d: (lambda bm: bmesh.ops.create_cone(
