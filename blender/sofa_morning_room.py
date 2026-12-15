@@ -107,7 +107,7 @@ def _throw_mat():
     wave.inputs["Distortion"].default_value = 2.0
     nt.links.new(tc.outputs["Object"], wave.inputs["Vector"])
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.35
+    bump.inputs["Strength"].default_value = 0.0      # smooth fabric: the rib bump flickered like tears5
     nt.links.new(wave.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bs.inputs["Normal"])
     return m
@@ -273,7 +273,7 @@ def _blanket_mat(xe):
     wave.inputs["Distortion"].default_value = 1.5
     nt.links.new(tc.outputs["Object"], wave.inputs["Vector"])
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.3
+    bump.inputs["Strength"].default_value = 0.0      # smooth fabric: the rib bump flickered like tears
     nt.links.new(wave.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bs.inputs["Normal"])
     return m
@@ -291,7 +291,10 @@ def puffy_duvet(room, root):
            (Vector((P(0.50).x + 0.10, y0 - 0.02, S + 0.27)), (0.40, 0.31, 0.22)),  # hip: a long soft roll
            (Vector((0.52, y0 - 0.08, S + 0.19)), (0.40, 0.31, 0.17)),        # thighs and knees
            (Vector((0.86, y0 - 0.04, S + 0.15)), (0.22, 0.28, 0.15)),        # feet
-           (Vector((0.28, y0 - 0.30, S + 0.07)), (0.58, 0.12, 0.10))]        # front rolling over the seat
+           (Vector((0.28, y0 - 0.30, S + 0.07)), (0.58, 0.12, 0.10)),        # front rolling over the seat
+           # resting on the seat all the way along: no air under her (she lies ON the sofa)
+           (Vector(((P(0.95).x + 0.80) / 2, y0 - 0.06, S + 0.04)), ((0.80 - P(0.95).x) / 2 + 0.05, 0.30, 0.10)),
+           (Vector((P(0.86).x, y0 - 0.08, S + 0.14)), (0.16, 0.24, 0.16))]   # under her chest, down to the seat
     mb = bpy.data.metaballs.new("DuvetMB")
     mb.resolution = mb.render_resolution = 0.03
     mb.threshold = 0.2
@@ -316,11 +319,10 @@ def puffy_duvet(room, root):
     wt = bpy.data.textures.new("Duvet_Folds", "WOOD")
     wt.wood_type, wt.noise_basis_2, wt.noise_scale, wt.turbulence = "BANDNOISE", "SIN", 0.35, 4.0
     fd = ob.modifiers.new("Folds", "DISPLACE")
-    fd.texture, fd.strength, fd.mid_level, fd.texture_coords = wt, 0.035, 0.5, "GLOBAL"
+    fd.texture, fd.strength, fd.mid_level, fd.texture_coords = wt, 0.02, 0.5, "GLOBAL"
     ct = bpy.data.textures.new("Duvet_Lumps", "CLOUDS")
     ct.noise_scale = 0.3
-    cd = ob.modifiers.new("Lumps", "DISPLACE")
-    cd.texture, cd.strength, cd.mid_level, cd.texture_coords = ct, 0.03, 0.5, "GLOBAL"
+    # (no lumpy displacement: it pitted the surface with dark specks that read as tears)
     # cosy knit blanket look: lavender ribs with a cream border stripe just inside its top edge
     xe = min(v.co.x for v in me.vertices)
     me.materials.clear()
