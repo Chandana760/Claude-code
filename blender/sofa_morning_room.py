@@ -32,12 +32,12 @@ POSE = [
     ("""    low_arm = [sleeve_tube([(-0.21, -0.03, 1.05), (-0.24, -0.12, 0.97), (-0.23, -0.19, 0.92)], 0.088, 0.08),
                _ico((-0.23, -0.195, 0.915), 0.082, sub=2),
                sleeve_tube([(-0.235, -0.21, 0.915), (-0.225, -0.26, 0.89), (-0.21, -0.29, 0.875)], 0.074, 0.066)]""",
-     """    low_arm = [sleeve_tube([(-0.21, -0.03, 1.05), (-0.27, -0.15, 1.07), (-0.28, -0.19, 1.19),
-                            (-0.25, -0.18, 1.27)], 0.086, 0.066)]"""),   # forearm up to her face, hand under her cheek
+     """    low_arm = [sleeve_tube([(-0.21, -0.03, 1.05), (-0.27, -0.14, 1.08), (-0.27, -0.16, 1.19),
+                            (-0.245, -0.13, 1.27)], 0.086, 0.066)]"""),   # forearm up to her face, hand under her cheek
     ("""    _rebuild("Human_Hands", [_ico((0.255, -0.09, 0.765), 0.044, scale=(1.1, 0.9, 0.85), sub=2),
                              _ico((-0.20, -0.325, 0.865), 0.044, scale=(1.1, 0.9, 0.85), sub=2)])""",
      """    _rebuild("Human_Hands", [_ico((-0.09, -0.29, 0.77), 0.044, scale=(1.1, 0.9, 0.85), sub=2),
-                             _ico((-0.21, -0.165, 1.33), 0.05, scale=(0.6, 1.0, 1.25), sub=2)])"""),   # forward under her chin, hand under the pillow
+                             _ico((-0.225, -0.10, 1.34), 0.055, scale=(0.42, 1.05, 1.3), sub=2)])"""),   # flat palm under her cheek   # forward under her chin, hand under the pillow
     ("""    top_arm = [sleeve_tube([(0.22, -0.01, 1.06), (0.26, -0.04, 0.96), (0.27, -0.06, 0.87),
                             (0.26, -0.08, 0.80)], 0.086, 0.07)]""",
      """    top_arm = [sleeve_tube([(0.22, -0.01, 1.06), (0.17, -0.10, 0.96), (0.06, -0.20, 0.88),
@@ -286,7 +286,8 @@ def puffy_duvet(room, root):
     P = lambda z: root.matrix_world @ Vector((0, 0, z))
     y0 = root.matrix_world.translation.y
     hand = root.matrix_world @ Vector((-0.06, -0.26, 0.80))
-    els = [(P(0.84) + Vector((0.02, -0.04, -0.01)), (0.24, 0.30, 0.25)),      # over her chest, below the shoulder
+    els = [(P(0.84) + Vector((0.02, -0.04, -0.01)), (0.24, 0.30, 0.25)),      # over her chest
+           (root.matrix_world @ Vector((0.17, 0.02, 1.01)), (0.17, 0.25, 0.17)),   # up over her shoulder
            (hand + Vector((0.00, -0.03, 0.03)), (0.22, 0.18, 0.18)),         # over her forearm and hand
            (Vector((P(0.50).x + 0.10, y0 - 0.02, S + 0.27)), (0.40, 0.31, 0.22)),  # hip: a long soft roll
            (Vector((0.52, y0 - 0.08, S + 0.19)), (0.40, 0.31, 0.17)),        # thighs and knees
@@ -347,11 +348,20 @@ def rest_on_pillow(sc, room):
     _mesh("Pillow_Cream", [_cushion(pc, PR, PILLOW_TILT)], pmat, room, smooth=True)
     top = pc + nz * PR[2]
     r0 = _resting_head(sc)
+    # lean her head ~18 deg sideways into the pillow (in the camera's view) and a touch down toward the table:
+    # the resting angle of the reference. Stored back as head_pose_offset so animate keeps it.
+    mw = head.matrix_world.copy()
+    c = mw.translation.copy()
+    head.matrix_world = Matrix.Translation(c) @ Matrix.Rotation(R(-18), 4, "Y") @ Matrix.Rotation(R(4), 4, "X") \
+        @ Matrix.Translation(-c) @ mw
+    bpy.context.view_layer.update()
+    e = head.rotation_euler
+    sc["head_pose_offset"] = (e.x - r0.x - 0.07, e.y - r0.y - 0.06, e.z - r0.z + 0.12)
     hm = bpy.data.objects["Human_HeadMesh"]
     hw = [hm.matrix_world @ v.co for v in hm.data.vertices]
     over = [w for w in hw if abs((w - pc).dot(ax)) < PR[0] * 0.8 and abs(w.y - pc.y) < PR[1] * 0.8]
     d = min(nz.dot(w - top) for w in over) if over else 0.0
-    root.location += nz * (-0.04 - d)                         # head sinks 4 cm into the soft pillow
+    root.location += nz * (-0.012 - d)                        # head rests on her hand on the pillow
     bpy.context.view_layer.update()
     print("Pillow:", tuple(round(x, 3) for x in pc), "head moved", round(-0.02 - d, 3), "verts over pillow", len(over))
     # hair on the pillow side lies on the pillow surface instead of disappearing into it
