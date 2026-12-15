@@ -603,7 +603,7 @@ def apply_morning():
     # 4. Codex on the coffee table, a little turned to the camera side
     gx = {"__name__": "codex", "__file__": os.path.join(HERE, "codex_mascot.py")}
     exec(compile(open(gx["__file__"]).read(), gx["__file__"], "exec"), gx)
-    croot, _focus = gx["build_codex"](room, location=tuple(CODEX), rot_z=0)   # faces the camera
+    croot, _focus = gx["build_codex"](room, location=tuple(CODEX), rot_z=-15)  # turned a little toward her (reference)
     gx["add_codex_bloom"](sc, threshold=2.5)            # only the glowing glyph blooms in daylight (no halo on Claude)
     # bigger coffee table (reference): the mascots stand on a broad top right in front of her
     o = bpy.data.objects.get("CoffeeTable")

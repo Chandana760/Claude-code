@@ -42,3 +42,10 @@ Maya lying on the sofa, Claude and Codex on the coffee table. The set, props and
 | 23 | Codex | See? I told you four questions ago. | wide, slowly pulling back to `wide_end` |
 
 Captions sit inside the Instagram grid at the same height in every shot, clear of faces.
+
+## Update (matched to the reference again)
+- Claude / Codex close-ups: camera near table height, further back (lens 50, f2.8): mascot standing on the table at centre, her face large and readable behind (reference).
+- Codex turned 15 degrees toward her (reference).
+- Maya close-up: whole head with wall above (lens 38), camera rolled 26 degrees so her face sits level (reference).
+- Claude's eyes: normal on "I'm not finished asking", small squares on "But I had a list ready" (reference).
+- Captions: y 300 on the wides, y 255 on the mascot close-ups (above her face), y 1440 on her close-ups (over her sleeve); all inside the IG 3:4 grid.

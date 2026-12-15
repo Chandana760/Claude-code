@@ -856,6 +856,9 @@ def animate():
             cd.clip_start, cd.clip_end = ref.clip_start, ref.clip_end
         cam.location = loc
         cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+        _roll = getattr(mod, "CAM_ROLL", {}).get(shot, 0.0)   # dutch angle in degrees (e.g. her face level in the close-up)
+        if _roll:
+            cam.rotation_euler = (cam.rotation_euler.to_quaternion() @ Quaternion((0, 0, 1), math.radians(_roll))).to_euler()
         cam.data.lens = lens
         cam.data.dof.use_dof = True
         cam.data.dof.aperture_fstop = fstop

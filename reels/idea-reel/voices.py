@@ -47,7 +47,7 @@ def tts(i, who, text):
         for f in fs:
             raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout
             x = np.frombuffer(raw, np.float32); nz = np.where(np.abs(x) > 0.012)[0]
-            parts += [x[max(0, nz[0] - 800): nz[-1] + 2000], np.zeros(int(0.3 * SR), np.float32)]
+            parts += [x[max(0, nz[0] - int(0.08 * SR)): nz[-1] + int(0.25 * SR)], np.zeros(int(0.3 * SR), np.float32)]   # keep soft onsets and the trailing -s
         return np.concatenate(parts[:-1])
     path = f'vo3/{i:02d}_{who}.mp3'
     if not os.path.exists(path):
@@ -63,24 +63,24 @@ for i, (who, text, shot, act, pause, *cut) in enumerate(SCRIPT):
     a = tts(i, who, text)
     stt = f'vo3/{i:02d}_{who}.stt.json'
     if i in TAKES:                            # a chosen take is trimmed by ITS OWN word timings (never a stale TTS take's)
-        stt = (TAKES[i] + '.stt.json') if isinstance(TAKES[i], str) else ''
+        stt = (TAKES[i] + '.stt.json') if (isinstance(TAKES[i], str) and i in MAX_GAP) else ''   # else: level-trimmed whole
     if os.path.exists(stt) and MAX_GAP:       # word timings (ElevenLabs STT): exact trims, tight inner pauses, clean cut-offs
         ws = [w for w in json.load(open(stt))['words'] if w['type'] == 'word']
         cw = CUT_AFTER.get(i)
         if cw:
             k = next(j for j, w in enumerate(ws) if cw in w['text'].lower()); ws = ws[:k + 1]
         cap = MAX_GAP.get(i, MAX_GAP.get('default'))
-        segs, s0 = [], max(0.0, ws[0]['start'] - 0.06)
+        segs, s0 = [], max(0.0, ws[0]['start'] - 0.14)   # soft onsets (w-, h-) start before STT's word start
         for w0, w1 in zip(ws, ws[1:]):
             if w1['start'] - w0['end'] > cap:
                 segs.append((s0, w0['end'] + cap / 2)); s0 = w1['start'] - cap / 2
-        segs.append((s0, ws[-1]['end'] + (0.03 if cw else 0.18)))
+        segs.append((s0, ws[-1]['end'] + (0.03 if cw else 0.32)))   # keep the trailing -s / breath
         a = np.concatenate([a[int(x * SR):int(y * SR)] for x, y in segs])
         if cw: f = int(0.012 * SR); a = a.copy(); a[-f:] *= np.linspace(1, 0, f)   # snapped off: she talks over him
         cut = []
     else:
         nz = np.where(np.abs(a) > 0.012)[0]
-        a = a[max(0, nz[0] - 800): nz[-1] + 2000]
+        a = a[max(0, nz[0] - int(0.08 * SR)): nz[-1] + int(0.25 * SR)]   # keep soft onsets and the trailing -s
     if TEMPO.get(i, 1.0) != 1.0:              # a touch quicker to match the reference pacing (atempo <= 1.2, no pitch change)
         a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-',
                                           '-af', f'atempo={min(1.2, TEMPO[i])}', '-f', 'f32le', '-'],
