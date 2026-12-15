@@ -6,11 +6,11 @@ Claude mascot: 211 faces (decimate ratio 0.0275)
 Characters built: hair=sleek glasses=big outfit=lavender mascot=claude/orange
 /home/user/Claude-code/blender/sofa_room.py:24: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-Pillow: (-0.739, 0.68, 0.628) head moved -0.032 verts over pillow 154
+Pillow: (-0.804, 0.68, 0.652) head moved -0.032 verts over pillow 147
 Hem: rim 81 points (no tube)
 Duvet: 4143 verts, edge x -0.425
 GAZE local (0.052, -1.016, -0.211) g (0.0019, 0.0, -0.0078) head (-0.688, 0.6, 0.938)
 Codex mascot: 238 faces, design 1.15 x 1.03, scene 0.250 x 0.224 m
 Sun light-linking: excluded 18 Maya objects
 Info: Saved as "episode.blend"
-episode frames: 1484
+episode frames: 1496

@@ -4,11 +4,11 @@ Cast: Maya (M), Claude (C), Codex (X). Shot pattern, angles and pacing follow th
 who, text with ElevenLabs v3 tags, shot, acting, pause before (s)."""
 
 SCRIPT = [
-  ('M', "What should I have for breakfast?", 'wide', 'thinking', 0.2),
+  ('M', "What should I eat for breakfast?", 'wide', 'thinking', 0.2),
   ('C', "[politely] Happy to help! Are we looking for something healthy, filling, quick, or—", 'claude', 'excited', 0.35),
   ('X', "Pancakes.", 'codex', 'flat', 0.0),
   ('C', "[mildly] I'm not finished asking.", 'claude', 'squint', 0.35),
-  ('X', "I am.", 'codex', 'flat', 0.3),
+  ('X', "[deadpan, unbothered] I am.", 'codex', 'flat', 0.3),
   ('C', "[earnest] On a scale of one to ten, how do you feel about pancakes?", 'claude', 'tilt', 0.45),
   ('M', "[hesitant, sleepy, half asleep] ...Six?", 'maya', 'thinking', 0.4),
   ('C', "[calm, helpful] Would you like your pancake options as a list or a table?", 'claude', 'bounce', 0.4),
@@ -19,7 +19,7 @@ SCRIPT = [
   ('C', "[curious] Are we optimizing for taste, health, or guilt?", 'claude', 'tilt', 0.45),
   ('M', "[sleepy, puzzled] ...Guilt?", 'maya', 'surprised', 0.35),
   ('C', "[matter-of-fact] It's a common breakfast outcome.", 'claude', 'tilt', 0.35),
-  ('M', "[tired, exasperated] Enough! [short pause] I make decisions for everyone all day. [short pause] I can't decide this.", 'maya', 'worried', 0.45),
+  ('M', "[firm, fed up] Enough! [frustrated] I make decisions for everyone all day. [quietly, defeated] I can't decide this.", 'maya', 'worried', 0.45),
   ('X', "Then don't. Heat the pan, mix, pour, and flip. Done.", 'codex', 'flat', 0.4),
   ('M', "[resigned] Fine. Pancakes, it is.", 'maya', 'flat', 0.45),
   ('C', "[a little disappointed] But I had a list ready.", 'claude', 'look-away', 0.4),
@@ -29,8 +29,8 @@ SCRIPT = [
   ('X', "See? I told you four questions ago.", 'wide', 'flat', 0.5),
 ]
 # Codex takes chosen earlier (voice_design/CHOSEN.md), by line index
-CODEX_TAKES = {2: "vo/X_46dd77e35fdd.mp3", 4: "vo/X_sts_d2b100d9cbe2.mp3", 9: "vo/X_sts_b2c5906130eb.mp3",
-               11: "vo/X_splice_11.wav", 16: ["vo/X_sts_f77a9961aea4.mp3", "vo/X_c3f257_tight.wav"],
+CODEX_TAKES = {2: "vo/X_46dd77e35fdd.mp3", 9: "vo/X_sts_b2c5906130eb.mp3",
+               11: "vo/X_sts_11u.mp3", 16: ["vo/X_sts_f77a9961aea4.mp3", "vo/X_c3f257_tight.wav"],
                22: "vo/X_sts_4469003f376c.mp3"}
 
 # Cameras: {shot: (camera, location, target, lens, f-stop, focus object or point)}
@@ -54,7 +54,7 @@ CAMS = {
 EXPOSURE = -0.9
 
 # reference line readings re-voiced in Maya's / Claude's voices (speech-to-speech) where the words match the reference
-REF_TAKES = {0: "vo/M_sts_00.mp3", 3: "vo/C_splice_03.wav", 14: "vo/C_sts_14.mp3", 19: "vo/M_sts_19.mp3", 21: "vo/M_sts_21.mp3"}
+REF_TAKES = {0: "vo/M_sts_00eat.mp3", 3: "vo/C_sts_03u.mp3", 14: "vo/C_sts_14.mp3", 19: "vo/M_sts_19.mp3", 21: "vo/M_sts_21.mp3"}
 TAKES = {**CODEX_TAKES, **REF_TAKES}
 CAPTIONS = {8: "I'd like them on a plate!", 6: "Six?", 13: "Guilt?"}     # read dry like the reference; caption keeps the script's words
 VOICES = {"X": "r7RYga8dg1UIIL7P5C7G"}

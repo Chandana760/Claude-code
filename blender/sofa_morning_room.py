@@ -379,8 +379,8 @@ def rest_on_pillow(sc, room):
     bpy.data.objects.remove(old, do_unlink=True)
     th = R(PILLOW_TILT)
     ax, nz = Vector((math.cos(th), 0, -math.sin(th))), Vector((math.sin(th), 0, math.cos(th)))
-    PR = (0.36, 0.25, 0.105)                                    # long flat cushion: reaches the seat under her elbow
-    pc = Vector((-0.88, HEAD.y + 0.08, 0.68)) + nz * (PR[2] * 0.80) + ax * 0.12 + Vector((0, 0, -0.09))   # lower, in the seat corner: she lies ON the seat   # straddles the armrest's inner top edge
+    PR = (0.27, 0.25, 0.105)                                    # neat cushion: just under her head and hand
+    pc = Vector((-0.88, HEAD.y + 0.08, 0.68)) + nz * (PR[2] * 0.80) + ax * 0.05 + Vector((0, 0, -0.09))   # lower, in the seat corner: she lies ON the seat   # straddles the armrest's inner top edge
     pmat = _mat("M_Pillow_Cushion", hx("#F4EDE0"), rough=0.8)        # bright cream cushion (reference)
     _mesh("Pillow_Cream", [_cushion(pc, PR, PILLOW_TILT)], pmat, room, smooth=True)
     top = pc + nz * PR[2]
