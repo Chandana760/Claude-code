@@ -14,7 +14,7 @@ import os
 
 import bmesh
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Euler, Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _g = {"__name__": "__main__", "__file__": os.path.join(HERE, "sofa_room.py")}
@@ -24,7 +24,7 @@ _g = {"__name__": "__main__", "__file__": os.path.join(HERE, "sofa_room.py")}
 POSE = [
     ("HEAD = Vector((-0.70, 0.62, 0.974))", "HEAD = Vector((-0.68, 0.60, 0.96))"),      # head over the armrest end
     ("TILT = -55 ", "TILT = -70 "),                                                      # body slopes down onto the seat
-    ('sc["head_pose_offset"] = (R(12), 0.0, 0.0)', 'sc["head_pose_offset"] = (R(10), R(38), R(-6))'),   # face ~20 deg tilt
+    ('sc["head_pose_offset"] = (R(12), 0.0, 0.0)', 'sc["head_pose_offset"] = (R(10), R(38), R(14))'),   # face ~20 deg tilt
     ("MASCOT = Vector((-0.24, -0.34, 0.47))", "MASCOT = Vector((-0.72, -0.27, 0.4675))"),
     ("normalized() * 0.008", "normalized() * 0.0"),      # gaze is set after the head tilt (apply_morning)
     # arms under her blanket: lower arm tucked in against her chest, upper arm resting forward and down so only a
@@ -210,6 +210,74 @@ def duvet(room, x0, waist):
     return ob
 
 
+def _cushion(c, half, tilt, n=18):
+    """A neat flat cushion: plump in the middle, thin pinched seams round the edge (reference pillow)."""
+    mtx = Matrix.LocRotScale(Vector(c), Euler((0, R(tilt), 0)), Vector(half))
+
+    def build(bm):
+        grids = []
+        for side in (1, -1):
+            g = []
+            for j in range(n + 1):
+                row = []
+                for i in range(n + 1):
+                    u, v = -1 + 2 * i / n, -1 + 2 * j / n
+                    f = max(0.0, (1 - u * u) * (1 - v * v)) ** 0.55
+                    row.append(bm.verts.new(mtx @ Vector((u * (1 - 0.06 * v * v), v * (1 - 0.06 * u * u), side * (0.12 + 0.88 * f)))))
+                g.append(row)
+            for j in range(n):
+                for i in range(n):
+                    q = (g[j][i], g[j][i + 1], g[j + 1][i + 1], g[j + 1][i])
+                    bm.faces.new(q if side > 0 else q[::-1])
+            grids.append(g)
+        # close the seam all round
+        t, b = grids
+        ring = [(0, i) for i in range(n)] + [(j, n) for j in range(n)] + [(n, i) for i in range(n, 0, -1)] + [(j, 0) for j in range(n, 0, -1)]
+        for k in range(len(ring)):
+            (j0, i0), (j1, i1) = ring[k], ring[(k + 1) % len(ring)]
+            bm.faces.new((t[j0][i0], b[j0][i0], b[j1][i1], t[j1][i1]))
+    return build
+
+
+def puffy_duvet(room, root):
+    """Her lavender blanket as one neat, puffy duvet (reference): a smooth soft mound from just below her
+    shoulder over her hip and knees to her feet, rolling down over the seat front; forearms and hands under it."""
+    S = _g["SEAT_TOP"]
+    P = lambda z: root.matrix_world @ Vector((0, 0, z))
+    y0 = root.matrix_world.translation.y
+    hand = root.matrix_world @ Vector((-0.06, -0.26, 0.80))
+    els = [(P(0.80) + Vector((0.02, -0.02, -0.02)), (0.22, 0.27, 0.23)),      # over her chest, below the shoulder
+           (hand + Vector((0.04, -0.02, 0.00)), (0.18, 0.15, 0.15)),         # over her forearm and hand
+           (Vector((P(0.50).x + 0.08, y0 - 0.02, S + 0.30)), (0.33, 0.31, 0.27)),  # hip: the big round roll
+           (Vector((0.50, y0 - 0.08, S + 0.21)), (0.34, 0.31, 0.20)),        # thighs and knees
+           (Vector((0.86, y0 - 0.04, S + 0.15)), (0.22, 0.28, 0.15)),        # feet
+           (Vector((0.28, y0 - 0.30, S + 0.07)), (0.58, 0.12, 0.10))]        # front rolling over the seat
+    mb = bpy.data.metaballs.new("DuvetMB")
+    mb.resolution = mb.render_resolution = 0.045
+    mb.threshold = 0.2
+    for c, r in els:
+        e = mb.elements.new(type="ELLIPSOID")
+        e.co, e.radius = c, 1.35
+        e.size_x, e.size_y, e.size_z = r
+        e.stiffness = 2.0
+    mo = bpy.data.objects.new("DuvetMB", mb)
+    room.objects.link(mo)
+    bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(mo.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(mo, do_unlink=True)
+    mat = _mat("M_Duvet_Lavender", hx("#7C69A8"), rough=0.9)
+    me.materials.clear()
+    me.materials.append(mat)
+    for p in me.polygons:
+        p.use_smooth = False                      # soft low-poly facets like the rest of the set
+    ob = bpy.data.objects.new("Blanket", me)
+    room.objects.link(ob)
+    dec = ob.modifiers.new("LowPoly", "DECIMATE")
+    dec.ratio = 0.35
+    print("Duvet:", len(me.vertices), "verts")
+    return ob
+
+
 def rest_on_pillow(sc, room):
     """Reference pose: her cheek rests on her cream pillow lying across the armrest, the hair on the pillow side
     spreads over the pillow (not cut by it), her hands are tucked away and her blanket is drawn up to her shoulder."""
@@ -222,9 +290,10 @@ def rest_on_pillow(sc, room):
     bpy.data.objects.remove(old, do_unlink=True)
     th = R(PILLOW_TILT)
     ax, nz = Vector((math.cos(th), 0, -math.sin(th))), Vector((math.sin(th), 0, math.cos(th)))
-    PR = (0.30, 0.25, 0.15)                                     # plump pillow half-sizes
-    pc = Vector((-0.88, HEAD.y + 0.10, 0.68)) + nz * (PR[2] * 0.80)   # straddles the armrest's inner top edge
-    _mesh("Pillow_Cream", [_ico(tuple(pc), 1.0, scale=PR, sub=3, rot=(0, PILLOW_TILT, 0))], pmat, room, smooth=True)
+    PR = (0.27, 0.24, 0.09)                                    # neat flat cushion half-sizes (reference)
+    pc = Vector((-0.88, HEAD.y + 0.08, 0.68)) + nz * (PR[2] * 0.80)   # straddles the armrest's inner top edge
+    pmat = _mat("M_Pillow_Cushion", hx("#F4EDE0"), rough=0.8)        # bright cream cushion (reference)
+    _mesh("Pillow_Cream", [_cushion(pc, PR, PILLOW_TILT)], pmat, room, smooth=True)
     top = pc + nz * PR[2]
     r0 = _resting_head(sc)
     hm = bpy.data.objects["Human_HeadMesh"]
@@ -235,19 +304,7 @@ def rest_on_pillow(sc, room):
     bpy.context.view_layer.update()
     print("Pillow:", tuple(round(x, 3) for x in pc), "head moved", round(-0.02 - d, 3), "verts over pillow", len(over))
     # hair on the pillow side lies on the pillow surface instead of disappearing into it
-    hair = bpy.data.objects["Human_Hair"]
-    mw = hair.matrix_world.copy()
-    mi = mw.inverted()
-    n_moved = 0
-    for v in hair.data.vertices:
-        w = mw @ v.co
-        dd = nz.dot(w - top)
-        if dd < 0.006 and abs(w.y - pc.y) < 0.30:
-            w = w + nz * (0.006 - dd) * 1.0 + ax * min(0.04, (0.006 - dd) * 0.5) * (1 if w.x > pc.x else -1)
-            v.co = mi @ w
-            n_moved += 1
     head.rotation_euler = r0
-    print("Pillow rest: hair verts laid on pillow", n_moved)
     # hands tucked away under the blanket (reference: no hands in frame)
     hands = bpy.data.objects["Human_Hands"]
     hands.hide_render = hands.hide_viewport = True
@@ -255,17 +312,7 @@ def rest_on_pillow(sc, room):
     o = bpy.data.objects.get("Blanket")
     if o:
         bpy.data.objects.remove(o, do_unlink=True)
-    body = bpy.data.objects["Human_Body"]
-    pm = bpy.data.meshes.new("Blanket_BodyProxy")
-    pm.from_pydata([body.matrix_world @ v.co for v in body.data.vertices], [],
-                   [list(p.vertices) for p in body.data.polygons])
-    proxy = bpy.data.objects.new("Blanket_BodyProxy", pm)
-    room.objects.link(proxy)
-    proxy.hide_render = proxy.hide_viewport = True
-    neck = bpy.data.objects["Human_Neck"]
-    chest = root.matrix_world @ Vector((0, 0, 0.99))
-    waist = root.matrix_world @ Vector((0, 0, 0.72))
-    drape(room, chest.x, waist, slant=-0.15)        # from mid-chest: yellow shoulder shows, forearms and hands under it
+    puffy_duvet(room, root)
 
 
 def apply_morning():
