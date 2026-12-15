@@ -24,7 +24,7 @@ _g = {"__name__": "__main__", "__file__": os.path.join(HERE, "sofa_room.py")}
 POSE = [
     ("HEAD = Vector((-0.70, 0.62, 0.974))", "HEAD = Vector((-0.68, 0.60, 0.96))"),      # head over the armrest end
     ("TILT = -55 ", "TILT = -70 "),                                                      # body slopes down onto the seat
-    ('sc["head_pose_offset"] = (R(12), 0.0, 0.0)', 'sc["head_pose_offset"] = (R(0), R(50), R(2))'),   # face ~20 deg tilt
+    ('sc["head_pose_offset"] = (R(12), 0.0, 0.0)', 'sc["head_pose_offset"] = (R(0), R(56), R(2))'),   # face ~20 deg tilt
     ("MASCOT = Vector((-0.24, -0.34, 0.47))", "MASCOT = Vector((-0.72, -0.35, 0.4675))"),
     ("normalized() * 0.008", "normalized() * 0.0"),      # gaze is set after the head tilt (apply_morning)
     # arms under her blanket: lower arm tucked in against her chest, upper arm resting forward and down so only a
@@ -32,12 +32,12 @@ POSE = [
     ("""    low_arm = [sleeve_tube([(-0.21, -0.03, 1.05), (-0.24, -0.12, 0.97), (-0.23, -0.19, 0.92)], 0.088, 0.08),
                _ico((-0.23, -0.195, 0.915), 0.082, sub=2),
                sleeve_tube([(-0.235, -0.21, 0.915), (-0.225, -0.26, 0.89), (-0.21, -0.29, 0.875)], 0.074, 0.066)]""",
-     """    low_arm = [sleeve_tube([(-0.21, -0.03, 1.05), (-0.26, -0.15, 1.05), (-0.28, -0.21, 1.13),
-                            (-0.27, -0.22, 1.19)], 0.086, 0.066)]"""),   # forearm up under her chin, hand resting on the pillow
+     """    low_arm = [sleeve_tube([(-0.21, -0.03, 1.05), (-0.27, -0.15, 1.07), (-0.28, -0.19, 1.19),
+                            (-0.25, -0.18, 1.27)], 0.086, 0.066)]"""),   # forearm up to her face, hand under her cheek
     ("""    _rebuild("Human_Hands", [_ico((0.255, -0.09, 0.765), 0.044, scale=(1.1, 0.9, 0.85), sub=2),
                              _ico((-0.20, -0.325, 0.865), 0.044, scale=(1.1, 0.9, 0.85), sub=2)])""",
      """    _rebuild("Human_Hands", [_ico((-0.09, -0.29, 0.77), 0.044, scale=(1.1, 0.9, 0.85), sub=2),
-                             _ico((-0.27, -0.225, 1.245), 0.047, scale=(0.85, 1.0, 1.15), sub=2)])"""),   # forward under her chin, hand under the pillow
+                             _ico((-0.21, -0.165, 1.33), 0.05, scale=(0.6, 1.0, 1.25), sub=2)])"""),   # forward under her chin, hand under the pillow
     ("""    top_arm = [sleeve_tube([(0.22, -0.01, 1.06), (0.26, -0.04, 0.96), (0.27, -0.06, 0.87),
                             (0.26, -0.08, 0.80)], 0.086, 0.07)]""",
      """    top_arm = [sleeve_tube([(0.22, -0.01, 1.06), (0.17, -0.10, 0.96), (0.06, -0.20, 0.88),
@@ -244,6 +244,41 @@ def _cushion(c, half, tilt, n=18):
     return build
 
 
+def _blanket_mat(xe):
+    """Lavender knit with two cream stripes near the blanket's top edge (object x from xe)."""
+    m = bpy.data.materials.new("M_Blanket_Knit")
+    nt = m.node_tree
+    bs = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    bs.inputs["Roughness"].default_value = 0.95
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Object"], sep.inputs[0])
+    def band(a, b):
+        lo = nt.nodes.new("ShaderNodeMath"); lo.operation = "GREATER_THAN"; lo.inputs[1].default_value = xe + a
+        hi = nt.nodes.new("ShaderNodeMath"); hi.operation = "LESS_THAN"; hi.inputs[1].default_value = xe + b
+        nt.links.new(sep.outputs["X"], lo.inputs[0]); nt.links.new(sep.outputs["X"], hi.inputs[0])
+        mu = nt.nodes.new("ShaderNodeMath"); mu.operation = "MULTIPLY"
+        nt.links.new(lo.outputs[0], mu.inputs[0]); nt.links.new(hi.outputs[0], mu.inputs[1])
+        return mu
+    b1, b2 = band(0.07, 0.10), band(0.13, 0.145)
+    add = nt.nodes.new("ShaderNodeMath"); add.operation = "ADD"
+    nt.links.new(b1.outputs[0], add.inputs[0]); nt.links.new(b2.outputs[0], add.inputs[1])
+    mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"
+    mix.inputs[6].default_value = (*hx("#8F7DBA")[:3], 1)
+    mix.inputs[7].default_value = (*hx("#EFE6D6")[:3], 1)
+    nt.links.new(add.outputs[0], mix.inputs[0])
+    nt.links.new(mix.outputs[2], bs.inputs["Base Color"])
+    wave = nt.nodes.new("ShaderNodeTexWave")                 # knit ribs
+    wave.inputs["Scale"].default_value = 55.0
+    wave.inputs["Distortion"].default_value = 1.5
+    nt.links.new(tc.outputs["Object"], wave.inputs["Vector"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.3
+    nt.links.new(wave.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bs.inputs["Normal"])
+    return m
+
+
 def puffy_duvet(room, root):
     """Her lavender blanket as one neat, puffy duvet (reference): a smooth soft mound from just below her
     shoulder over her hip and knees to her feet, rolling down over the seat front; forearms and hands under it."""
@@ -258,7 +293,7 @@ def puffy_duvet(room, root):
            (Vector((0.86, y0 - 0.04, S + 0.15)), (0.22, 0.28, 0.15)),        # feet
            (Vector((0.28, y0 - 0.30, S + 0.07)), (0.58, 0.12, 0.10))]        # front rolling over the seat
     mb = bpy.data.metaballs.new("DuvetMB")
-    mb.resolution = mb.render_resolution = 0.045
+    mb.resolution = mb.render_resolution = 0.03
     mb.threshold = 0.2
     for c, r in els:
         e = mb.elements.new(type="ELLIPSOID")
@@ -274,16 +309,24 @@ def puffy_duvet(room, root):
     me.materials.clear()
     me.materials.append(mat)
     for p in me.polygons:
-        p.use_smooth = False                      # soft low-poly facets like the rest of the set
-    ob = bpy.data.objects.new("Blanket_Puff", me)           # the soft filling the blanket cloth is draped over
-    room.objects.link(ob)
-    bpy.context.view_layer.update()
-    # the blanket itself: soft cloth dropped over that shape, with a hem, folds, and its front hanging over the seat
-    bl = drape(room, P(1.00).x, P(0.72), y0=0.12, loft=0.03, slant=-0.12, over=("Blanket_Puff", "Sofa", "Room_Floor"), mat=mat)
-    for p in bl.data.polygons:
         p.use_smooth = True
-    print("Duvet:", len(me.vertices), "verts")
-    return bl
+    ob = bpy.data.objects.new("Blanket", me)                 # one soft blanket over her (no second layer)
+    room.objects.link(ob)
+    # soft fabric folds running across the blanket, and gentle lumps
+    wt = bpy.data.textures.new("Duvet_Folds", "WOOD")
+    wt.wood_type, wt.noise_basis_2, wt.noise_scale, wt.turbulence = "BANDNOISE", "SIN", 0.35, 4.0
+    fd = ob.modifiers.new("Folds", "DISPLACE")
+    fd.texture, fd.strength, fd.mid_level, fd.texture_coords = wt, 0.035, 0.5, "GLOBAL"
+    ct = bpy.data.textures.new("Duvet_Lumps", "CLOUDS")
+    ct.noise_scale = 0.3
+    cd = ob.modifiers.new("Lumps", "DISPLACE")
+    cd.texture, cd.strength, cd.mid_level, cd.texture_coords = ct, 0.03, 0.5, "GLOBAL"
+    # cosy knit blanket look: lavender ribs with a cream border stripe just inside its top edge
+    xe = min(v.co.x for v in me.vertices)
+    me.materials.clear()
+    me.materials.append(_blanket_mat(xe))
+    print("Duvet:", len(me.vertices), "verts, edge x", round(xe, 3))
+    return ob
 
 
 def rest_on_pillow(sc, room):
