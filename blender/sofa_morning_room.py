@@ -24,7 +24,7 @@ _g = {"__name__": "__main__", "__file__": os.path.join(HERE, "sofa_room.py")}
 POSE = [
     ("HEAD = Vector((-0.70, 0.62, 0.974))", "HEAD = Vector((-0.68, 0.60, 0.96))"),      # head over the armrest end
     ("TILT = -55 ", "TILT = -70 "),                                                      # body slopes down onto the seat
-    ('sc["head_pose_offset"] = (R(12), 0.0, 0.0)', 'sc["head_pose_offset"] = (R(6), R(38), R(2))'),   # face ~20 deg tilt
+    ('sc["head_pose_offset"] = (R(12), 0.0, 0.0)', 'sc["head_pose_offset"] = (R(0), R(50), R(2))'),   # face ~20 deg tilt
     ("MASCOT = Vector((-0.24, -0.34, 0.47))", "MASCOT = Vector((-0.72, -0.35, 0.4675))"),
     ("normalized() * 0.008", "normalized() * 0.0"),      # gaze is set after the head tilt (apply_morning)
     # arms under her blanket: lower arm tucked in against her chest, upper arm resting forward and down so only a
@@ -32,8 +32,12 @@ POSE = [
     ("""    low_arm = [sleeve_tube([(-0.21, -0.03, 1.05), (-0.24, -0.12, 0.97), (-0.23, -0.19, 0.92)], 0.088, 0.08),
                _ico((-0.23, -0.195, 0.915), 0.082, sub=2),
                sleeve_tube([(-0.235, -0.21, 0.915), (-0.225, -0.26, 0.89), (-0.21, -0.29, 0.875)], 0.074, 0.066)]""",
-     """    low_arm = [sleeve_tube([(-0.21, -0.03, 1.05), (-0.25, -0.13, 1.04), (-0.29, -0.15, 1.12),
-                            (-0.33, -0.07, 1.22)], 0.086, 0.07)]"""),   # forward under her chin, hand under the pillow
+     """    low_arm = [sleeve_tube([(-0.21, -0.03, 1.05), (-0.26, -0.15, 1.05), (-0.28, -0.21, 1.13),
+                            (-0.27, -0.22, 1.19)], 0.086, 0.066)]"""),   # forearm up under her chin, hand resting on the pillow
+    ("""    _rebuild("Human_Hands", [_ico((0.255, -0.09, 0.765), 0.044, scale=(1.1, 0.9, 0.85), sub=2),
+                             _ico((-0.20, -0.325, 0.865), 0.044, scale=(1.1, 0.9, 0.85), sub=2)])""",
+     """    _rebuild("Human_Hands", [_ico((-0.09, -0.29, 0.77), 0.044, scale=(1.1, 0.9, 0.85), sub=2),
+                             _ico((-0.27, -0.225, 1.245), 0.047, scale=(0.85, 1.0, 1.15), sub=2)])"""),   # forward under her chin, hand under the pillow
     ("""    top_arm = [sleeve_tube([(0.22, -0.01, 1.06), (0.26, -0.04, 0.96), (0.27, -0.06, 0.87),
                             (0.26, -0.08, 0.80)], 0.086, 0.07)]""",
      """    top_arm = [sleeve_tube([(0.22, -0.01, 1.06), (0.17, -0.10, 0.96), (0.06, -0.20, 0.88),
@@ -109,7 +113,7 @@ def _throw_mat():
     return m
 
 
-def drape(room, x0, waist, x1=1.04, y0=0.18, y1=0.90, loft=0.05, slant=0.20):
+def drape(room, x0, waist, x1=1.04, y0=0.18, y1=0.90, loft=0.05, slant=0.20, over=None, mat=None):
     """Her lavender throw (sofa set colour and fabric), dropped as cloth onto her body, hidden legs, pillow and seat,
     relaxed so it hugs her shape and hangs over the seat front; kept in front of the backrest; thick and soft."""
     from mathutils.bvhtree import BVHTree
@@ -124,7 +128,7 @@ def drape(room, x0, waist, x1=1.04, y0=0.18, y1=0.90, loft=0.05, slant=0.20):
     legs.hide_render = legs.hide_viewport = True
     bpy.context.view_layer.update()
     verts, polys = [], []
-    for n in ("Blanket_LegsProxy", "Sofa", "Blanket_BodyProxy", "Human_Torso", "Room_Floor"):   # over her arms and shoulder
+    for n in over or ("Blanket_LegsProxy", "Sofa", "Blanket_BodyProxy", "Human_Torso", "Room_Floor"):   # over her arms and shoulder
         o = bpy.data.objects[n]
         off = len(verts)
         verts += [o.matrix_world @ v.co for v in o.data.vertices]
@@ -166,7 +170,7 @@ def drape(room, x0, waist, x1=1.04, y0=0.18, y1=0.90, loft=0.05, slant=0.20):
         for j in range(ny):
             for i in range(nx):
                 bm.faces.new((g[j][i], g[j][i + 1], g[j + 1][i + 1], g[j + 1][i]))
-    ob = _mesh("Blanket", [sheet], _throw_mat(), room)
+    ob = _mesh("Blanket", [sheet], mat or _throw_mat(), room)
     # soft fabric lumps and folds everywhere (also on the steep front, where height-only folds do not show)
     for p in ob.data.polygons:
         p.use_smooth = True                               # soft fabric, not faceted sheet
@@ -249,8 +253,8 @@ def puffy_duvet(room, root):
     hand = root.matrix_world @ Vector((-0.06, -0.26, 0.80))
     els = [(P(0.84) + Vector((0.02, -0.04, -0.01)), (0.24, 0.30, 0.25)),      # over her chest, below the shoulder
            (hand + Vector((0.00, -0.03, 0.03)), (0.22, 0.18, 0.18)),         # over her forearm and hand
-           (Vector((P(0.50).x + 0.08, y0 - 0.02, S + 0.30)), (0.33, 0.31, 0.27)),  # hip: the big round roll
-           (Vector((0.50, y0 - 0.08, S + 0.21)), (0.34, 0.31, 0.20)),        # thighs and knees
+           (Vector((P(0.50).x + 0.10, y0 - 0.02, S + 0.27)), (0.40, 0.31, 0.22)),  # hip: a long soft roll
+           (Vector((0.52, y0 - 0.08, S + 0.19)), (0.40, 0.31, 0.17)),        # thighs and knees
            (Vector((0.86, y0 - 0.04, S + 0.15)), (0.22, 0.28, 0.15)),        # feet
            (Vector((0.28, y0 - 0.30, S + 0.07)), (0.58, 0.12, 0.10))]        # front rolling over the seat
     mb = bpy.data.metaballs.new("DuvetMB")
@@ -271,12 +275,15 @@ def puffy_duvet(room, root):
     me.materials.append(mat)
     for p in me.polygons:
         p.use_smooth = False                      # soft low-poly facets like the rest of the set
-    ob = bpy.data.objects.new("Blanket", me)
+    ob = bpy.data.objects.new("Blanket_Puff", me)           # the soft filling the blanket cloth is draped over
     room.objects.link(ob)
-    dec = ob.modifiers.new("LowPoly", "DECIMATE")
-    dec.ratio = 0.35
+    bpy.context.view_layer.update()
+    # the blanket itself: soft cloth dropped over that shape, with a hem, folds, and its front hanging over the seat
+    bl = drape(room, P(1.00).x, P(0.72), y0=0.12, loft=0.03, slant=-0.12, over=("Blanket_Puff", "Sofa", "Room_Floor"), mat=mat)
+    for p in bl.data.polygons:
+        p.use_smooth = True
     print("Duvet:", len(me.vertices), "verts")
-    return ob
+    return bl
 
 
 def rest_on_pillow(sc, room):
@@ -306,9 +313,7 @@ def rest_on_pillow(sc, room):
     print("Pillow:", tuple(round(x, 3) for x in pc), "head moved", round(-0.02 - d, 3), "verts over pillow", len(over))
     # hair on the pillow side lies on the pillow surface instead of disappearing into it
     head.rotation_euler = r0
-    # hands tucked away under the blanket (reference: no hands in frame)
-    hands = bpy.data.objects["Human_Hands"]
-    hands.hide_render = hands.hide_viewport = True
+    # her lower hand rests on the pillow under her chin; the other is under the blanket
     # her lavender blanket (same throw) dropped over her from the shoulder down, arms underneath
     o = bpy.data.objects.get("Blanket")
     if o:
