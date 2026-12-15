@@ -594,7 +594,7 @@ def apply_morning():
     head_world = hroot.matrix_world @ head.matrix_local.to_translation()
     look = (MID_MASCOTS - head_world)
     local = (hroot.matrix_world.to_3x3() @ rh.to_3x3()).inverted() @ look
-    g = Vector((local.x, 0, local.z)).normalized() * 0.008     # small: dot pupils stay on the eye
+    g = Vector((local.x, 0, local.z)).normalized() * 0.035     # pupils clearly on Claude and Codex (reference)
     print("GAZE local", tuple(round(c, 3) for c in local), "g", tuple(round(c, 4) for c in g),
           "head", tuple(round(c, 3) for c in head_world))
     for v in bpy.data.objects["Human_Pupils"].data.vertices:

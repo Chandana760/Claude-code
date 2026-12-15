@@ -49,3 +49,8 @@ Captions sit inside the Instagram grid at the same height in every shot, clear o
 - Maya close-up: camera low, looking slightly up; face in the lower middle with wall above (lens 40), rolled 10 degrees so her head keeps the reference's gentle tilt.
 - Claude's eyes: normal on "I'm not finished asking", small squares on "But I had a list ready" (reference).
 - Captions: top band everywhere like the reference (y 300 on the wides, y 255 on all close-ups), inside the IG 3:4 grid, never on a face.
+
+## Update (Maya looks at Claude and Codex)
+- Maya close-up: eye-level camera (-0.58,-0.42,1.02) aimed at (-0.69,0.50,0.99), lens 40, rolled 18 deg: her head sits nearly upright with a gentle tilt and her face fills the lower middle under the caption, like the reference.
+- Her pupils are turned toward Claude and Codex on the table (gaze nudge 0.035).
+- Line 4 "I'm not finished asking." is a new, sharper take (vo/C_tts_03d.mp3): Claude is irritated at being cut off.
