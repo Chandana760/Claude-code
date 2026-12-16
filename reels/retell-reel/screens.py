@@ -59,15 +59,16 @@ BLUE = (37, 99, 235)
 
 def _bar(d, url):
     """browser bar + app header, as on the reference screens"""
-    d.rectangle((0, 0, MW, 44), fill=(236, 237, 240))
-    for k, c in enumerate(((255, 95, 87), (254, 188, 46), (40, 200, 64))):
-        d.ellipse((18 + k * 26, 15, 32 + k * 26, 29), fill=c)
-    d.rounded_rectangle((120, 9, 700, 35), 12, fill=(255, 255, 255))
-    d.text((140, 12), url, font=F("Medium", 17), fill=MUTED)
-    d.line((0, 44, MW, 44), fill=LINE, width=2)
-    d.ellipse((34, 70, 60, 96), outline=INK, width=4)          # plain round glyph (no brand logo)
-    d.ellipse((43, 79, 51, 87), fill=INK)
-    d.text((74, 66), "Retell AI", font=F("Bold", 27), fill=INK)
+    d.rectangle((0, 0, MW, 58), fill=(232, 233, 236))
+    d.ellipse((18, 21, 34, 37), fill=(40, 200, 64))
+    d.rounded_rectangle((60, 10, 760, 48), 12, fill=(255, 255, 255))
+    d.text((84, 16), url, font=F("Medium", 23), fill=(95, 99, 108))
+    cx, cy = 34, 120                                          # plain spark glyph (no brand logo)
+    for k in range(8):
+        import math
+        a = k * math.pi / 4
+        d.line((cx + 7 * math.cos(a), cy + 7 * math.sin(a), cx + 16 * math.cos(a), cy + 16 * math.sin(a)), fill=INK, width=4)
+    d.text((62, 102), "Retell AI", font=F("SemiBold", 34), fill=INK)
 
 
 def monitor_draft():
@@ -75,7 +76,7 @@ def monitor_draft():
     im = Image.new("RGB", (MW, MH), BG); d = ImageDraw.Draw(im)
     _bar(d, "retellai.com")
     for k, t in enumerate(("Agents", "Pricing", "Docs")):
-        d.text((900 + k * 140, 70), t, font=F("Medium", 24), fill=MUTED)
+        d.text((900 + k * 140, 106), t, font=F("Medium", 26), fill=MUTED)
     d.text((60, 190), "Voice agents", font=F("Black", 118), fill=INK)
     d.text((60, 330), "that answer", font=F("Black", 118), fill=INK)
     d.text((60, 470), "every call.", font=F("Black", 118), fill=INK)
@@ -98,47 +99,45 @@ def monitor_draft():
 
 
 def monitor_live():
-    """shot 8: the agent Claude built (reference layout: header, rows with checks, green Live bar)"""
+    """shot 8: the agent Claude built (reference layout: grey row cards with checks, green Live bar, big type)"""
     im = Image.new("RGB", (MW, MH), BG); d = ImageDraw.Draw(im)
-    _bar(d, "retellai.com/agents/setup")
-    d.text((50, 130), "Bright Smile Dental", font=F("Bold", 58), fill=INK)
-    rows = [("Business", "Dental"), ("Website", "brightsmiledental.com"), ("Learned", "services · hours · booking")]
-    y = 230
-    for k, v in rows:
-        d.line((50, y, MW - 40, y), fill=LINE, width=2)
-        d.text((70, y + 34), k, font=F("Regular", 24), fill=MUTED)
-        d.text((330, y + 28), v, font=F("SemiBold", 32), fill=INK)
-        _check(d, MW - 90, y + 48, 20)
-        y += 98
-    d.line((50, y, MW - 40, y), fill=LINE, width=2)
-    d.rounded_rectangle((50, y + 22, MW - 40, y + 112), 14, fill=GREEN)
-    d.ellipse((MW // 2 - 62, y + 57, MW // 2 - 42, y + 77), fill="white")
-    d.text((MW // 2 - 30, y + 67), "Live", font=F("Bold", 40), fill="white", anchor="lm")
+    _bar(d, "retellai.com/setup")
+    d.text((22, 188), "Bright Smile Dental", font=F("Bold", 76), fill=INK)
+    rows = [("Business", "Dental"), ("Website", "brightsmiledental.com"), ("Learned", "services \u00b7 hours \u00b7 booking")]
+    for k, (lab, val) in enumerate(rows):
+        yc = 368 + k * 137
+        d.rounded_rectangle((14, yc - 56, MW - 14, yc + 56), 14, fill=(246, 246, 248), outline=(234, 234, 238), width=2)
+        d.text((48, yc), lab, font=F("Regular", 31), fill=(120, 124, 132), anchor="lm")
+        d.text((340, yc), val, font=F("SemiBold", 44), fill=INK, anchor="lm")
+        _check(d, MW - 58, yc, 26)
+    yc = 783
+    d.rounded_rectangle((14, yc - 60, MW - 14, yc + 60), 16, fill=(18, 140, 70))
+    d.ellipse((MW // 2 - 66, yc - 11, MW // 2 - 44, yc + 11), fill="white")
+    d.text((MW // 2 - 30, yc), "Live", font=F("Bold", 50), fill="white", anchor="lm")
     return im
 
 
 def monitor_calendar():
-    """shot 15: the booking lands in the calendar (reference layout)"""
+    """shot 15: the booking lands in the calendar (reference layout, big type)"""
     im = Image.new("RGB", (MW, MH), BG); d = ImageDraw.Draw(im)
     _bar(d, "retellai.com/calendar")
-    x0 = 130
-    d.text((x0, 130), "Calendar · Bright Smile Dental", font=F("Bold", 50), fill=INK)
-    gx, gy, tw, cw, rh = x0, 215, 110, 250, 92
+    d.text((170, 222), "Calendar \u00b7 Bright Smile Dental", font=F("Bold", 54), fill=INK, anchor="lm")
+    gx, gy, tw, cw, rh = 150, 290, 130, 300, 118
     gw = tw + 3 * cw
-    d.rounded_rectangle((gx, gy, gx + gw, gy + 50 + 4 * rh + 10), 10, outline=LINE, width=3)
-    d.rectangle((gx + 2, gy + 2, gx + gw - 2, gy + 50), fill=(246, 247, 249))
+    d.rounded_rectangle((gx, gy, gx + gw, gy + 62 + 4 * rh + 10), 12, outline=(226, 228, 232), width=3)
+    d.rectangle((gx + 3, gy + 3, gx + gw - 3, gy + 62), fill=(247, 247, 249))
     for k, c in enumerate(("Thu", "Fri", "Sat")):
-        d.text((gx + tw + k * cw + 14, gy + 13), c, font=F("SemiBold", 24), fill=INK)
+        d.text((gx + tw + k * cw + 18, gy + 32), c, font=F("SemiBold", 32), fill=INK, anchor="lm")
     for k, t in enumerate(("9:00", "10:00", "11:00", "12:00")):
-        d.text((gx + 16, gy + 64 + k * rh), t, font=F("Regular", 22), fill=MUTED)
+        d.text((gx + 20, gy + 100 + k * rh), t, font=F("Regular", 28), fill=(120, 124, 132), anchor="lm")
     def ev(col, row, label, fill, ink, bold=False):
-        ex = gx + tw + col * cw + 6; ey = gy + 56 + row * rh
-        d.rectangle((ex, ey, ex + cw - 12, ey + rh - 10), fill=fill)
-        d.text((ex + 12, ey + 12), label, font=F("Bold" if bold else "Medium", 24), fill=ink)
-    blue, bink = (225, 236, 252), (45, 70, 120)
+        ex = gx + tw + col * cw + 6; ey = gy + 70 + row * rh
+        d.rounded_rectangle((ex, ey, ex + cw - 14, ey + rh - 12), 8, fill=fill)
+        d.text((ex + 16, ey + (rh - 12) // 2), label, font=F("Bold" if bold else "Medium", 32), fill=ink, anchor="lm")
+    blue, bink = (222, 234, 252), (40, 66, 120)
     ev(1, 0, "Cleaning", blue, bink); ev(0, 1, "Filling", blue, bink); ev(1, 1, "Check-up", blue, bink)
     ev(0, 2, "Whitening", blue, bink)
-    ev(2, 1, "New booking ✓", GREEN, "white", True)
+    ev(2, 1, "New booking \u2713", (34, 160, 90), "white", True)
     return im
 
 
@@ -146,32 +145,32 @@ PW, PH = 600, 1046
 
 
 def phone_recents():
+    """reference Recents: white, big bold title, red 'Agent test (100)', rows with 'mobile' and times; big readable type"""
     im = Image.new("RGB", (PW, PH), (255, 255, 255)); d = ImageDraw.Draw(im)
-    d.text((40, 40), "9:41", font=F("SemiBold", 26), fill=INK)
-    d.text((40, 110), "Recents", font=F("Bold", 58), fill=INK)
-    times = ["9:02 pm", "8:57 pm", "8:51 pm", "8:44 pm", "8:38 pm", "8:31 pm", "8:25 pm", "8:19 pm", "8:12 pm", "8:06 pm", "7:59 pm"]
-    y = 210
+    d.text((44, 74), "Recents", font=F("Bold", 78), fill=INK)
+    times = ["9:02 pm", "8:57 pm", "8:51 pm", "8:44 pm", "8:38 pm", "8:31 pm", "8:25 pm", "8:19 pm", "8:12 pm"]
+    y = 200
     for k, t in enumerate(times):
         name = "Agent test (100)" if k == 0 else "Agent test"
-        d.text((40, y), name, font=F("SemiBold", 34), fill=RED if k == 0 else INK)
-        d.text((40, y + 42), "mobile", font=F("Regular", 22), fill=MUTED)
-        d.text((PW - 40 - d.textlength(t, font=F("Regular", 24)), y + 18), t, font=F("Regular", 24), fill=MUTED)
-        d.line((40, y + 76, PW, y + 76), fill=LINE, width=2)
-        y += 84
+        d.text((44, y), name, font=F("SemiBold", 44), fill=(222, 40, 40) if k == 0 else INK)
+        d.text((44, y + 52), "mobile", font=F("Regular", 26), fill=MUTED)
+        d.text((PW - 40, y + 30), t, font=F("Regular", 28), fill=MUTED, anchor="rm")
+        y += 94
     return im
 
 
 def phone_call(timer=None):
-    """reference call screen: dark, white inner border, round initial, name on one line, timer"""
-    im = Image.new("RGB", (PW, PH), (240, 241, 245)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((14, 14, PW - 14, PH - 14), 26, fill=(30, 33, 44))
-    for k in range(20, PH - 20):                               # soft dark gradient
-        c = int(30 + 12 * k / PH)
-        d.line((22, k, PW - 22, k), fill=(c, c + 3, c + 14))
-    d.ellipse((PW // 2 - 62, 250, PW // 2 + 62, 374), fill=(112, 118, 136))
-    d.text((PW // 2, 312), "B", font=F("Bold", 70), fill="white", anchor="mm")
-    d.text((PW // 2, 450), "Bright Smile Dental", font=F("Bold", 50), fill="white", anchor="mm")
-    d.text((PW // 2, 510), timer or "calling…", font=F("Medium", 30), fill=(200, 204, 214), anchor="mm")
+    """reference call screen: bright white border round a dark navy screen, round initial, big name, timer"""
+    im = Image.new("RGB", (PW, PH), (250, 250, 252)); d = ImageDraw.Draw(im)
+    d.rectangle((22, 22, PW - 22, PH - 22), fill=(30, 34, 48))
+    for k in range(22, PH - 22):                               # soft dark gradient
+        c = int(30 + 14 * k / PH)
+        d.line((22, k, PW - 22, k), fill=(c, c + 4, c + 18))
+    d.ellipse((PW // 2 - 72, 300, PW // 2 + 72, 444), fill=(118, 126, 148))
+    d.text((PW // 2, 372), "B", font=F("Bold", 84), fill="white", anchor="mm")
+    d.text((PW // 2, 520), "Bright Smile", font=F("Bold", 66), fill="white", anchor="mm")
+    d.text((PW // 2, 594), "Dental", font=F("Bold", 66), fill="white", anchor="mm")
+    d.text((PW // 2, 664), timer or "calling\u2026", font=F("SemiBold", 38), fill=(210, 214, 224), anchor="mm")
     return im
 
 

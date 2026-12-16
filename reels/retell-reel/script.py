@@ -16,7 +16,7 @@ SCRIPT = [   # (who, text, shot, act, unused)
   ('M', "Are you open on Saturdays?", 'maya', 'flat', 0),
   ('A', "Yes, we're open from nine to one. Would you like me to book you in?", 'maya', 'flat', 0),
   ('M', "Sure.", 'maya', 'flat', 0),
-  ('A', "There's a ten o'clock slot. Should I book it?", 'call', 'flat', 0),
+  ('A', "There's a ten o'clock slot. Should I book it?", 'maya', 'flat', 0),
   ('M', "Yes.", 'maya', 'flat', 0),
   ('A', "You're booked for Saturday at ten.", 'screen2', 'flat', 0),
   ('M', "That took three minutes. What is this?", 'maya', 'flat', 0),
@@ -24,7 +24,7 @@ SCRIPT = [   # (who, text, shot, act, unused)
   ('M', "Let's not talk about the first one.", 'end', 'flat', 0),
 ]
 DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: each prop sits where the video has it
-  "Monitor":     ((0.98, 0.12), -35, (1.05, 1.2, 1.32)),   # reference wide: right beside her, turned to face her, edge at her shoulder, top level with her hair
+  "Monitor":     ((0.98, 0.12), -35, (1.05, 1.2, 1.05)),   # reference wide: right beside her, turned to face her, edge at her shoulder, top level with her hair
   "Keyboard":    ((0.58, -0.16), -8, 1.25),   # dark keyboard across her front, behind the mug
   "Mug":         ((0.55, -0.42), 0, (1.69, 1.69, 1.35)),     # white mug front-left of centre, handle to the right
   "StickyNotes": ((0.60, -0.50), 4, (1.85, 1.25, 1.0)),    # white notepad under/in front of the mug, yellow sticky on its right
@@ -60,13 +60,13 @@ PROP_COLORS = {"M_Char_Outfit": (0.25, 0.074, 0.30), "M_Char_Tee": (0.040, 0.036
                "M_MonitorPlastic": (0.012, 0.012, 0.014)}   # solid dark charcoal monitor casing
 DESK_HIDE = ["Window_Frame"]   # no lamp; deep box frame replaced by thin glass-wall bars (reference)           # no lamp on the desk (reference)
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
-PHONE_TARGET = (-0.16, -0.48, 1.07)     # fist on her chest, just left of and behind the phone
+PHONE_TARGET = (0.0, -0.50, 0.97)     # fist low at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
 PHONE_OFFSET = (0.045, 0.03, -0.05)   # phone centred on her chest (x 0.46), top edge just below her chin
-PHONE_ROT = (-12, 0, -4)               # 12 deg back, 15 deg turned in toward her face
+PHONE_ROT = (-24, 0, 24)               # tipped back and turned so the top leans across (reference)
 PHONE_HAND_SCALE = 0.85                 # smaller fist, tucked behind the phone's left side
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
-PHONE_COLOR = (0.0159, 0.0185, 0.0232)   # #22252A dark charcoal
+PHONE_COLOR = (0.20, 0.075, 0.055)   # warm brown case like hers (reference), not black
 PHONE_SIZE = (0.135, 0.017, 0.235)
 HEAD_PHONE_PITCH = 11                  # head tipped toward the phone at her chest as she reads it out (reference)
 HEAD_YAW_PHONE = -18                    # face turned a little toward the phone in her right hand (screen left)
@@ -99,7 +99,7 @@ DESK_PROPS = {
 # Cameras (1080x1920, 24 fps). Standard desk cameras (4-tuples) + this episode's own angles (6-tuples)
 CAMS = {
   "Cam_Wide":   ((0.40, -1.60, 1.05), (0.62, 0.30, 1.08), 28, 4.0),          # REF wide: her left of centre, Claude front-left, monitor right
-  "Cam_Human":  ((0.40, -1.00, 1.18), (0.45, 0.50, 1.24), 36, 2.0),          # REF her close-up: face centre, phone at her chest
+  "Cam_Human":  ((0.40, -1.00, 1.18), (0.45, 0.50, 1.26), 44, 2.0),          # REF her close-up: face centre, phone at her chest
   "Cam_Mascot": ((0.10, -1.10, 0.84), (0.21, -0.40, 0.93), 38, 1.6),         # REF Claude close-up at desk level, her soft behind
   "phone":   ("Cam_PhoneOTS", (0.36, 0.32, 1.28), (0.34, -0.10, 0.97), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
   "call":    ("Cam_CallOTS", (0.36, 0.32, 1.28), (0.34, -0.10, 0.97), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
@@ -108,15 +108,15 @@ CAMS = {
   "end":     ("Cam_EndWide", (0.40, -1.60, 1.05), (0.62, 0.30, 1.08), 28, 4.0, (0.45, 0.30, 1.25)),
 }
 SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
-CAM_MOVES = [(7, "screen", 24, 25.5), (14, "screen2", 24, 25.5), (2, "phone", 30, 44), (8, "call", 33, 40), (12, "call", 35, 41)]   # (line, cam, lens from, lens to): push-ins (reference)
+CAM_MOVES = [(2, "phone", 30, 44), (8, "call", 33, 40)]   # (line, cam, lens from, lens to): push-ins (reference)
 CAM_PATH = {17: (60, (0.40, -2.30, 1.25), (0.62, 0.30, 1.02), 28)}              # end: pulls back to a wider frame (reference)
 # Her view of the phone: the monitor sits behind the phone (reference), her own head is out of the way, Claude out of view
-_SCREEN_SET = {"Keyboard": ((0.80, -0.15), -35, None), "BookStack": ((1.16, -0.05), -35, None)}   # keyboard centred below, books right of the stand (reference)
+_SCREEN_SET = {"Keyboard": ((0.800, -0.137), 55, None), "BookStack": ((1.16, -0.05), -35, None)}   # keyboard centred below, books right of the stand (reference)
 SHOT_XFORM = {"phone": {"Monitor": ((0.24, -0.42), 158, None)}, "call": {"Monitor": ((0.24, -0.42), 158, None)},
               "screen": _SCREEN_SET, "screen2": _SCREEN_SET}
 _HEAD = ["Human_Head", "Human_HeadMesh", "Human_Hair", "Human_Glasses", "Human_Lashes", "Human_Eyebrows", "Human_Eyelids",
          "Human_Pupils", "Human_EyeWhites", "Human_Mouth", "Human_Blush", "Human_Neck"]
-SHOT_HIDE = {"Mug": ["claude"], "Monitor": ["maya"], "Mascot_Root": ["phone", "call"], **{n: ["phone", "call"] for n in _HEAD}}
+SHOT_HIDE = {"DeskLamp": ["screen", "screen2"], "Mug": ["claude"], "Monitor": ["maya"], "Mascot_Root": ["phone", "call"], **{n: ["phone", "call"] for n in _HEAD}}
 EXPOSURE = -0.40
 
 

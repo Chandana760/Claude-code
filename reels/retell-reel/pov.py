@@ -7,17 +7,20 @@ from mathutils import Matrix, Vector, Euler
 
 # phone pose relative to the POV camera (-Z forward, +Y up)
 DIST = 0.44                 # metres in front of the lens
-SHIFT = (-0.022, 0.012)    # x (right), y (up) at that distance
+SHIFT = (-0.022, 0.012)     # x (right), y (up) at that distance
 TILT = 24                   # top of the phone tipped away from her (deg)
-YAW = 16                    # screen turned a touch to the right: its left edge shows (deg)
+YAW = 10                    # screen turned a touch to the right: its left edge shows (deg)
 ROLL = -8                   # top leans to the right in frame (deg)
-SCREEN_BOOST = 2.4          # screen brighter in her view (reference: glowing white)
-CASE_COLOR = (0.045, 0.020, 0.016)   # dark brown case (reference)
-CASE_RIM, CASE_BACK = 0.007, -0.006  # bezel width around the screen, case pushed behind the glass
-# hand pieces in PHONE-local space (-x = right in frame, +y = screen side toward her, z up); phone ~0.137 x 0.235 m
-FIST = ((-0.050, -0.006, -0.140), (0.058, 0.046, 0.050), (0, 25, 0))
-THUMB = ((-0.018, 0.022, -0.086), (0.017, 0.013, 0.036), (0, -25, 0))
-SLEEVE = ((-0.060, 0.010, -0.160), (-0.060, 0.300, -0.320), 0.072)   # from the wrist along dir, radius
+PHONE_W, PHONE_T, PHONE_H = 0.128, 0.016, 0.228   # her phone's proportions (reference)
+CASE_COLOR = (0.105, 0.040, 0.032)   # warm brown case (reference), not black
+CASE_RIM = 0.007                     # case border round the screen
+SCREEN_STRENGTH = 2.2                # bright, readable screen (reference)
+# hands in PHONE-local space (-x = right in frame, +y = screen side toward her, z up)
+FIST = ((-0.012, -0.004, -0.150), (0.060, 0.048, 0.055), (0, 15, 0))      # right fist under the phone (bottom centre)
+THUMB = ((-0.004, 0.022, -0.094), (0.025, 0.019, 0.036), (0, 8, 0))       # thumb up onto the lower screen
+FIST_L = ((0.085, 0.004, -0.150), (0.055, 0.050, 0.060), (0, -20, 0))     # her other hand, bottom left (reference)
+SLEEVE = ((-0.030, 0.000, -0.185), (-0.050, 0.260, -0.300), 0.072)        # sleeves running out of frame
+SLEEVE_L = ((0.110, 0.010, -0.185), (0.090, 0.260, -0.300), 0.072)
 
 
 def _ellipsoid(bm, centre, radii, rot_deg, mat_index, subdiv=2):
@@ -57,53 +60,77 @@ def phone_matrix(cam):
     return cm @ local
 
 
+def _screen_material(bpy, src_mat):
+    """the phone's live screen images, mapped by UV onto a flat screen (brighter for her view)"""
+    tex = next(n for n in src_mat.node_tree.nodes if n.type == "TEX_IMAGE")
+    m = bpy.data.materials.new("M_POVScreen"); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear()
+    t = nt.nodes.new("ShaderNodeTexImage"); t.image = tex.image; t.interpolation = "Linear"
+    for a in ("frame_duration", "frame_start", "frame_offset", "use_auto_refresh", "use_cyclic"):
+        setattr(t.image_user, a, getattr(tex.image_user, a))
+    uv = nt.nodes.new("ShaderNodeTexCoord")
+    nt.links.new(uv.outputs["UV"], t.inputs["Vector"])
+    e = nt.nodes.new("ShaderNodeEmission"); e.inputs["Strength"].default_value = SCREEN_STRENGTH
+    nt.links.new(t.outputs["Color"], e.inputs["Color"])
+    o = nt.nodes.new("ShaderNodeOutputMaterial"); nt.links.new(e.outputs["Emission"], o.inputs["Surface"])
+    return m
+
+
+def _flat_mat(bpy, name, col, rough=0.55):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*col, 1); b.inputs["Roughness"].default_value = rough
+    return m
+
+
 def build(bpy, cam_name="Cam_PhoneOTS"):
+    """her phone as in the reference: warm brown case, bright screen, both hands holding it from below"""
+    sc = bpy.context.scene
     cam = bpy.data.objects[cam_name]
-    src = bpy.data.objects["Phone"]
-    ph = bpy.data.objects.new("POV_Phone", src.data.copy())
-    bpy.context.scene.collection.objects.link(ph)
-    for i, m in enumerate(ph.data.materials):
-        if m is None:
-            continue
-        if m.name.startswith("M_RetellPhone"):              # same live screen images, brighter
-            c = m.copy()
-            for n in c.node_tree.nodes:
-                if n.type == "EMISSION":
-                    n.inputs["Strength"].default_value *= SCREEN_BOOST
-                elif n.type == "BSDF_PRINCIPLED":
-                    n.inputs["Emission Strength"].default_value *= SCREEN_BOOST
-            ph.data.materials[i] = c
-    ph.matrix_world = phone_matrix(cam)
-    co = [v.co for v in src.data.vertices]
-    W, T, H = (max(c[k] for c in co) - min(c[k] for c in co) for k in range(3))
-    skin = bpy.data.objects["Human_Hands"].data.materials[0]
-    outfit = bpy.data.objects["Human_Body"].data.materials[0]
-    case = bpy.data.materials.new("M_POVCase"); case.use_nodes = True
-    b = case.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (*CASE_COLOR, 1); b.inputs["Roughness"].default_value = 0.55
-    cme = bpy.data.meshes.new("POV_Case"); cme.materials.append(case)
-    cb = bmesh.new(); _case(cb, W, T, H, 0); cb.to_mesh(cme); cb.free()
-    for p in cme.polygons:
-        p.use_smooth = False
-    cob = bpy.data.objects.new("POV_Case", cme); bpy.context.scene.collection.objects.link(cob)
-    cob.parent = ph; cob.matrix_parent_inverse = Matrix.Identity(4)
-    me = bpy.data.meshes.new("POV_Hand")
-    for m in (skin, outfit):
-        me.materials.append(m)
+    W, T, H = PHONE_W, PHONE_T, PHONE_H
+    me = bpy.data.meshes.new("POV_Phone")
+    me.materials.append(_flat_mat(bpy, "M_POVCase", CASE_COLOR))
+    me.materials.append(_screen_material(bpy, bpy.data.materials["M_RetellPhone"]))
     bm = bmesh.new()
-    _ellipsoid(bm, *FIST, 0)
-    _ellipsoid(bm, *THUMB, 0)
-    _sleeve(bm, SLEEVE[0], SLEEVE[1], SLEEVE[2], 1)
+    out = bmesh.ops.create_cube(bm, size=1.0)
+    vs = set(out["verts"])
+    bmesh.ops.transform(bm, matrix=Matrix.Diagonal((W, T, H, 1)), verts=list(vs))
+    bmesh.ops.bevel(bm, geom=[e for e in bm.edges if e.verts[0] in vs and e.verts[1] in vs],
+                    offset=0.011, segments=3, affect="EDGES")
+    sw, sh, y = W / 2 - CASE_RIM, H / 2 - CASE_RIM, T / 2 + 0.0006
+    # screen quad facing +Y (her side); viewer's right is -X, so u runs from +X to -X
+    q = [bm.verts.new(c) for c in ((sw, y, -sh), (-sw, y, -sh), (-sw, y, sh), (sw, y, sh))]
+    f = bm.faces.new(q); f.material_index = 1
+    f.normal_update()
+    if f.normal.y < 0:
+        f.normal_flip()
+    uvl = bm.loops.layers.uv.new("UVMap")
+    for l in f.loops:
+        co = l.vert.co
+        l[uvl].uv = ((sw - co.x) / (2 * sw), (co.z + sh) / (2 * sh))
     bm.to_mesh(me); bm.free()
     for p in me.polygons:
         p.use_smooth = False
-    hand = bpy.data.objects.new("POV_Hand", me)
-    bpy.context.scene.collection.objects.link(hand)
+    ph = bpy.data.objects.new("POV_Phone", me); sc.collection.objects.link(ph)
+    ph.matrix_world = phone_matrix(cam)
+    skin = bpy.data.objects["Human_Hands"].data.materials[0]
+    outfit = bpy.data.objects["Human_Body"].data.materials[0]
+    hm = bpy.data.meshes.new("POV_Hand"); hm.materials.append(skin); hm.materials.append(outfit)
+    bm = bmesh.new()
+    for e in (FIST, FIST_L):
+        _ellipsoid(bm, *e, 0)
+    _ellipsoid(bm, *THUMB, 0)
+    _sleeve(bm, *SLEEVE, 1)
+    _sleeve(bm, *SLEEVE_L, 1)
+    bm.to_mesh(hm); bm.free()
+    for p in hm.polygons:
+        p.use_smooth = False
+    hand = bpy.data.objects.new("POV_Hand", hm); sc.collection.objects.link(hand)
     hand.parent = ph; hand.matrix_parent_inverse = Matrix.Identity(4)
-    ld = bpy.data.lights.new("POV_Glow", "POINT"); ld.energy = 6.0; ld.color = (1.0, 0.85, 0.7); ld.shadow_soft_size = 0.05
-    gl = bpy.data.objects.new("POV_Glow", ld); bpy.context.scene.collection.objects.link(gl)
-    gl.parent = ph; gl.location = (0.0, 0.09, -0.02)    # screen light onto her thumb (reference)
-    return [ph, hand, gl, cob]
+    ld = bpy.data.lights.new("POV_Glow", "POINT"); ld.energy = 5.0; ld.color = (1.0, 0.85, 0.7); ld.shadow_soft_size = 0.05
+    gl = bpy.data.objects.new("POV_Glow", ld); sc.collection.objects.link(gl)
+    gl.parent = ph; gl.location = (0.0, 0.08, -0.05)    # screen light onto her thumb (reference)
+    return [ph, hand, gl]
 
 
 HIDE_IN_POV = ["Human_Body", "Human_Hands", "Human_Torso", "Human_Outfit_TeeCollar", "Human_Chair", "Phone", "PhoneGlow"]
@@ -144,39 +171,110 @@ def keyframe(bpy, pov_obs, pov_cams=("Cam_PhoneOTS", "Cam_CallOTS"), also_hide=(
 SCREEN_CAMS = ("Cam_ScreenCU", "Cam_ScreenCU2")
 
 
-def _at_marks(bpy, ob, path, cams, on_value, frames_marks):
-    """key a property per cut: on_value while one of cams is live, the object's own value otherwise"""
-    base = getattr(ob, path).copy() if hasattr(getattr(ob, path), "copy") else getattr(ob, path)
-    for f, c in frames_marks:
-        setattr(ob, path, on_value if c in cams else base)
-        ob.keyframe_insert(path, frame=f)
-    setattr(ob, path, base)
-
-
 def stage_screen(bpy):
-    """monitor close-ups (reference shots 8 + 11): lamp glowing above-left of the screen, dark wall behind,
-    her out of frame"""
+    """monitor close-ups (reference shots 8 + 11): camera dead straight on the screen and level, screen filling the
+    width; low-poly lamp head glowing top-left facing the camera; dark wall behind; keyboard centred below; books at
+    the right edge of the stand. Cameras and props are keyed per cut (CONSTANT)."""
     import math
     sc = bpy.context.scene
     marks = sorted((m.frame, m.camera.name if m.camera else "") for m in sc.timeline_markers)
-    lamp = bpy.data.objects["DeskLamp"]
-    _at_marks(bpy, lamp, "location", SCREEN_CAMS, Vector((0.76, 0.39, 1.20)), marks)
-    _at_marks(bpy, lamp, "rotation_euler", SCREEN_CAMS, Euler((0, 0, math.radians(125))), marks)
-    for layer in lamp.animation_data.action.layers:        # hold each cut's pose (no drift between cuts)
-        for strip in layer.strips:
-            for cb in strip.channelbags:
-                for fc in cb.fcurves:
-                    for kp in fc.keyframe_points:
-                        kp.interpolation = "CONSTANT"
+    ends = {}
+    for i, (f, c) in enumerate(marks):
+        ends.setdefault(c, []).append((f, marks[i + 1][0] - 1 if i + 1 < len(marks) else sc.frame_end))
+    scr = bpy.data.objects["Monitor_Screen"]
+    mw = scr.matrix_world
+    bb = [mw @ Vector(c) for c in scr.bound_box]
+    C = sum(bb, Vector()) / 8
+    front = -(mw.to_3x3() @ Vector((0, 1, 0))); front.z = 0; front.normalize()     # screen faces -Y
+    sw = max((v - C).dot(front.cross(Vector((0, 0, 1))).normalized()) for v in bb) * 2
+    right = Vector((0, 0, 1)).cross(front).normalized()                             # camera's right (looking at the screen)
+    if right.dot(Vector((0, 0, 1)).cross(-front)) < 0:
+        right = -right
+    right = (-front).cross(Vector((0, 0, 1))).normalized()
+    up = Vector((0, 0, 1))
+    D = SCR_DIST
+    lens = 18.0 * (9 / 16) * D / (0.5 * sw / SCR_FILL)
+    pitch = math.radians(SCR_PITCH)                           # a touch above, looking down: keyboard + stand in view (reference)
+    loc = C + front * (D * math.cos(pitch)) + up * (D * math.sin(pitch))
+    rot = (C - loc).to_track_quat("-Z", "Y").to_euler()
+    for cn in SCREEN_CAMS:
+        cam = bpy.data.objects.get(cn)
+        if cam is None:
+            continue
+        cam.animation_data_clear(); cam.data.animation_data_clear()
+        cam.location = loc; cam.rotation_euler = rot
+        cam.data.lens = lens; cam.data.shift_x = cam.data.shift_y = 0
+        cam.data.dof.use_dof = True; cam.data.dof.focus_distance = D; cam.data.dof.aperture_fstop = 5.6
+        for f0, f1 in ends.get(cn, []):                      # gentle push-in through the shot (reference)
+            cam.data.lens = lens; cam.data.keyframe_insert("lens", frame=f0)
+            cam.data.lens = lens * SCR_PUSH; cam.data.keyframe_insert("lens", frame=f1)
+        cam.data.lens = lens
+    halfh = lambda depth: depth * 18.0 / lens
+    halfw = lambda depth: depth * 18.0 * (9 / 16) / lens
+    # low-poly lamp head, top-left, opening toward the camera (reference)
+    dep = D + 0.18
+    head = loc - front * dep + right * (LAMP_NDC[0] * halfw(dep)) + up * (LAMP_NDC[1] * halfh(dep))
+    shade = _flat_mat(bpy, "M_LampShade", (0.045, 0.014, 0.005), 0.95)
+    bulb = bpy.data.materials.new("M_LampBulb"); bulb.use_nodes = True
+    nt = bulb.node_tree; nt.nodes.clear()
+    em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (1.0, 0.93, 0.80, 1); em.inputs["Strength"].default_value = 18
+    oo = nt.nodes.new("ShaderNodeOutputMaterial"); nt.links.new(em.outputs[0], oo.inputs[0])
+    lm = bpy.data.meshes.new("ScreenLamp"); lm.materials.append(shade); lm.materials.append(bulb)
+    bm = bmesh.new()
+    aim = ((loc + right * 1.1 - up * 0.9) - head).normalized()   # opening toward the lower right: shade seen at 3/4 (reference)
+    q = aim.to_track_quat("Z", "Y").to_matrix().to_4x4()
+    o = bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.035, radius2=0.105, depth=0.12)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(head) @ q @ Matrix.Translation((0, 0, 0.0)), verts=o["verts"])
+    o2 = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.038)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(head + aim * 0.062), verts=o2["verts"])
+    for f in {f for v in o2["verts"] for f in v.link_faces}:
+        f.material_index = 1
+    pole_top = head - aim * 0.06
+    o3 = bmesh.ops.create_cone(bm, cap_ends=True, segments=5, radius1=0.011, radius2=0.011, depth=pole_top.z - 0.73)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector((pole_top.x, pole_top.y, (pole_top.z + 0.73) / 2))), verts=o3["verts"])
+    bm.to_mesh(lm); bm.free()
+    for p in lm.polygons:
+        p.use_smooth = False
+    lamp = bpy.data.objects.new("ScreenLamp", lm); sc.collection.objects.link(lamp)
+    ld = bpy.data.lights.new("ScreenLampLight", "POINT"); ld.energy = LAMP_W; ld.color = (1.0, 0.62, 0.32); ld.shadow_soft_size = 0.05
+    ll = bpy.data.objects.new("ScreenLampLight", ld); sc.collection.objects.link(ll)
+    ll.location = head - aim * 0.01          # inside the closed hood: the hood itself stays dark orange-brown (reference)
+    sb = shade.node_tree.nodes["Principled BSDF"]                      # faceted orange-brown hood, faintly lit (reference)
+    sb.inputs["Emission Color"].default_value = (0.55, 0.20, 0.07, 1); sb.inputs["Emission Strength"].default_value = 0.12
+    dd = bpy.data.lights.new("ScreenDeskWarm", "POINT"); dd.energy = DESK_W; dd.color = (1.0, 0.42, 0.15); dd.shadow_soft_size = 0.3
+    dl = bpy.data.objects.new("ScreenDeskWarm", dd); sc.collection.objects.link(dl)
+    dl.location = C + front * 0.45 + up * 0.05 - Vector((0, 0, 0.30))   # warm pool of light on the desk (reference)
+    # dark warm wall behind the monitor
     me = bpy.data.meshes.new("ScreenBackdrop")
-    me.from_pydata([(-1.5, 0, -1), (1.5, 0, -1), (1.5, 0, 1), (-1.5, 0, 1)], [], [(0, 1, 2, 3)])
-    m = bpy.data.materials.new("M_Backdrop"); m.use_nodes = True
-    b = m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (0.035, 0.022, 0.020, 1); b.inputs["Roughness"].default_value = 0.9
-    me.materials.append(m)
+    me.from_pydata([(-2.0, 0, -1.2), (2.0, 0, -1.2), (2.0, 0, 1.4), (-2.0, 0, 1.4)], [], [(0, 1, 2, 3)])
+    me.materials.append(_flat_mat(bpy, "M_Backdrop", (0.030, 0.019, 0.016), 0.9))
     bd = bpy.data.objects.new("ScreenBackdrop", me); sc.collection.objects.link(bd)
-    c = Vector((0.967, 0.102, 1.2)); n = Vector((0.574, 0.819, 0))
-    bd.location = c + n * 0.75; bd.rotation_euler = (0, 0, math.radians(-35))
-    for f, cam in marks:
-        bd.hide_render = cam not in SCREEN_CAMS
-        bd.keyframe_insert("hide_render", frame=f)
+    bd.location = C - front * 0.65
+    bd.rotation_euler = (0, 0, math.atan2(-front.x, front.y) if False else math.atan2(right.y, right.x))
+    for ob in (lamp, ll, bd, dl):
+        for f, cam in marks:
+            ob.hide_render = cam not in SCREEN_CAMS
+            ob.keyframe_insert("hide_render", frame=f)
+    mon = bpy.data.materials.get("M_RetellMonitor")            # screen glows brighter in its close-ups (reference)
+    em_ = next((n for n in mon.node_tree.nodes if n.type == "EMISSION"), None) if mon else None
+    if em_ is not None:
+        base = em_.inputs["Strength"].default_value
+        for f, cam in marks:
+            em_.inputs["Strength"].default_value = base * SCR_GLOW if cam in SCREEN_CAMS else base
+            em_.inputs["Strength"].keyframe_insert("default_value", frame=f)
+        em_.inputs["Strength"].default_value = base
+        for fc in (mon.node_tree.animation_data.action.fcurves if hasattr(mon.node_tree.animation_data.action, "fcurves") else
+                   [f for l in mon.node_tree.animation_data.action.layers for st in l.strips for cb in st.channelbags for f in cb.fcurves]):
+            for kp in fc.keyframe_points:
+                kp.interpolation = "CONSTANT"
+    return dict(C=C, front=front, right=right)
+
+
+SCR_DIST = 0.78        # camera distance from the screen
+SCR_FILL = 0.985        # screen width / frame width (edges just cropped, reference)
+SCR_PUSH = 1.04        # lens push through the shot
+LAMP_NDC = (-0.50, 0.40)   # lamp head position in frame (x right, y up, -1..1)
+LAMP_W = 8.0
+SCR_GLOW = 1.5
+SCR_PITCH = 10
+DESK_W = 9.0
