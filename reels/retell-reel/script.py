@@ -23,7 +23,7 @@ SCRIPT = [   # (who, text, shot, act, unused): the user's timeline (frames 1-112
   ('M', "We don't talk about the first one.", 'end', 'flat', 0),
 ]
 DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: each prop sits where the video has it
-  "Monitor":     ((0.98, 0.30), -50, (1.0, 1.0, 1.2)),   # reference wide: right beside her, turned to face her, edge at her shoulder, top level with her hair
+  "Monitor":     ((1.13, 0.30), -28, (1.0, 1.0, 1.2)),   # +0.15 X: room from her arm; ~28 deg inward, faces the camera more (user)   # reference wide: right beside her, turned to face her, edge at her shoulder, top level with her hair
   "Keyboard":    ((0.58, 0.04), -8, 1.25),   # dark keyboard across her front, behind the mug
   "Mug":         ((0.64, -0.12), 180, (1.69, 1.69, 1.35)),   # white mug centre-front on the notepad, handle to the left (user spec)
   "StickyNotes": ((0.62, -0.24), 4, (1.85, 1.25, 1.0)),    # white notepad under/in front of the mug, yellow sticky on its right
@@ -63,11 +63,11 @@ DESK_HIDE = ["Window_Frame"]   # no lamp; deep box frame replaced by thin glass-
 PHONE_TARGET = (0.0, -0.50, 0.95)     # fist low at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
 PHONE_OFFSET = (0.060, -0.035, 0.095)   # phone centred on her chest (x 0.46), top edge just below her chin
-PHONE_ROT = (-18, 4, 6)               # tipped back and turned so the top leans across (reference)
-PHONE_HAND_SCALE = 0.85                 # smaller fist, tucked behind the phone's left side
+PHONE_ROT = (-18, 15, 6)               # tipped back and turned so the top leans across (reference)
+PHONE_HAND_SCALE = 0.001              # her own pinched fist folds away; the rounded mitten (mascot_star.phone_hand) holds the phone
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.030, 0.024, 0.026)   # warm brown case like hers (reference), not black
-PHONE_SIZE = (0.080, 0.012, 0.160)   # matte black 0.08 x 0.012 x 0.16 (user spec)
+PHONE_SIZE = (0.060, 0.009, 0.120)   # matte black, 25% smaller than 0.08 x 0.012 x 0.16 (user: natural handheld size, REF 04)
 HEAD_PHONE_PITCH = 4                  # head tipped toward the phone at her chest as she reads it out (reference)
 HEAD_YAW_PHONE = -18                    # face turned a little toward the phone in her right hand (screen left)
 HEAD_YAW = 8                           # frames 751+: nets ~6 deg right toward Claude, level
@@ -98,18 +98,18 @@ DESK_PROPS = {
 }
 # Cameras (1080x1920, 24 fps). Standard desk cameras (4-tuples) + this episode's own angles (6-tuples)
 CAMS = {
-  "Cam_Wide":   ((0.50, -2.80, 1.12), (0.64, 0.30, 1.12), 52, 2.2),          # REF wide: her left of centre, Claude front-left, monitor right
+  "Cam_Wide":   ((0.50, -2.80, 1.12), (0.72, 0.30, 1.12), 50, 2.2),          # REF wide: her left of centre, Claude front-left, monitor right
   "Cam_Human":  ((0.46, -1.05, 1.24), (0.45, 0.50, 1.33), 46, 2.2),          # REF her close-up: face centre, phone at her chest
   "Cam_Mascot": ((0.30, -1.10, 0.87), (0.20, -0.40, 0.97), 44, 2.2),         # REF Claude close-up at desk level, her soft behind at the right (face cut by the edge)
-  "phone":   ("Cam_PhoneOTS", (0.36, 0.32, 1.28), (0.34, -0.10, 1.12), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
-  "call":    ("Cam_CallOTS", (0.36, 0.32, 1.28), (0.34, -0.10, 1.12), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
+  "phone":   ("Cam_PhoneOTS", (0.36, 0.32, 1.28), (0.40, -0.10, 1.20), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
+  "call":    ("Cam_CallOTS", (0.36, 0.32, 1.28), (0.40, -0.10, 1.20), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
   "screen":  ("Cam_ScreenCU", (0.53, -0.55, 1.30), (0.951, 0.113, 1.12), 24, 4.0, (0.967, 0.102, 1.185)),   # REF monitor close-up
   "screen2": ("Cam_ScreenCU2", (0.53, -0.55, 1.30), (0.951, 0.113, 1.12), 24, 4.0, (0.967, 0.102, 1.185)),
-  "end":     ("Cam_EndWide", (0.50, -2.80, 1.12), (0.64, 0.30, 1.12), 52, 2.2, (0.45, 0.40, 1.30)),
+  "end":     ("Cam_EndWide", (0.50, -2.80, 1.12), (0.72, 0.30, 1.12), 50, 2.2, (0.45, 0.40, 1.30)),
 }
 SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
-CAM_MOVES = [(2, "phone", 31, 38), (8, "call", 31, 36)]   # (line, cam, lens from, lens to): push-ins (reference)
-CAM_PATH = {16: (60, (0.50, -3.40, 1.14), (0.66, 0.30, 1.12), 50)}              # end: pulls back to a wider frame (reference)
+CAM_MOVES = [(2, "phone", 39, 47), (8, "call", 39, 45)]   # 25% closer than before (user)   # (line, cam, lens from, lens to): push-ins (reference)
+CAM_PATH = {16: (60, (0.50, -3.40, 1.14), (0.72, 0.30, 1.12), 46)}              # end: pulls back to a wider frame (reference)
 # Her view of the phone: the monitor sits behind the phone (reference), her own head is out of the way, Claude out of view
 _SCREEN_SET = {"Keyboard": ((0.800, -0.137), 55, None), "BookStack": ((1.16, -0.05), -35, None)}   # keyboard centred below, books right of the stand (reference)
 _POV_SET = {"Monitor": ((0.66, -0.62), 162, (1.45, 1.45, 1.45)), "Keyboard": ((0.06, -0.42), -30, None)}   # monitor top-left, keyboard right of the phone (reference POV)   # monitor top-left, keyboard right (reference POV)
@@ -135,5 +135,8 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
     for cn in ("Cam_PhoneOTS", "Cam_CallOTS"):
         c = bpy.data.objects[cn].data
         c.dof.focus_object = obs[0]; c.dof.aperture_fstop = 2.2
+    import mascot_star                               # plump 6-lobed star Claude (user), same object/keys
+    mascot_star.build(bpy)
+    mascot_star.phone_hand(bpy)                      # rounded mitten holding the phone's lower-left edge
     for ob in [o for o in bpy.data.objects if o.name.startswith("Screen_Code_")]:
         bpy.data.objects.remove(ob, do_unlink=True)   # removed, so no per-shot hide can bring them back
