@@ -60,16 +60,16 @@ PROP_COLORS = {"M_Char_Outfit": (0.13, 0.085, 0.36), "M_Char_Tee": (0.040, 0.036
                "M_MonitorPlastic": (0.012, 0.012, 0.014)}   # solid dark charcoal monitor casing
 DESK_HIDE = ["Window_Frame", "DeskLamp"]   # no lamp; deep box frame replaced by thin glass-wall bars (reference)           # no lamp on the desk (reference)
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
-PHONE_TARGET = (0.03, -0.50, 1.04)     # fist at her chest, right of centre (reference close-up)
+PHONE_TARGET = (0.16, -0.50, 1.04)     # fist at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
-PHONE_OFFSET = (0.040, 0.000, 0.052)   # fist covers the phone's lower-left corner, phone runs on above and right (reference)
-PHONE_ROT = (36, 8, -12)                # tipped back like reading Instagram: screen up to her eyes, lit top edge and left side show (reference)
+PHONE_OFFSET = (0.062, 0.000, 0.060)   # fist covers the phone's lower-left corner, phone runs on above and right (reference)
+PHONE_ROT = (22, 6, -12)                # tipped back like reading Instagram: screen up to her eyes, lit top edge and left side show (reference)
 PHONE_HAND_SCALE = 0.85                 # her own fist under the phone's lower-left corner (reference)
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.045, 0.036, 0.040)   # warm brown case like hers (reference), not black
 PHONE_SIZE = (0.110, 0.016, 0.196)   # reference phone proportions (w/h 0.56, a little thick)
 HEAD_PHONE_PITCH = 4                  # head tipped toward the phone at her chest as she reads it out (reference)
-HEAD_YAW_PHONE = 1                     # face square to the camera, a touch screen-right (reference)
+HEAD_YAW_PHONE = -6                     # face square to the camera, a touch screen-right (reference)
 HEAD_YAW = 0                           # face square to the camera like the reference (no turn to screen right)
 SET_ENV = {"HUMAN_ROT_Z": -2}   # her own look and the original boxy Claude; body square to the camera like the reference
 STATIC_RIG = True                      # head locked straight, Claude grounded and still (no hops)
@@ -101,8 +101,8 @@ CAMS = {
   "Cam_Wide":   ((0.50, -2.80, 1.32), (0.72, 0.30, 1.05), 51, 2.2),          # REF wide: her left of centre, Claude front-left, monitor right
   "Cam_Human":  ((0.46, -1.05, 1.30), (0.45, 0.50, 1.36), 46, 2.2),          # REF her close-up: face centre, phone at her chest
   "Cam_Mascot": ((0.30, -1.10, 0.87), (0.20, -0.40, 0.97), 44, 2.2),         # REF Claude close-up at desk level, her soft behind at the right (face cut by the edge)
-  "phone":   ("Cam_PhoneOTS", (0.36, 0.32, 1.28), (0.40, -0.10, 1.20), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
-  "call":    ("Cam_CallOTS", (0.36, 0.32, 1.28), (0.40, -0.10, 1.20), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
+  "phone":   ("Cam_PhoneOTS", (0.36, 0.32, 1.00), (0.40, -0.10, 0.92), 30, 2.8, (0.33, 0.035, 0.76)),   # her view of the phone, monitor behind (reference)
+  "call":    ("Cam_CallOTS", (0.36, 0.32, 1.00), (0.40, -0.10, 0.92), 30, 2.8, (0.33, 0.035, 0.76)),   # her view of the phone, monitor behind (reference)
   "screen":  ("Cam_ScreenCU", (0.53, -0.55, 1.30), (0.951, 0.113, 1.12), 24, 4.0, (0.967, 0.102, 1.185)),   # REF monitor close-up
   "screen2": ("Cam_ScreenCU2", (0.53, -0.55, 1.30), (0.951, 0.113, 1.12), 24, 4.0, (0.967, 0.102, 1.185)),
   "end":     ("Cam_EndWide", (0.50, -2.80, 1.32), (0.72, 0.30, 1.05), 51, 2.2, (0.45, 0.40, 1.30)),

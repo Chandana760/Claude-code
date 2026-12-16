@@ -9,9 +9,9 @@ from mathutils import Matrix, Vector, Euler
 DIST = 0.44                 # metres in front of the lens
 SHIFT = (0.004, -0.004)     # x (right), y (up) at that distance
 TILT = 15                   # top of the phone tipped away from her (deg)
-YAW = -8                    # nearly square to her: the case rim shows on every side (reference)
+YAW = 14                    # nearly square to her: the case rim shows on every side (reference)
 ROLL = -14                  # top leans to the right in frame (deg)
-PHONE_W, PHONE_T, PHONE_H = 0.128, 0.010, 0.228   # her phone's proportions (reference)
+PHONE_W, PHONE_T, PHONE_H = 0.128, 0.020, 0.228   # her phone's proportions (reference)
 CASE_COLOR = (0.012, 0.0055, 0.0035)   # very dark warm-brown case: no lit copper band on its sides (reference)
 CASE_RIM = 0.009                     # thick case border round the screen (reference)
 SCREEN_STRENGTH = 5.4                # glowing screen: blooms like a lit phone (reference)
@@ -23,9 +23,9 @@ SLEEVE = ((-0.030, 0.000, -0.185), (-0.050, 0.260, -0.300), 0.072)        # slee
 SLEEVE_L = ((0.110, 0.010, -0.185), (0.090, 0.260, -0.300), 0.072)
 # reference: her thumb rests on the lower screen and runs back toward the lens; both sleeves are big soft masses
 # filling the bottom of the frame in the foreground
-HANDS = [((0.004, 0.032, -0.120), (0.044, 0.000, 0.011), 0.040, 1),   # her right sweater paw on the phone's lower edge, holding it (reference)
-         ((-0.050, 0.010, -0.225), (-0.050, 0.060, -0.110), 0.080, 1),   # its sleeve: the phone rests on it, big soft mass down to the lower right
-         ((0.095, -0.010, -0.205), (0.045, 0.050, -0.095), 0.086, 1)]     # her other hand under/behind the lower-left corner, supporting it (reference)
+HANDS = [((0.006, 0.036, -0.124), (0.050, 0.000, 0.012), 0.046, 1),   # her right sweater paw on the phone's lower edge, holding it (reference)
+         ((-0.022, 0.036, -0.212), (-0.040, 0.070, -0.110), 0.070, 1),   # its sleeve running down to the lower right
+         ((0.130, 0.070, -0.235), (0.045, 0.060, -0.095), 0.082, 1)]     # her other hand resting down at the lower left (reference)
 STICKY = (0.03, -0.60)                 # orange sticky note on the desk, right of the phone (reference)
 GLOW_W = 7.0                          # the screen lights her paws (reference)
 KEY_W = 110.0                          # warm orange key from the lower left, lights her hands (reference)
@@ -33,7 +33,7 @@ KEY_POS = (0.40, 0.20, 0.30)         # phone-local: x = viewer's left, y = towar
 KEY_COLOR = (1.0, 0.30, 0.08)
 KEY_SIZE = 1.0
 KEY_AIM = (0.0, -0.30, -0.25)
-HAND_W = 90.0                         # warm orange light on her hands from the lower left (reference)
+HAND_W = 40.0                         # warm orange light on her hands from the lower left (reference)
 HAND_POS = (0.16, 0.20, -0.04)
 
 
