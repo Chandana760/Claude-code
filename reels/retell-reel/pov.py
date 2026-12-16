@@ -12,7 +12,7 @@ TILT = 15                   # top of the phone tipped away from her (deg)
 YAW = -8                    # nearly square to her: the case rim shows on every side (reference)
 ROLL = -14                  # top leans to the right in frame (deg)
 PHONE_W, PHONE_T, PHONE_H = 0.128, 0.010, 0.228   # her phone's proportions (reference)
-CASE_COLOR = (0.006, 0.0032, 0.0030)   # very dark warm-brown case: no lit copper band on its sides (reference)
+CASE_COLOR = (0.020, 0.008, 0.005)   # very dark warm-brown case: no lit copper band on its sides (reference)
 CASE_RIM = 0.012                     # thick case border round the screen (reference)
 SCREEN_STRENGTH = 4.8                # glowing screen: blooms like a lit phone (reference)
 # hands in PHONE-local space (-x = right in frame, +y = screen side toward her, z up)
@@ -23,19 +23,18 @@ SLEEVE = ((-0.030, 0.000, -0.185), (-0.050, 0.260, -0.300), 0.072)        # slee
 SLEEVE_L = ((0.110, 0.010, -0.185), (0.090, 0.260, -0.300), 0.072)
 # reference: her thumb rests on the lower screen and runs back toward the lens; both sleeves are big soft masses
 # filling the bottom of the frame in the foreground
-HANDS = [((-0.016, 0.040, -0.122), (0.006, -0.010, 0.040), 0.036, 1),   # right sweater paw up onto the lower screen (reference: no bare thumb)
-         ((0.066, -0.016, -0.112), (0.012, 0.010, 0.036), 0.034, 1),    # left paw holding the phone's lower-left edge from behind (reference)
-         ((-0.080, 0.000, -0.255), (-0.050, 0.050, -0.120), 0.066, 1),   # right sleeve cuff, low, bottom right
-         ((0.105, 0.000, -0.225), (0.055, 0.050, -0.120), 0.074, 1)]     # left sleeve cuff, bottom left
+HANDS = [((0.002, 0.034, -0.120), (0.048, 0.000, 0.012), 0.044, 1),   # her right sweater paw cupping the phone's bottom edge from below (reference)
+         ((-0.050, 0.020, -0.225), (-0.050, 0.060, -0.110), 0.082, 1),   # its sleeve, a big soft mass down to the lower right
+         ((0.115, 0.060, -0.215), (0.045, 0.050, -0.095), 0.092, 1)]     # her other hand resting down at the lower left, soft (reference)
 STICKY = (0.03, -0.60)                 # orange sticky note on the desk, right of the phone (reference)
-GLOW_W = 45.0                          # the screen lights her paws (reference)
+GLOW_W = 7.0                          # the screen lights her paws (reference)
 KEY_W = 110.0                          # warm orange key from the lower left, lights her hands (reference)
 KEY_POS = (0.40, 0.20, 0.30)         # phone-local: x = viewer's left, y = toward the lens, z = up
 KEY_COLOR = (1.0, 0.30, 0.08)
 KEY_SIZE = 1.0
 KEY_AIM = (0.0, -0.30, -0.25)
-HAND_W = 25.0                         # warm orange light on her hands from the lower left (reference)
-HAND_POS = (0.22, 0.22, -0.06)
+HAND_W = 90.0                         # warm orange light on her hands from the lower left (reference)
+HAND_POS = (0.16, 0.20, -0.04)
 
 
 def _ellipsoid(bm, centre, radii, rot_deg, mat_index, subdiv=2):
@@ -153,9 +152,9 @@ def build(bpy, cam_name="Cam_PhoneOTS"):
         p.use_smooth = False
     hand = bpy.data.objects.new("POV_Hand", hm); sc.collection.objects.link(hand)
     hand.parent = ph; hand.matrix_parent_inverse = Matrix.Identity(4)
-    ld = bpy.data.lights.new("POV_Glow", "POINT"); ld.energy = GLOW_W; ld.color = (1.0, 0.80, 0.55); ld.shadow_soft_size = 0.05
+    ld = bpy.data.lights.new("POV_Glow", "POINT"); ld.energy = GLOW_W; ld.color = (1.0, 0.86, 0.66); ld.shadow_soft_size = 0.06
     gl = bpy.data.objects.new("POV_Glow", ld); sc.collection.objects.link(gl)
-    gl.parent = ph; gl.location = (0.0, 0.05, -0.06)    # screen light onto her thumb (reference)
+    gl.parent = ph; gl.location = (0.0, 0.036, -0.030)    # screen light onto her thumb (reference)
     kd = bpy.data.lights.new("POV_Key", "AREA"); kd.energy = KEY_W; kd.color = KEY_COLOR; kd.size = KEY_SIZE
     key = bpy.data.objects.new("POV_Key", kd); sc.collection.objects.link(key)
     key.parent = ph; key.location = KEY_POS

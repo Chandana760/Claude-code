@@ -23,11 +23,11 @@ SCRIPT = [   # (who, text, shot, act, unused): the user's timeline (frames 1-112
   ('M', "We don't talk about the first one.", 'end', 'flat', 0),
 ]
 DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: each prop sits where the video has it
-  "Monitor":     ((0.97, 0.06), -66, (1.22, 1.22, 1.22)),   # reference wide: standing on the desk right beside her, turned in toward her, base flat on the desk
+  "Monitor":     ((1.08, -0.06), -66, (1.22, 1.22, 1.22)),   # reference wide: standing on the desk right beside her, turned in toward her, base flat on the desk
   "Keyboard":    ((0.58, 0.04), -8, 1.25),   # dark keyboard across her front, behind the mug
-  "Mug":         ((0.64, -0.12), 180, (1.69, 1.69, 1.35)),   # white mug centre-front on the notepad, handle to the left (user spec)
-  "StickyNotes": ((0.62, -0.24), 4, (1.85, 1.25, 1.0)),    # white notepad under/in front of the mug, yellow sticky on its right
-  "Mascot_Root": ((0.30, -0.08), None, None),
+  "Mug":         ((0.62, -0.24), 180, (1.69, 1.69, 1.35)),   # white mug centre-front on the notepad, handle to the left (user spec)
+  "StickyNotes": ((0.60, -0.37), 4, (1.85, 1.25, 1.0)),    # white notepad under/in front of the mug, yellow sticky on its right
+  "Mascot_Root": ((0.31, -0.22), None, None),   # forward on the desk like the reference, well clear of the edge
   "DeskLamp":    ((1.30, 0.40), 200, None),   # small warm lamp behind the monitor (reference)   # Claude right of the mug, in front of her left hand
   "City_Near_Buildings":    ((0.0, 2.0), None, None),   # near city block pushed back ~2 m: no rooftop "box" behind her head,
   "City_Near_LightsBlue":   ((0.0, 2.0), None, None),   # it blurs into the night skyline instead (reference)
@@ -45,25 +45,25 @@ RAIN_STREAKS = (85, 90, 200, 3)    # fewer, longer, thicker streaks like the ref
 SKY_STOPS = [(0.0, (0.95, 0.40, 0.10)), (0.63, (0.98, 0.45, 0.14)), (0.68, (0.85, 0.28, 0.34)), (0.74, (0.36, 0.10, 0.40)), (1.0, (0.10, 0.04, 0.24))]   # sunset: orange horizon -> magenta -> purple (reference)   # purple night sky through the glass (user's purple)
 LIGHT_SET = {"Key_DeskWarm": (60, (1.15, -1.7, 2.2), (0.45, 0.25, 1.25)),
              "Key_MayaWarm": (190, (-0.45, -1.3, 1.75), (0.45, 0.25, 1.25)),   # warm sunset key on her face (reference)
-             "Practical_DeskLamp": (25, None, None),                         # small lamp glowing behind the monitor (reference)
+             "Practical_DeskLamp": (0, None, None),                         # small lamp glowing behind the monitor (reference)
              "Rim_MascotWarm": (45, None, None),
              "Rim_WindowPurple": (70, None, None)}
 LIGHT_COLORS = {"Key_DeskWarm": (1.0, 0.66, 0.40), "Key_MayaWarm": (1.0, 0.45, 0.20)}   # warm orange sunset light (reference)
 LIGHT_SIZE = {"Key_DeskWarm": 2.2, "Key_MayaWarm": 1.6}    # big soft sources: soft natural shadows
-MASCOT_ROT_Z = 6                   # Claude faces the wide camera
-MASCOT_SHOT_ROT = {"claude": -6}
+MASCOT_ROT_Z = 30                   # Claude faces the wide camera
+MASCOT_SHOT_ROT = {"claude": 22}   # turned to his right like the reference
 MASCOT_SHOT_POS = {"claude": (0.20, -0.40)}   # close-up: Claude cheated forward on the desk, her soft behind at the right (reference)   # close-up: Claude square to the camera (reference)
 PROP_COLORS = {"M_Char_Outfit": (0.13, 0.085, 0.36), "M_Char_Tee": (0.040, 0.036, 0.020),   # pink-lilac jacket (image 235) + dark olive top
                "M_NoteOrange": (1.0, 0.80, 0.12), "M_Paper": (0.92, 0.92, 0.90),   # yellow sticky, white notepad
                "M_Keycaps": (0.028, 0.028, 0.045), "M_KeycapsAccent": (0.05, 0.05, 0.08),   # dark navy keyboard (reference)
                "M_WarmWood": (0.16, 0.115, 0.105), "M_WarmWoodDark": (0.075, 0.055, 0.05), "M_DeskFront": (0.045, 0.032, 0.028),   # grey-brown desk like the reference (sampled), not orange wood
                "M_MonitorPlastic": (0.012, 0.012, 0.014)}   # solid dark charcoal monitor casing
-DESK_HIDE = ["Window_Frame"]   # no lamp; deep box frame replaced by thin glass-wall bars (reference)           # no lamp on the desk (reference)
+DESK_HIDE = ["Window_Frame", "DeskLamp"]   # no lamp; deep box frame replaced by thin glass-wall bars (reference)           # no lamp on the desk (reference)
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
-PHONE_TARGET = (0.03, -0.50, 1.02)     # fist at her chest, right of centre (reference close-up)
+PHONE_TARGET = (0.03, -0.50, 0.99)     # fist at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
 PHONE_OFFSET = (0.056, 0.000, 0.098)   # fist covers the phone's lower-left corner, phone runs on above and right (reference)
-PHONE_ROT = (30, 10, -12)                # tipped back like reading Instagram: screen up to her eyes, lit top edge and left side show (reference)
+PHONE_ROT = (46, 8, -10)                # tipped back like reading Instagram: screen up to her eyes, lit top edge and left side show (reference)
 PHONE_HAND_SCALE = 0.85                 # her own fist under the phone's lower-left corner (reference)
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.045, 0.036, 0.040)   # warm brown case like hers (reference), not black
