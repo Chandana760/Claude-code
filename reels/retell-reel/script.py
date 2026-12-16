@@ -101,22 +101,23 @@ CAMS = {
   "Cam_Wide":   ((0.40, -1.60, 1.05), (0.62, 0.30, 1.08), 28, 4.0),          # REF wide: her left of centre, Claude front-left, monitor right
   "Cam_Human":  ((0.40, -1.00, 1.18), (0.45, 0.50, 1.26), 44, 2.0),          # REF her close-up: face centre, phone at her chest
   "Cam_Mascot": ((0.10, -1.10, 0.84), (0.21, -0.40, 0.93), 38, 1.6),         # REF Claude close-up at desk level, her soft behind
-  "phone":   ("Cam_PhoneOTS", (0.36, 0.32, 1.28), (0.34, -0.10, 0.97), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
-  "call":    ("Cam_CallOTS", (0.36, 0.32, 1.28), (0.34, -0.10, 0.97), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
+  "phone":   ("Cam_PhoneOTS", (0.36, 0.32, 1.28), (0.34, -0.10, 1.02), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
+  "call":    ("Cam_CallOTS", (0.36, 0.32, 1.28), (0.34, -0.10, 1.02), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
   "screen":  ("Cam_ScreenCU", (0.53, -0.55, 1.30), (0.951, 0.113, 1.12), 24, 4.0, (0.967, 0.102, 1.185)),   # REF monitor close-up
   "screen2": ("Cam_ScreenCU2", (0.53, -0.55, 1.30), (0.951, 0.113, 1.12), 24, 4.0, (0.967, 0.102, 1.185)),
   "end":     ("Cam_EndWide", (0.40, -1.60, 1.05), (0.62, 0.30, 1.08), 28, 4.0, (0.45, 0.30, 1.25)),
 }
 SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
-CAM_MOVES = [(2, "phone", 30, 44), (8, "call", 33, 40)]   # (line, cam, lens from, lens to): push-ins (reference)
+CAM_MOVES = [(2, "phone", 30, 44), (8, "call", 31, 38)]   # (line, cam, lens from, lens to): push-ins (reference)
 CAM_PATH = {17: (60, (0.40, -2.30, 1.25), (0.62, 0.30, 1.02), 28)}              # end: pulls back to a wider frame (reference)
 # Her view of the phone: the monitor sits behind the phone (reference), her own head is out of the way, Claude out of view
 _SCREEN_SET = {"Keyboard": ((0.800, -0.137), 55, None), "BookStack": ((1.16, -0.05), -35, None)}   # keyboard centred below, books right of the stand (reference)
-SHOT_XFORM = {"phone": {"Monitor": ((0.24, -0.42), 158, None)}, "call": {"Monitor": ((0.24, -0.42), 158, None)},
+_POV_SET = {"Monitor": ((0.50, -0.45), 145, None), "Keyboard": ((0.14, -0.17), -15, None)}   # monitor top-left, keyboard right (reference POV)
+SHOT_XFORM = {"phone": _POV_SET, "call": _POV_SET,
               "screen": _SCREEN_SET, "screen2": _SCREEN_SET}
 _HEAD = ["Human_Head", "Human_HeadMesh", "Human_Hair", "Human_Glasses", "Human_Lashes", "Human_Eyebrows", "Human_Eyelids",
          "Human_Pupils", "Human_EyeWhites", "Human_Mouth", "Human_Blush", "Human_Neck"]
-SHOT_HIDE = {"DeskLamp": ["screen", "screen2"], "Mug": ["claude"], "Monitor": ["maya"], "Mascot_Root": ["phone", "call"], **{n: ["phone", "call"] for n in _HEAD}}
+SHOT_HIDE = {"DeskLamp": ["screen", "screen2"], "Mug": ["claude", "phone", "call"], "Monitor": ["maya"], "Mascot_Root": ["phone", "call"], **{n: ["phone", "call"] for n in _HEAD}}
 EXPOSURE = -0.40
 
 

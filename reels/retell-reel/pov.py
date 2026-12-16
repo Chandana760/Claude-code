@@ -6,11 +6,11 @@ import bmesh
 from mathutils import Matrix, Vector, Euler
 
 # phone pose relative to the POV camera (-Z forward, +Y up)
-DIST = 0.44                 # metres in front of the lens
-SHIFT = (-0.022, 0.012)     # x (right), y (up) at that distance
+DIST = 0.40                 # metres in front of the lens
+SHIFT = (0.012, 0.020)     # x (right), y (up) at that distance
 TILT = 24                   # top of the phone tipped away from her (deg)
-YAW = 10                    # screen turned a touch to the right: its left edge shows (deg)
-ROLL = -8                   # top leans to the right in frame (deg)
+YAW = -18                   # screen turned a touch to the right: its left edge shows (deg)
+ROLL = -12                  # top leans to the right in frame (deg)
 PHONE_W, PHONE_T, PHONE_H = 0.128, 0.016, 0.228   # her phone's proportions (reference)
 CASE_COLOR = (0.105, 0.040, 0.032)   # warm brown case (reference), not black
 CASE_RIM = 0.007                     # case border round the screen
@@ -21,12 +21,39 @@ THUMB = ((-0.004, 0.022, -0.094), (0.025, 0.019, 0.036), (0, 8, 0))       # thum
 FIST_L = ((0.085, 0.004, -0.150), (0.055, 0.050, 0.060), (0, -20, 0))     # her other hand, bottom left (reference)
 SLEEVE = ((-0.030, 0.000, -0.185), (-0.050, 0.260, -0.300), 0.072)        # sleeves running out of frame
 SLEEVE_L = ((0.110, 0.010, -0.185), (0.090, 0.260, -0.300), 0.072)
+# reference: her thumb rests on the lower screen and runs back toward the lens; both sleeves are big soft masses
+# filling the bottom of the frame in the foreground
+HANDS = [((-0.024, 0.035, -0.125), (0.020, -0.010, 0.038), 0.023, 0),   # thumb: tip on the lower screen
+         ((-0.045, 0.040, -0.190), (-0.030, 0.025, -0.035), 0.046, 0),   # right fist under the phone
+         ((-0.120, 0.080, -0.270), (-0.060, 0.080, -0.060), 0.095, 1),   # right sleeve, bottom right corner
+         ((0.068, 0.030, -0.200), (0.025, 0.020, -0.035), 0.040, 0),     # left fingers round the phone
+         ((0.140, 0.080, -0.270), (0.060, 0.080, -0.060), 0.095, 1)]     # left sleeve, bottom left corner
+STICKY = (0.03, -0.60)                 # orange sticky note on the desk, right of the phone (reference)
+GLOW_W = 6.0
+KEY_W = 110.0                          # warm orange key from the lower left, lights her hands (reference)
+KEY_POS = (0.40, 0.20, 0.30)         # phone-local: x = viewer's left, y = toward the lens, z = up
+KEY_COLOR = (1.0, 0.30, 0.08)
+KEY_SIZE = 1.0
+KEY_AIM = (0.0, -0.30, -0.25)
+HAND_W = 25.0                         # warm orange light on her hands from the lower left (reference)
+HAND_POS = (0.22, 0.22, -0.06)
 
 
 def _ellipsoid(bm, centre, radii, rot_deg, mat_index, subdiv=2):
     out = bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=1.0)
     m = Matrix.Translation(Vector(centre)) @ Euler([math.radians(a) for a in rot_deg]).to_matrix().to_4x4() \
         @ Matrix.Diagonal((*radii, 1.0))
+    bmesh.ops.transform(bm, matrix=m, verts=out["verts"])
+    for f in {f for v in out["verts"] for f in v.link_faces}:
+        f.material_index = mat_index
+
+
+def _blob(bm, centre, axis, r, mat_index):
+    """low-poly ellipsoid whose long half-axis is the vector `axis` (in phone-local space)"""
+    a = Vector(axis)
+    out = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+    q = a.normalized().to_track_quat("Z", "Y").to_matrix().to_4x4()
+    m = Matrix.Translation(Vector(centre)) @ q @ Matrix.Diagonal((r, r * 0.9, a.length, 1.0))
     bmesh.ops.transform(bm, matrix=m, verts=out["verts"])
     for f in {f for v in out["verts"] for f in v.link_faces}:
         f.material_index = mat_index
@@ -117,20 +144,33 @@ def build(bpy, cam_name="Cam_PhoneOTS"):
     outfit = bpy.data.objects["Human_Body"].data.materials[0]
     hm = bpy.data.meshes.new("POV_Hand"); hm.materials.append(skin); hm.materials.append(outfit)
     bm = bmesh.new()
-    for e in (FIST, FIST_L):
-        _ellipsoid(bm, *e, 0)
-    _ellipsoid(bm, *THUMB, 0)
-    _sleeve(bm, *SLEEVE, 1)
-    _sleeve(bm, *SLEEVE_L, 1)
+    for c, d, r, mi in HANDS:                       # (centre, half-axis vector, cross radius, 0 skin / 1 sleeve)
+        _blob(bm, c, d, r, mi)
     bm.to_mesh(hm); bm.free()
     for p in hm.polygons:
         p.use_smooth = False
     hand = bpy.data.objects.new("POV_Hand", hm); sc.collection.objects.link(hand)
     hand.parent = ph; hand.matrix_parent_inverse = Matrix.Identity(4)
-    ld = bpy.data.lights.new("POV_Glow", "POINT"); ld.energy = 5.0; ld.color = (1.0, 0.85, 0.7); ld.shadow_soft_size = 0.05
+    ld = bpy.data.lights.new("POV_Glow", "POINT"); ld.energy = GLOW_W; ld.color = (1.0, 0.80, 0.55); ld.shadow_soft_size = 0.05
     gl = bpy.data.objects.new("POV_Glow", ld); sc.collection.objects.link(gl)
     gl.parent = ph; gl.location = (0.0, 0.08, -0.05)    # screen light onto her thumb (reference)
-    return [ph, hand, gl]
+    kd = bpy.data.lights.new("POV_Key", "AREA"); kd.energy = KEY_W; kd.color = KEY_COLOR; kd.size = KEY_SIZE
+    key = bpy.data.objects.new("POV_Key", kd); sc.collection.objects.link(key)
+    key.parent = ph; key.location = KEY_POS
+    d = (Vector(KEY_AIM) - Vector(KEY_POS))     # aim at her hands + the desk behind
+    key.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    hd = bpy.data.lights.new("POV_HandLight", "POINT"); hd.energy = HAND_W; hd.color = (1.0, 0.45, 0.12); hd.shadow_soft_size = 0.08
+    hl = bpy.data.objects.new("POV_HandLight", hd); sc.collection.objects.link(hl)
+    hl.parent = ph; hl.location = HAND_POS
+    nm = bpy.data.meshes.new("POV_Sticky")
+    bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=0.0375); bm.to_mesh(nm); bm.free()
+    sm = _flat_mat(bpy, "M_POVSticky", (1.0, 0.35, 0.05))
+    b = sm.node_tree.nodes["Principled BSDF"]
+    b.inputs["Emission Color"].default_value = (1.0, 0.35, 0.05, 1); b.inputs["Emission Strength"].default_value = 0.4
+    nm.materials.append(sm)
+    st = bpy.data.objects.new("POV_Sticky", nm); sc.collection.objects.link(st)
+    st.location = (STICKY[0], STICKY[1], 0.735); st.rotation_euler.z = 0.3
+    return [ph, hand, gl, key, st, hl]
 
 
 HIDE_IN_POV = ["Human_Body", "Human_Hands", "Human_Torso", "Human_Outfit_TeeCollar", "Human_Chair", "Phone", "PhoneGlow"]
@@ -181,6 +221,17 @@ def stage_screen(bpy):
     ends = {}
     for i, (f, c) in enumerate(marks):
         ends.setdefault(c, []).append((f, marks[i + 1][0] - 1 if i + 1 < len(marks) else sc.frame_end))
+    for nm in SCREEN_LIGHTS_OFF:                   # no purple window spill on the desk in the close-ups (reference: warm desk)
+        o = bpy.data.objects.get(nm)
+        if o is None:
+            continue
+        was = {}
+        for f, _ in marks:
+            sc.frame_set(f); was[f] = o.hide_render
+        _drop_hide_keys(o)
+        for f, c in marks:
+            o.hide_render = True if c in SCREEN_CAMS else was[f]
+            o.keyframe_insert("hide_render", frame=f)
     scr = bpy.data.objects["Monitor_Screen"]
     mw = scr.matrix_world
     bb = [mw @ Vector(c) for c in scr.bound_box]
@@ -241,7 +292,7 @@ def stage_screen(bpy):
     ll.location = head - aim * 0.01          # inside the closed hood: the hood itself stays dark orange-brown (reference)
     sb = shade.node_tree.nodes["Principled BSDF"]                      # faceted orange-brown hood, faintly lit (reference)
     sb.inputs["Emission Color"].default_value = (0.55, 0.20, 0.07, 1); sb.inputs["Emission Strength"].default_value = 0.12
-    dd = bpy.data.lights.new("ScreenDeskWarm", "POINT"); dd.energy = DESK_W; dd.color = (1.0, 0.42, 0.15); dd.shadow_soft_size = 0.3
+    dd = bpy.data.lights.new("ScreenDeskWarm", "POINT"); dd.energy = DESK_W; dd.color = (1.0, 0.36, 0.10); dd.shadow_soft_size = 0.5
     dl = bpy.data.objects.new("ScreenDeskWarm", dd); sc.collection.objects.link(dl)
     dl.location = C + front * 0.45 + up * 0.05 - Vector((0, 0, 0.30))   # warm pool of light on the desk (reference)
     # dark warm wall behind the monitor
@@ -275,6 +326,7 @@ SCR_FILL = 0.985        # screen width / frame width (edges just cropped, refere
 SCR_PUSH = 1.04        # lens push through the shot
 LAMP_NDC = (-0.50, 0.40)   # lamp head position in frame (x right, y up, -1..1)
 LAMP_W = 8.0
-SCR_GLOW = 1.4
+SCR_GLOW = 1.6
 SCR_PITCH = 10
-DESK_W = 9.0
+DESK_W = 30.0
+SCREEN_LIGHTS_OFF = ["Rim_WindowPurple"]
