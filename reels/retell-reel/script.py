@@ -62,12 +62,12 @@ DESK_HIDE = ["Window_Frame"]   # no lamp; deep box frame replaced by thin glass-
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
 PHONE_TARGET = (0.03, -0.50, 0.99)     # fist low at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
-PHONE_OFFSET = (0.055, -0.035, 0.085)   # phone centred on her chest (x 0.46), top edge just below her chin
-PHONE_ROT = (-14, 8, 6)               # tipped back and turned so the top leans across (reference)
+PHONE_OFFSET = (0.075, -0.035, 0.110)   # phone centred on her chest (x 0.46), top edge just below her chin
+PHONE_ROT = (-10, 12, 6)               # tipped back and turned so the top leans across (reference)
 PHONE_HAND_SCALE = 0.85                 # her own fist under the phone's lower-left corner (reference)
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
-PHONE_COLOR = (0.035, 0.018, 0.015)   # warm brown case like hers (reference), not black
-PHONE_SIZE = (0.085, 0.013, 0.170)   # dark phone, same proportions as her view of it (reference wide / close-up)
+PHONE_COLOR = (0.045, 0.036, 0.040)   # warm brown case like hers (reference), not black
+PHONE_SIZE = (0.128, 0.016, 0.210)   # dark phone, same proportions as her view of it (reference wide / close-up)
 HEAD_PHONE_PITCH = 4                  # head tipped toward the phone at her chest as she reads it out (reference)
 HEAD_YAW_PHONE = 1                     # face square to the camera, a touch screen-right (reference)
 HEAD_YAW = 0                           # face square to the camera like the reference (no turn to screen right)
@@ -125,6 +125,18 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
     import os, sys
     here = os.path.dirname(os.path.abspath(__file__))
     sys.path.insert(0, here)
+    ph = bpy.data.objects.get("Phone")               # her phone: matte flat slab like the reference (no gloss streak)
+    if ph:
+        for sl in ph.material_slots:
+            m = sl.material
+            if m and m.use_nodes and "Screen" not in m.name:
+                b = m.node_tree.nodes.get("Principled BSDF")
+                if b:
+                    b.inputs["Roughness"].default_value = 0.85; b.inputs["Metallic"].default_value = 0.0
+                    if "Specular IOR Level" in b.inputs: b.inputs["Specular IOR Level"].default_value = 0.25
+                    if "Coat Weight" in b.inputs: b.inputs["Coat Weight"].default_value = 0.0
+        for md in ph.modifiers:
+            if md.type == "BEVEL": md.width = 0.002; md.segments = 1
     import screens
     screens.install(bpy, LINES, FPS, here, bpy.context.scene.frame_end)
     import pov                                       # her view of the phone: phone in her hand, thumb on the screen (reference)
