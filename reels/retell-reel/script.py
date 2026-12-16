@@ -23,7 +23,7 @@ SCRIPT = [   # (who, text, shot, act, unused): the user's timeline (frames 1-112
   ('M', "We don't talk about the first one.", 'end', 'flat', 0),
 ]
 DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: each prop sits where the video has it
-  "Monitor":     ((1.12, 0.15), -40, (1.05, 1.05, 1.05)),   # reference wide: standing on the desk right beside her, turned in toward her, base flat on the desk
+  "Monitor":     ((1.15, 0.22), -48, (1.0, 1.0, 1.0)),   # reference wide: standing on the desk right beside her, turned in toward her, base flat on the desk
   "Keyboard":    ((0.58, 0.04), -8, 1.25),   # dark keyboard across her front, behind the mug
   "Mug":         ((0.64, -0.12), 180, (1.69, 1.69, 1.35)),   # white mug centre-front on the notepad, handle to the left (user spec)
   "StickyNotes": ((0.62, -0.24), 4, (1.85, 1.25, 1.0)),    # white notepad under/in front of the mug, yellow sticky on its right
@@ -38,7 +38,7 @@ RAIN = False
 SCREEN_GLOW = 1.4                      # dim screen with a soft glow (reference)
 MONITOR_LIGHT = (10.0, (0.55, 0.65, 1.0), (0.45, 0.45, 1.20))   # dim blue light from the screen toward her
 MUG_HANDLE_FIX = True                  # one-piece handle: no black spots where boxes overlapped
-MONITOR_SCREEN_DROP = 0.08             # shorter neck: screen sits low over its base, like the reference
+MONITOR_SCREEN_DROP = 0.0              # screen top at her eye level over its base (reference)
 RAIN_STRENGTH = 3.0                # clearly visible white streaks falling past the window (reference)
 RAIN_OPACITY = 0.9
 RAIN_STREAKS = (85, 90, 200, 3)    # fewer, longer, thicker streaks like the reference
@@ -62,12 +62,12 @@ DESK_HIDE = ["Window_Frame"]   # no lamp; deep box frame replaced by thin glass-
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
 PHONE_TARGET = (0.03, -0.50, 1.02)     # fist at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
-PHONE_OFFSET = (0.050, 0.000, 0.072)   # fist covers the phone's lower-left corner, phone runs on above and right (reference)
-PHONE_ROT = (-10, 7, -24)               # upright, top leaning right, turned so its left edge shows (reference)
+PHONE_OFFSET = (0.056, 0.000, 0.082)   # fist covers the phone's lower-left corner, phone runs on above and right (reference)
+PHONE_ROT = (-8, 6, -2)                 # back square to the camera: its screen faces her as she reads it, top leaning a touch right (reference)
 PHONE_HAND_SCALE = 0.85                 # her own fist under the phone's lower-left corner (reference)
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.045, 0.036, 0.040)   # warm brown case like hers (reference), not black
-PHONE_SIZE = (0.100, 0.018, 0.178)   # reference phone proportions (w/h 0.56, a little thick)
+PHONE_SIZE = (0.110, 0.016, 0.196)   # reference phone proportions (w/h 0.56, a little thick)
 HEAD_PHONE_PITCH = 4                  # head tipped toward the phone at her chest as she reads it out (reference)
 HEAD_YAW_PHONE = 1                     # face square to the camera, a touch screen-right (reference)
 HEAD_YAW = 0                           # face square to the camera like the reference (no turn to screen right)
@@ -75,7 +75,7 @@ SET_ENV = {"HUMAN_ROT_Z": -2}   # her own look and the original boxy Claude; bod
 STATIC_RIG = True                      # head locked straight, Claude grounded and still (no hops)
 PUPIL_PHONE_DZ = -0.022                # eyes near the middle of the glasses, a touch down (reference)
 PUPIL_PHONE_DX = -0.016                # ...and a touch toward the phone (screen left)
-PHONE_GLOW = (1.0, 0.50, 0.25, 50.0)   # warm screen glow lighting her face from below (reference)
+PHONE_GLOW = (1.0, 0.50, 0.25, 22.0)   # warm screen glow lighting her face from below (reference)
 PHONE_GLOW_LOC = (0.0, 0.14, 0.03)     # above the phone's top edge, clear of her sleeve, facing her face
 DESK_EXTEND_LEFT = 0.40            # room on the left for Claude at the desk front
 PHONE_FROM = 0                     # phone in her hand the whole reel (reference)
@@ -108,7 +108,7 @@ CAMS = {
   "end":     ("Cam_EndWide", (0.50, -2.80, 1.32), (0.72, 0.30, 1.05), 51, 2.2, (0.45, 0.40, 1.30)),
 }
 SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
-CAM_MOVES = [(2, "phone", 32, 37), (8, "call", 32, 36)]   # (line, cam, lens from, lens to): push-ins (reference)
+CAM_MOVES = [(2, "phone", 33, 37), (8, "call", 33, 36)]   # (line, cam, lens from, lens to): push-ins (reference)
 CAM_PATH = {16: (60, (0.50, -3.40, 1.40), (0.72, 0.30, 1.05), 47)}              # end: pulls back to a wider frame (reference)
 # Her view of the phone: the monitor sits behind the phone (reference), her own head is out of the way, Claude out of view
 _SCREEN_SET = {"Keyboard": ((0.800, -0.137), 55, None), "BookStack": ((1.16, -0.05), -35, None)}   # keyboard centred below, books right of the stand (reference)
@@ -154,6 +154,13 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
         fe.location = hd.matrix_world.translation * 0.45 + phn.matrix_world.translation * 0.55
         c = bpy.data.objects["Cam_Human"].data
         c.dof.focus_object = fe; c.dof.aperture_fstop = 2.8
+    ng = bpy.data.node_groups.new("RefBloom", "CompositorNodeTree")   # lit screens bloom softly (reference phone glare)
+    ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    gi, go, gl = ng.nodes.new("CompositorNodeRLayers"), ng.nodes.new("NodeGroupOutput"), ng.nodes.new("CompositorNodeGlare")
+    gl.inputs["Type"].default_value = "Bloom"; gl.inputs["Threshold"].default_value = 3.0
+    gl.inputs["Strength"].default_value = 0.35; gl.inputs["Size"].default_value = 0.35
+    ng.links.new(gi.outputs["Image"], gl.inputs["Image"]); ng.links.new(gl.outputs[0], go.inputs[0])
+    sc.compositing_node_group = ng; sc.render.use_compositing = True; sc.render.compositor_device = "CPU"
     for cn in ("Cam_PhoneOTS", "Cam_CallOTS"):
         c = bpy.data.objects[cn].data
         c.dof.focus_object = obs[0]; c.dof.aperture_fstop = 4.0   # monitor behind stays readable (reference)
