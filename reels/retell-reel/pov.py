@@ -7,10 +7,10 @@ from mathutils import Matrix, Vector, Euler
 
 # phone pose relative to the POV camera (-Z forward, +Y up)
 DIST = 0.44                 # metres in front of the lens
-SHIFT = (0.000, 0.020)     # x (right), y (up) at that distance
+SHIFT = (-0.020, -0.005)     # x (right), y (up) at that distance
 TILT = 24                   # top of the phone tipped away from her (deg)
 YAW = -24                   # screen turned a touch to the right: its left edge shows (deg)
-ROLL = -18                  # top leans to the right in frame (deg)
+ROLL = -12                  # top leans to the right in frame (deg)
 PHONE_W, PHONE_T, PHONE_H = 0.128, 0.016, 0.228   # her phone's proportions (reference)
 CASE_COLOR = (0.035, 0.018, 0.015)   # warm brown case (reference), not black
 CASE_RIM = 0.007                     # case border round the screen
@@ -23,7 +23,7 @@ SLEEVE = ((-0.030, 0.000, -0.185), (-0.050, 0.260, -0.300), 0.072)        # slee
 SLEEVE_L = ((0.110, 0.010, -0.185), (0.090, 0.260, -0.300), 0.072)
 # reference: her thumb rests on the lower screen and runs back toward the lens; both sleeves are big soft masses
 # filling the bottom of the frame in the foreground
-HANDS = [((-0.026, 0.027, -0.125), (0.024, -0.003, 0.052), 0.022, 0),   # thumb: one long piece out of the right cuff, tip on the lower screen
+HANDS = [((-0.022, 0.027, -0.118), (0.018, -0.003, 0.040), 0.017, 0),   # thumb: one long piece out of the right cuff, tip on the lower screen
          ((-0.095, 0.000, -0.215), (-0.050, 0.050, -0.120), 0.072, 1),   # right sleeve cuff, big, bottom right (sweater paws)
          ((0.110, 0.000, -0.200), (0.055, 0.050, -0.120), 0.078, 1)]     # left sleeve cuff, bottom left
 STICKY = (0.03, -0.60)                 # orange sticky note on the desk, right of the phone (reference)
