@@ -12,9 +12,9 @@ TILT = 15                   # top of the phone tipped away from her (deg)
 YAW = -8                    # nearly square to her: the case rim shows on every side (reference)
 ROLL = -14                  # top leans to the right in frame (deg)
 PHONE_W, PHONE_T, PHONE_H = 0.128, 0.010, 0.228   # her phone's proportions (reference)
-CASE_COLOR = (0.020, 0.008, 0.005)   # very dark warm-brown case: no lit copper band on its sides (reference)
-CASE_RIM = 0.012                     # thick case border round the screen (reference)
-SCREEN_STRENGTH = 4.8                # glowing screen: blooms like a lit phone (reference)
+CASE_COLOR = (0.012, 0.0055, 0.0035)   # very dark warm-brown case: no lit copper band on its sides (reference)
+CASE_RIM = 0.009                     # thick case border round the screen (reference)
+SCREEN_STRENGTH = 5.4                # glowing screen: blooms like a lit phone (reference)
 # hands in PHONE-local space (-x = right in frame, +y = screen side toward her, z up)
 FIST = ((-0.012, -0.004, -0.150), (0.060, 0.048, 0.055), (0, 15, 0))      # right fist under the phone (bottom centre)
 THUMB = ((-0.004, 0.022, -0.094), (0.025, 0.019, 0.036), (0, 8, 0))       # thumb up onto the lower screen
@@ -23,9 +23,9 @@ SLEEVE = ((-0.030, 0.000, -0.185), (-0.050, 0.260, -0.300), 0.072)        # slee
 SLEEVE_L = ((0.110, 0.010, -0.185), (0.090, 0.260, -0.300), 0.072)
 # reference: her thumb rests on the lower screen and runs back toward the lens; both sleeves are big soft masses
 # filling the bottom of the frame in the foreground
-HANDS = [((0.002, 0.034, -0.120), (0.048, 0.000, 0.012), 0.044, 1),   # her right sweater paw cupping the phone's bottom edge from below (reference)
-         ((-0.050, 0.020, -0.225), (-0.050, 0.060, -0.110), 0.082, 1),   # its sleeve, a big soft mass down to the lower right
-         ((0.115, 0.060, -0.215), (0.045, 0.050, -0.095), 0.092, 1)]     # her other hand resting down at the lower left, soft (reference)
+HANDS = [((0.004, 0.032, -0.120), (0.044, 0.000, 0.011), 0.040, 1),   # her right sweater paw on the phone's lower edge, holding it (reference)
+         ((-0.050, 0.010, -0.225), (-0.050, 0.060, -0.110), 0.080, 1),   # its sleeve: the phone rests on it, big soft mass down to the lower right
+         ((0.095, -0.010, -0.205), (0.045, 0.050, -0.095), 0.086, 1)]     # her other hand under/behind the lower-left corner, supporting it (reference)
 STICKY = (0.03, -0.60)                 # orange sticky note on the desk, right of the phone (reference)
 GLOW_W = 7.0                          # the screen lights her paws (reference)
 KEY_W = 110.0                          # warm orange key from the lower left, lights her hands (reference)

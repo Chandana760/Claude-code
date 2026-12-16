@@ -60,10 +60,10 @@ PROP_COLORS = {"M_Char_Outfit": (0.13, 0.085, 0.36), "M_Char_Tee": (0.040, 0.036
                "M_MonitorPlastic": (0.012, 0.012, 0.014)}   # solid dark charcoal monitor casing
 DESK_HIDE = ["Window_Frame", "DeskLamp"]   # no lamp; deep box frame replaced by thin glass-wall bars (reference)           # no lamp on the desk (reference)
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
-PHONE_TARGET = (0.03, -0.50, 0.99)     # fist at her chest, right of centre (reference close-up)
+PHONE_TARGET = (0.03, -0.50, 1.04)     # fist at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
-PHONE_OFFSET = (0.056, 0.000, 0.098)   # fist covers the phone's lower-left corner, phone runs on above and right (reference)
-PHONE_ROT = (46, 8, -10)                # tipped back like reading Instagram: screen up to her eyes, lit top edge and left side show (reference)
+PHONE_OFFSET = (0.040, 0.000, 0.052)   # fist covers the phone's lower-left corner, phone runs on above and right (reference)
+PHONE_ROT = (36, 8, -12)                # tipped back like reading Instagram: screen up to her eyes, lit top edge and left side show (reference)
 PHONE_HAND_SCALE = 0.85                 # her own fist under the phone's lower-left corner (reference)
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.045, 0.036, 0.040)   # warm brown case like hers (reference), not black
@@ -74,7 +74,7 @@ HEAD_YAW = 0                           # face square to the camera like the refe
 SET_ENV = {"HUMAN_ROT_Z": -2}   # her own look and the original boxy Claude; body square to the camera like the reference
 STATIC_RIG = True                      # head locked straight, Claude grounded and still (no hops)
 PUPIL_PHONE_DZ = -0.022                # eyes near the middle of the glasses, a touch down (reference)
-PUPIL_PHONE_DX = -0.016                # ...and a touch toward the phone (screen left)
+PUPIL_PHONE_DX = 0.006                # ...and a touch toward the phone (screen left)
 PHONE_GLOW = (1.0, 0.50, 0.25, 22.0)   # warm screen glow lighting her face from below (reference)
 PHONE_GLOW_LOC = (0.0, 0.14, 0.03)     # above the phone's top edge, clear of her sleeve, facing her face
 DESK_EXTEND_LEFT = 0.40            # room on the left for Claude at the desk front
