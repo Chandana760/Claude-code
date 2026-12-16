@@ -103,15 +103,17 @@ CAMS = {
   "Cam_Mascot": ((0.10, -1.10, 0.84), (0.21, -0.40, 0.93), 38, 1.6),         # REF Claude close-up at desk level, her soft behind
   "phone":   ("Cam_PhoneOTS", (0.36, 0.32, 1.28), (0.34, -0.10, 0.97), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
   "call":    ("Cam_CallOTS", (0.36, 0.32, 1.28), (0.34, -0.10, 0.97), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
-  "screen":  ("Cam_ScreenCU", (0.60, -0.45, 1.08), (0.967, 0.102, 1.20), 26, 4.0, (0.967, 0.102, 1.185)),   # REF monitor close-up
-  "screen2": ("Cam_ScreenCU2", (0.60, -0.45, 1.08), (0.967, 0.102, 1.20), 26, 4.0, (0.967, 0.102, 1.185)),
+  "screen":  ("Cam_ScreenCU", (0.53, -0.55, 1.30), (0.951, 0.113, 1.12), 24, 4.0, (0.967, 0.102, 1.185)),   # REF monitor close-up
+  "screen2": ("Cam_ScreenCU2", (0.53, -0.55, 1.30), (0.951, 0.113, 1.12), 24, 4.0, (0.967, 0.102, 1.185)),
   "end":     ("Cam_EndWide", (0.40, -1.60, 1.05), (0.62, 0.30, 1.08), 28, 4.0, (0.45, 0.30, 1.25)),
 }
 SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
-CAM_MOVES = [(2, "phone", 30, 34), (8, "call", 30, 37), (12, "call", 33, 37)]   # (line, cam, lens from, lens to): push-ins (reference)
+CAM_MOVES = [(7, "screen", 24, 25.5), (14, "screen2", 24, 25.5), (2, "phone", 30, 44), (8, "call", 33, 40), (12, "call", 35, 41)]   # (line, cam, lens from, lens to): push-ins (reference)
 CAM_PATH = {17: (60, (0.40, -2.30, 1.25), (0.62, 0.30, 1.02), 28)}              # end: pulls back to a wider frame (reference)
 # Her view of the phone: the monitor sits behind the phone (reference), her own head is out of the way, Claude out of view
-SHOT_XFORM = {"phone": {"Monitor": ((0.30, -0.55), 165, None)}, "call": {"Monitor": ((0.30, -0.55), 165, None)}}
+_SCREEN_SET = {"Keyboard": ((0.80, -0.15), -35, None), "BookStack": ((1.16, -0.05), -35, None)}   # keyboard centred below, books right of the stand (reference)
+SHOT_XFORM = {"phone": {"Monitor": ((0.24, -0.42), 158, None)}, "call": {"Monitor": ((0.24, -0.42), 158, None)},
+              "screen": _SCREEN_SET, "screen2": _SCREEN_SET}
 _HEAD = ["Human_Head", "Human_HeadMesh", "Human_Hair", "Human_Glasses", "Human_Lashes", "Human_Eyebrows", "Human_Eyelids",
          "Human_Pupils", "Human_EyeWhites", "Human_Mouth", "Human_Blush", "Human_Neck"]
 SHOT_HIDE = {"Mug": ["claude"], "Monitor": ["maya"], "Mascot_Root": ["phone", "call"], **{n: ["phone", "call"] for n in _HEAD}}
@@ -124,7 +126,12 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
     sys.path.insert(0, here)
     import screens
     screens.install(bpy, LINES, FPS, here, bpy.context.scene.frame_end)
-    for ob in bpy.data.objects:                      # the set's fake code bars give way to the real page
-        pass
+    import pov                                       # her view of the phone: phone in her hand, thumb on the screen (reference)
+    obs = pov.build(bpy, "Cam_PhoneOTS")
+    pov.keyframe(bpy, obs)
+    pov.stage_screen(bpy)                            # monitor close-ups: lamp above-left, dark wall, her out of frame
+    for cn in ("Cam_PhoneOTS", "Cam_CallOTS"):
+        c = bpy.data.objects[cn].data
+        c.dof.focus_object = obs[0]; c.dof.aperture_fstop = 4.0
     for ob in [o for o in bpy.data.objects if o.name.startswith("Screen_Code_")]:
         bpy.data.objects.remove(ob, do_unlink=True)   # removed, so no per-shot hide can bring them back
