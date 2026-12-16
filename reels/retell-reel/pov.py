@@ -14,7 +14,8 @@ ROLL = -14                  # top leans to the right in frame (deg)
 PHONE_W, PHONE_T, PHONE_H = 0.120, 0.018, 0.204   # her phone's proportions (reference)
 CASE_COLOR = (0.012, 0.0055, 0.0035)   # very dark warm-brown case: no lit copper band on its sides (reference)
 CASE_RIM = 0.008                     # thick case border round the screen (reference)
-SCREEN_STRENGTH = 5.6                # glowing screen: blooms like a lit phone (reference)
+SCREEN_STRENGTH = 5.6
+RECENTS_STRENGTH = 2.4               # the white Recents screen: bright but the list stays readable                # glowing screen: blooms like a lit phone (reference)
 # hands in PHONE-local space (-x = right in frame, +y = screen side toward her, z up)
 FIST = ((-0.012, -0.004, -0.150), (0.060, 0.048, 0.055), (0, 15, 0))      # right fist under the phone (bottom centre)
 THUMB = ((-0.004, 0.022, -0.094), (0.025, 0.019, 0.036), (0, 8, 0))       # thumb up onto the lower screen
@@ -208,6 +209,19 @@ def keyframe(bpy, pov_obs, pov_cams=("Cam_PhoneOTS", "Cam_CallOTS"), also_hide=(
         for f, c in marks:
             o.hide_render = c not in pov_cams
             o.keyframe_insert("hide_render", frame=f)
+    em = next(n for n in bpy.data.materials["M_POVScreen"].node_tree.nodes if n.type == "EMISSION")
+    for f, c in marks:                             # white Recents list readable (no bloom wash); dark call screen glows bright
+        em.inputs["Strength"].default_value = RECENTS_STRENGTH if c == "Cam_PhoneOTS" else SCREEN_STRENGTH
+        em.inputs["Strength"].keyframe_insert("default_value", frame=f)
+    act = bpy.data.materials["M_POVScreen"].node_tree.animation_data.action
+    fcs = list(getattr(act, "fcurves", []) or [])
+    for layer in getattr(act, "layers", []):
+        for strip in layer.strips:
+            for cb in getattr(strip, "channelbags", []):
+                fcs += list(cb.fcurves)
+    for fc in fcs:                                 # switch on the cut, no fade between shots
+        for kp in fc.keyframe_points:
+            kp.interpolation = "CONSTANT"
 
 
 SCREEN_CAMS = ("Cam_ScreenCU", "Cam_ScreenCU2")
