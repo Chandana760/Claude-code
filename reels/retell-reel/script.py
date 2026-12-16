@@ -44,33 +44,33 @@ RAIN_OPACITY = 0.9
 RAIN_STREAKS = (85, 90, 200, 3)    # fewer, longer, thicker streaks like the reference
 SKY_STOPS = [(0.0, (0.95, 0.40, 0.10)), (0.63, (0.98, 0.45, 0.14)), (0.68, (0.85, 0.28, 0.34)), (0.74, (0.36, 0.10, 0.40)), (1.0, (0.10, 0.04, 0.24))]   # sunset: orange horizon -> magenta -> purple (reference)   # purple night sky through the glass (user's purple)
 LIGHT_SET = {"Key_DeskWarm": (60, (1.15, -1.7, 2.2), (0.45, 0.25, 1.25)),
-             "Key_MayaWarm": (320, (-0.45, -1.3, 1.75), (0.45, 0.25, 1.25)),   # warm sunset key on her face (reference)
+             "Key_MayaWarm": (190, (-0.45, -1.3, 1.75), (0.45, 0.25, 1.25)),   # warm sunset key on her face (reference)
              "Practical_DeskLamp": (25, None, None),                         # small lamp glowing behind the monitor (reference)
-             "Rim_MascotWarm": (45, None, None),
+             "Rim_MascotWarm": (110, None, None),
              "Rim_WindowPurple": (70, None, None)}
 LIGHT_COLORS = {"Key_DeskWarm": (1.0, 0.66, 0.40), "Key_MayaWarm": (1.0, 0.45, 0.20)}   # warm orange sunset light (reference)
 LIGHT_SIZE = {"Key_DeskWarm": 2.2, "Key_MayaWarm": 1.6}    # big soft sources: soft natural shadows
 MASCOT_ROT_Z = 6                   # Claude faces the wide camera
 MASCOT_SHOT_ROT = {"claude": -6}
 MASCOT_SHOT_POS = {"claude": (0.20, -0.40)}   # close-up: Claude cheated forward on the desk, her soft behind at the right (reference)   # close-up: Claude square to the camera (reference)
-PROP_COLORS = {"M_Char_Outfit": (0.11, 0.065, 0.27), "M_Char_Tee": (0.040, 0.036, 0.020),   # pink-lilac jacket (image 235) + dark olive top
+PROP_COLORS = {"M_Char_Outfit": (0.13, 0.085, 0.36), "M_Char_Tee": (0.040, 0.036, 0.020),   # pink-lilac jacket (image 235) + dark olive top
                "M_NoteOrange": (1.0, 0.80, 0.12), "M_Paper": (0.92, 0.92, 0.90),   # yellow sticky, white notepad
                "M_Keycaps": (0.028, 0.028, 0.045), "M_KeycapsAccent": (0.05, 0.05, 0.08),   # dark navy keyboard (reference)
                "M_WarmWood": (0.16, 0.115, 0.105), "M_WarmWoodDark": (0.075, 0.055, 0.05), "M_DeskFront": (0.045, 0.032, 0.028),   # grey-brown desk like the reference (sampled), not orange wood
                "M_MonitorPlastic": (0.012, 0.012, 0.014)}   # solid dark charcoal monitor casing
 DESK_HIDE = ["Window_Frame"]   # no lamp; deep box frame replaced by thin glass-wall bars (reference)           # no lamp on the desk (reference)
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
-PHONE_TARGET = (0.0, -0.50, 0.95)     # fist low at her chest, right of centre (reference close-up)
+PHONE_TARGET = (0.03, -0.50, 0.99)     # fist low at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
-PHONE_OFFSET = (0.050, -0.040, 0.150)   # phone centred on her chest (x 0.46), top edge just below her chin
+PHONE_OFFSET = (0.055, -0.035, 0.085)   # phone centred on her chest (x 0.46), top edge just below her chin
 PHONE_ROT = (-14, 8, 6)               # tipped back and turned so the top leans across (reference)
-PHONE_HAND_SCALE = 0.001              # her own pinched fist folds away; the rounded mitten (mascot_star.phone_hand) holds the phone
+PHONE_HAND_SCALE = 0.85                 # her own fist under the phone's lower-left corner (reference)
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.035, 0.018, 0.015)   # warm brown case like hers (reference), not black
 PHONE_SIZE = (0.085, 0.013, 0.170)   # dark phone, same proportions as her view of it (reference wide / close-up)
 HEAD_PHONE_PITCH = 4                  # head tipped toward the phone at her chest as she reads it out (reference)
-HEAD_YAW_PHONE = -18                    # face turned a little toward the phone in her right hand (screen left)
-HEAD_YAW = 8                           # frames 751+: nets ~6 deg right toward Claude, level
+HEAD_YAW_PHONE = 1                     # face square to the camera, a touch screen-right (reference)
+HEAD_YAW = 0                           # face square to the camera like the reference (no turn to screen right)
 SET_ENV = {"HUMAN_ROT_Z": -2}   # her own look and the original boxy Claude; body square to the camera like the reference
 STATIC_RIG = True                      # head locked straight, Claude grounded and still (no hops)
 PUPIL_PHONE_DZ = -0.022                # eyes near the middle of the glasses, a touch down (reference)
@@ -98,21 +98,21 @@ DESK_PROPS = {
 }
 # Cameras (1080x1920, 24 fps). Standard desk cameras (4-tuples) + this episode's own angles (6-tuples)
 CAMS = {
-  "Cam_Wide":   ((0.50, -2.80, 1.12), (0.72, 0.30, 1.12), 51, 2.2),          # REF wide: her left of centre, Claude front-left, monitor right
-  "Cam_Human":  ((0.46, -1.05, 1.24), (0.45, 0.50, 1.33), 46, 2.2),          # REF her close-up: face centre, phone at her chest
-  "Cam_Mascot": ((0.30, -1.10, 0.87), (0.20, -0.40, 0.97), 44, 2.2),         # REF Claude close-up at desk level, her soft behind at the right (face cut by the edge)
+  "Cam_Wide":   ((0.50, -2.80, 1.32), (0.72, 0.30, 1.05), 51, 2.2),          # REF wide: her left of centre, Claude front-left, monitor right
+  "Cam_Human":  ((0.46, -1.05, 1.30), (0.45, 0.50, 1.36), 46, 2.2),          # REF her close-up: face centre, phone at her chest
+  "Cam_Mascot": ((0.30, -1.10, 0.89), (0.20, -0.40, 0.97), 37, 2.2),         # REF Claude close-up at desk level, her soft behind at the right (face cut by the edge)
   "phone":   ("Cam_PhoneOTS", (0.36, 0.32, 1.28), (0.40, -0.10, 1.20), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
   "call":    ("Cam_CallOTS", (0.36, 0.32, 1.28), (0.40, -0.10, 1.20), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
   "screen":  ("Cam_ScreenCU", (0.53, -0.55, 1.30), (0.951, 0.113, 1.12), 24, 4.0, (0.967, 0.102, 1.185)),   # REF monitor close-up
   "screen2": ("Cam_ScreenCU2", (0.53, -0.55, 1.30), (0.951, 0.113, 1.12), 24, 4.0, (0.967, 0.102, 1.185)),
-  "end":     ("Cam_EndWide", (0.50, -2.80, 1.12), (0.72, 0.30, 1.12), 50, 2.2, (0.45, 0.40, 1.30)),
+  "end":     ("Cam_EndWide", (0.50, -2.80, 1.32), (0.72, 0.30, 1.05), 51, 2.2, (0.45, 0.40, 1.30)),
 }
 SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
-CAM_MOVES = [(2, "phone", 30, 35), (8, "call", 30, 34)]   # (line, cam, lens from, lens to): push-ins (reference)
-CAM_PATH = {16: (60, (0.50, -3.40, 1.14), (0.72, 0.30, 1.12), 46)}              # end: pulls back to a wider frame (reference)
+CAM_MOVES = [(2, "phone", 26, 30), (8, "call", 26, 29)]   # (line, cam, lens from, lens to): push-ins (reference)
+CAM_PATH = {16: (60, (0.50, -3.40, 1.40), (0.72, 0.30, 1.05), 47)}              # end: pulls back to a wider frame (reference)
 # Her view of the phone: the monitor sits behind the phone (reference), her own head is out of the way, Claude out of view
 _SCREEN_SET = {"Keyboard": ((0.800, -0.137), 55, None), "BookStack": ((1.16, -0.05), -35, None)}   # keyboard centred below, books right of the stand (reference)
-_POV_SET = {"Monitor": ((0.66, -0.62), 162, (1.45, 1.45, 1.45)), "Keyboard": ((0.06, -0.42), -30, None)}   # monitor top-left, keyboard right of the phone (reference POV)   # monitor top-left, keyboard right (reference POV)
+_POV_SET = {"Monitor": ((0.78, -0.62), 162, (1.45, 1.45, 1.45)), "Keyboard": ((0.06, -0.42), -30, None)}   # monitor top-left, keyboard right of the phone (reference POV)   # monitor top-left, keyboard right (reference POV)
 SHOT_XFORM = {"phone": _POV_SET, "call": _POV_SET,
 }
 _HEAD = ["Human_Head", "Human_HeadMesh", "Human_Hair", "Human_Glasses", "Human_Lashes", "Human_Eyebrows", "Human_Eyelids",
@@ -134,8 +134,8 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
     screenset.build(bpy)
     for cn in ("Cam_PhoneOTS", "Cam_CallOTS"):
         c = bpy.data.objects[cn].data
-        c.dof.focus_object = obs[0]; c.dof.aperture_fstop = 2.2
-    import mascot_star                               # (the user's boxy Claude stays as is: no mesh swap)
-    mascot_star.phone_hand(bpy)                      # rounded mitten holding the phone's lower-left edge
+        c.dof.focus_object = obs[0]; c.dof.aperture_fstop = 4.0   # monitor behind stays readable (reference)
+    # import mascot_star                               # (the user's boxy Claude stays as is: no mesh swap)
+    # mascot_star.phone_hand(bpy)                      # rounded mitten holding the phone's lower-left edge
     for ob in [o for o in bpy.data.objects if o.name.startswith("Screen_Code_")]:
         bpy.data.objects.remove(ob, do_unlink=True)   # removed, so no per-shot hide can bring them back
