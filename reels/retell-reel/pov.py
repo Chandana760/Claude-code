@@ -7,12 +7,12 @@ from mathutils import Matrix, Vector, Euler
 
 # phone pose relative to the POV camera (-Z forward, +Y up)
 DIST = 0.44                 # metres in front of the lens
-SHIFT = (0.004, -0.004)     # x (right), y (up) at that distance
+SHIFT = (0.000, 0.004)     # x (right), y (up) at that distance
 TILT = 8                   # top of the phone tipped away from her (deg)
-YAW = -24                   # screen turned a touch to the right: its left edge shows (deg)
-ROLL = -14                  # top leans to the right in frame (deg)
+YAW = 14                    # turned so the case's thick left side shows and the top edge falls to the right (reference)
+ROLL = -8                  # top leans to the right in frame (deg)
 PHONE_W, PHONE_T, PHONE_H = 0.128, 0.016, 0.228   # her phone's proportions (reference)
-CASE_COLOR = (0.020, 0.013, 0.018)   # matte dark plum case: same phone as in her hand (reference)
+CASE_COLOR = (0.0045, 0.0022, 0.0022)   # matte dark plum case: same phone as in her hand (reference)
 CASE_RIM = 0.010                     # thick case border round the screen (reference)
 SCREEN_STRENGTH = 2.2                # bright, readable screen (reference)
 # hands in PHONE-local space (-x = right in frame, +y = screen side toward her, z up)
@@ -23,9 +23,9 @@ SLEEVE = ((-0.030, 0.000, -0.185), (-0.050, 0.260, -0.300), 0.072)        # slee
 SLEEVE_L = ((0.110, 0.010, -0.185), (0.090, 0.260, -0.300), 0.072)
 # reference: her thumb rests on the lower screen and runs back toward the lens; both sleeves are big soft masses
 # filling the bottom of the frame in the foreground
-HANDS = [((-0.010, 0.030, -0.088), (0.012, -0.003, 0.026), 0.022, 0),   # thumb tip resting on the lower screen (reference)
-         ((-0.080, 0.000, -0.255), (-0.050, 0.050, -0.120), 0.066, 1),   # right sleeve cuff, low, bottom right
-         ((0.105, 0.000, -0.225), (0.055, 0.050, -0.120), 0.074, 1)]     # left sleeve cuff, bottom left
+HANDS = [((-0.020, 0.070, -0.138), (0.010, 0.030, 0.060), 0.060, 1),   # right sweater paw, its top pressing the lower screen (reference)
+         ((0.110, 0.060, -0.175), (0.020, 0.030, 0.060), 0.062, 1),    # left sweater paw, bottom left (reference)
+         ((-0.100, 0.040, -0.270), (-0.050, 0.050, -0.120), 0.070, 1)] # right sleeve running out of frame
 STICKY = (0.03, -0.60)                 # orange sticky note on the desk, right of the phone (reference)
 GLOW_W = 10.0
 KEY_W = 110.0                          # warm orange key from the lower left, lights her hands (reference)
@@ -121,7 +121,7 @@ def build(bpy, cam_name="Cam_PhoneOTS"):
     vs = set(out["verts"])
     bmesh.ops.transform(bm, matrix=Matrix.Diagonal((W, T, H, 1)), verts=list(vs))
     bmesh.ops.bevel(bm, geom=[e for e in bm.edges if e.verts[0] in vs and e.verts[1] in vs],
-                    offset=0.011, segments=3, affect="EDGES")
+                    offset=0.0035, segments=1, affect="EDGES")   # crisp case edge, no lit salmon band (reference)
     sw, sh, y = W / 2 - CASE_RIM, H / 2 - CASE_RIM, T / 2 + 0.0006
     # screen quad facing +Y (her side); viewer's right is -X, so u runs from +X to -X
     q = [bm.verts.new(c) for c in ((sw, y, -sh), (-sw, y, -sh), (-sw, y, sh), (sw, y, sh))]

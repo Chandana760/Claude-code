@@ -4,7 +4,7 @@ barely-chamfered corners, matte dark plum (sampled from the reference: back ~sRG
 animation, visibility keys and children stay). Her view of the phone (pov.py) uses the same case colour."""
 import bmesh
 
-CASE = (0.045, 0.028, 0.038)          # linear: matte dark plum-grey (reference)
+CASE = (0.060, 0.036, 0.050)          # linear: matte dark plum-grey (reference)
 SCREEN = (0.004, 0.004, 0.006)
 
 

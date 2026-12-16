@@ -62,12 +62,12 @@ DESK_HIDE = ["Window_Frame"]   # no lamp; deep box frame replaced by thin glass-
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
 PHONE_TARGET = (0.03, -0.50, 1.02)     # fist at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
-PHONE_OFFSET = (0.058, 0.000, 0.060)   # fist covers the phone's lower-left corner, phone runs on above and right (reference)
-PHONE_ROT = (-10, 7, -14)               # upright, top leaning right, turned so its left edge shows (reference)
+PHONE_OFFSET = (0.050, 0.000, 0.072)   # fist covers the phone's lower-left corner, phone runs on above and right (reference)
+PHONE_ROT = (-10, 7, -24)               # upright, top leaning right, turned so its left edge shows (reference)
 PHONE_HAND_SCALE = 0.85                 # her own fist under the phone's lower-left corner (reference)
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.045, 0.036, 0.040)   # warm brown case like hers (reference), not black
-PHONE_SIZE = (0.088, 0.014, 0.156)   # reference phone proportions (w/h 0.56, a little thick)
+PHONE_SIZE = (0.100, 0.018, 0.178)   # reference phone proportions (w/h 0.56, a little thick)
 HEAD_PHONE_PITCH = 4                  # head tipped toward the phone at her chest as she reads it out (reference)
 HEAD_YAW_PHONE = 1                     # face square to the camera, a touch screen-right (reference)
 HEAD_YAW = 0                           # face square to the camera like the reference (no turn to screen right)
@@ -108,7 +108,7 @@ CAMS = {
   "end":     ("Cam_EndWide", (0.50, -2.80, 1.32), (0.72, 0.30, 1.05), 51, 2.2, (0.45, 0.40, 1.30)),
 }
 SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
-CAM_MOVES = [(2, "phone", 33, 37), (8, "call", 33, 36)]   # (line, cam, lens from, lens to): push-ins (reference)
+CAM_MOVES = [(2, "phone", 32, 37), (8, "call", 32, 36)]   # (line, cam, lens from, lens to): push-ins (reference)
 CAM_PATH = {16: (60, (0.50, -3.40, 1.40), (0.72, 0.30, 1.05), 47)}              # end: pulls back to a wider frame (reference)
 # Her view of the phone: the monitor sits behind the phone (reference), her own head is out of the way, Claude out of view
 _SCREEN_SET = {"Keyboard": ((0.800, -0.137), 55, None), "BookStack": ((1.16, -0.05), -35, None)}   # keyboard centred below, books right of the stand (reference)
@@ -146,6 +146,14 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
     pov.keyframe(bpy, obs)
     import screenset                                 # monitor close-ups: clean straight-on set measured from the reference
     screenset.build(bpy)
+    sc = bpy.context.scene                           # her close-up: focus between her face and the phone so the
+    sc.frame_set(264)                                # phone's edges are crisp like the reference (her face stays sharp)
+    hd, phn = bpy.data.objects.get("Human_Head"), bpy.data.objects.get("Phone")
+    if hd and phn:
+        fe = bpy.data.objects.new("CU_Focus", None); sc.collection.objects.link(fe)
+        fe.location = hd.matrix_world.translation * 0.45 + phn.matrix_world.translation * 0.55
+        c = bpy.data.objects["Cam_Human"].data
+        c.dof.focus_object = fe; c.dof.aperture_fstop = 2.8
     for cn in ("Cam_PhoneOTS", "Cam_CallOTS"):
         c = bpy.data.objects[cn].data
         c.dof.focus_object = obs[0]; c.dof.aperture_fstop = 4.0   # monitor behind stays readable (reference)
