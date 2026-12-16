@@ -7,8 +7,8 @@ from mathutils import Matrix, Vector, Euler
 
 # phone pose relative to the POV camera (-Z forward, +Y up)
 DIST = 0.44                 # metres in front of the lens
-SHIFT = (0.012, 0.000)     # x (right), y (up) at that distance
-TILT = 14                   # top of the phone tipped away from her (deg)
+SHIFT = (-0.018, 0.000)     # x (right), y (up) at that distance
+TILT = 8                   # top of the phone tipped away from her (deg)
 YAW = -24                   # screen turned a touch to the right: its left edge shows (deg)
 ROLL = -14                  # top leans to the right in frame (deg)
 PHONE_W, PHONE_T, PHONE_H = 0.128, 0.016, 0.228   # her phone's proportions (reference)
@@ -23,9 +23,9 @@ SLEEVE = ((-0.030, 0.000, -0.185), (-0.050, 0.260, -0.300), 0.072)        # slee
 SLEEVE_L = ((0.110, 0.010, -0.185), (0.090, 0.260, -0.300), 0.072)
 # reference: her thumb rests on the lower screen and runs back toward the lens; both sleeves are big soft masses
 # filling the bottom of the frame in the foreground
-HANDS = [((-0.010, 0.030, -0.088), (0.012, -0.003, 0.026), 0.022, 0),   # thumb: one long piece out of the right cuff, tip on the lower screen
-         ((-0.080, 0.000, -0.255), (-0.050, 0.050, -0.120), 0.066, 1),   # right sleeve cuff, big, bottom right (sweater paws)
-         ((0.105, 0.000, -0.225), (0.055, 0.050, -0.120), 0.074, 1)]     # left sleeve cuff, bottom left
+HANDS = [((-0.010, 0.040, -0.072), (0.016, -0.002, 0.022), 0.030, 0),   # fat thumb tip on the lower screen, lit by it (reference)
+         ((-0.040, 0.050, -0.140), (-0.020, 0.030, -0.045), 0.074, 1),   # right paw: round lump under the phone, bottom centre-right (reference)
+         ((0.062, 0.048, -0.178), (0.030, 0.030, -0.050), 0.084, 1)]     # left paw: round lump, bottom left (reference)
 STICKY = (0.03, -0.60)                 # orange sticky note on the desk, right of the phone (reference)
 GLOW_W = 10.0
 KEY_W = 110.0                          # warm orange key from the lower left, lights her hands (reference)

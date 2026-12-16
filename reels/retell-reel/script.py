@@ -46,7 +46,7 @@ SKY_STOPS = [(0.0, (0.95, 0.40, 0.10)), (0.63, (0.98, 0.45, 0.14)), (0.68, (0.85
 LIGHT_SET = {"Key_DeskWarm": (60, (1.15, -1.7, 2.2), (0.45, 0.25, 1.25)),
              "Key_MayaWarm": (190, (-0.45, -1.3, 1.75), (0.45, 0.25, 1.25)),   # warm sunset key on her face (reference)
              "Practical_DeskLamp": (25, None, None),                         # small lamp glowing behind the monitor (reference)
-             "Rim_MascotWarm": (110, None, None),
+             "Rim_MascotWarm": (45, None, None),
              "Rim_WindowPurple": (70, None, None)}
 LIGHT_COLORS = {"Key_DeskWarm": (1.0, 0.66, 0.40), "Key_MayaWarm": (1.0, 0.45, 0.20)}   # warm orange sunset light (reference)
 LIGHT_SIZE = {"Key_DeskWarm": 2.2, "Key_MayaWarm": 1.6}    # big soft sources: soft natural shadows
@@ -63,7 +63,7 @@ DESK_HIDE = ["Window_Frame"]   # no lamp; deep box frame replaced by thin glass-
 PHONE_TARGET = (0.03, -0.50, 0.99)     # fist low at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
 PHONE_OFFSET = (0.075, -0.035, 0.110)   # phone centred on her chest (x 0.46), top edge just below her chin
-PHONE_ROT = (-10, 12, 6)               # tipped back and turned so the top leans across (reference)
+PHONE_ROT = (-10, 12, 34)               # tipped back and turned so the top leans across (reference)
 PHONE_HAND_SCALE = 0.85                 # her own fist under the phone's lower-left corner (reference)
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.045, 0.036, 0.040)   # warm brown case like hers (reference), not black
@@ -100,7 +100,7 @@ DESK_PROPS = {
 CAMS = {
   "Cam_Wide":   ((0.50, -2.80, 1.32), (0.72, 0.30, 1.05), 51, 2.2),          # REF wide: her left of centre, Claude front-left, monitor right
   "Cam_Human":  ((0.46, -1.05, 1.30), (0.45, 0.50, 1.36), 46, 2.2),          # REF her close-up: face centre, phone at her chest
-  "Cam_Mascot": ((0.30, -1.10, 0.89), (0.20, -0.40, 0.97), 37, 2.2),         # REF Claude close-up at desk level, her soft behind at the right (face cut by the edge)
+  "Cam_Mascot": ((0.30, -1.10, 0.87), (0.20, -0.40, 0.97), 44, 2.2),         # REF Claude close-up at desk level, her soft behind at the right (face cut by the edge)
   "phone":   ("Cam_PhoneOTS", (0.36, 0.32, 1.28), (0.40, -0.10, 1.20), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
   "call":    ("Cam_CallOTS", (0.36, 0.32, 1.28), (0.40, -0.10, 1.20), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
   "screen":  ("Cam_ScreenCU", (0.53, -0.55, 1.30), (0.951, 0.113, 1.12), 24, 4.0, (0.967, 0.102, 1.185)),   # REF monitor close-up
@@ -108,7 +108,7 @@ CAMS = {
   "end":     ("Cam_EndWide", (0.50, -2.80, 1.32), (0.72, 0.30, 1.05), 51, 2.2, (0.45, 0.40, 1.30)),
 }
 SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
-CAM_MOVES = [(2, "phone", 26, 30), (8, "call", 26, 29)]   # (line, cam, lens from, lens to): push-ins (reference)
+CAM_MOVES = [(2, "phone", 33, 37), (8, "call", 33, 36)]   # (line, cam, lens from, lens to): push-ins (reference)
 CAM_PATH = {16: (60, (0.50, -3.40, 1.40), (0.72, 0.30, 1.05), 47)}              # end: pulls back to a wider frame (reference)
 # Her view of the phone: the monitor sits behind the phone (reference), her own head is out of the way, Claude out of view
 _SCREEN_SET = {"Keyboard": ((0.800, -0.137), 55, None), "BookStack": ((1.16, -0.05), -35, None)}   # keyboard centred below, books right of the stand (reference)
