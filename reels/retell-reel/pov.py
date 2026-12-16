@@ -7,13 +7,13 @@ from mathutils import Matrix, Vector, Euler
 
 # phone pose relative to the POV camera (-Z forward, +Y up)
 DIST = 0.44                 # metres in front of the lens
-SHIFT = (-0.022, -0.004)     # x (right), y (up) at that distance
+SHIFT = (-0.022, -0.015)     # x (right), y (up) at that distance
 TILT = 0                   # top of the phone tipped away from her (deg)
 YAW = -18                    # nearly square to her: the case rim shows on every side (reference)
 ROLL = -14                  # top leans to the right in frame (deg)
-PHONE_W, PHONE_T, PHONE_H = 0.140, 0.026, 0.236   # her phone's proportions (reference)
+PHONE_W, PHONE_T, PHONE_H = 0.128, 0.020, 0.214   # her phone's proportions (reference)
 CASE_COLOR = (0.012, 0.0055, 0.0035)   # very dark warm-brown case: no lit copper band on its sides (reference)
-CASE_RIM = 0.016                     # thick case border round the screen (reference)
+CASE_RIM = 0.008                     # thick case border round the screen (reference)
 SCREEN_STRENGTH = 4.2                # glowing screen: blooms like a lit phone (reference)
 # hands in PHONE-local space (-x = right in frame, +y = screen side toward her, z up)
 FIST = ((-0.012, -0.004, -0.150), (0.060, 0.048, 0.055), (0, 15, 0))      # right fist under the phone (bottom centre)
@@ -27,7 +27,7 @@ HANDS = [((-0.020, 0.040, -0.112), (0.046, 0.000, 0.012), 0.044, 1),   # her rig
          ((-0.060, 0.070, -0.135), (-0.030, 0.070, -0.010), 0.055, 1),   # its sleeve lying on the desk toward her, lower right
          ((0.115, 0.060, -0.130), (0.030, 0.070, -0.010), 0.060, 1)]     # her other hand resting down on the desk at the lower left (reference)
 STICKY = (0.60, -0.40)                 # orange sticky note on the desk, right of the phone (reference)
-GLOW_W = 10.0                          # the screen lights her paws (reference)
+GLOW_W = 18.0                          # the screen lights her paws (reference)
 KEY_W = 60.0                          # warm orange key from the lower left, lights her hands (reference)
 KEY_POS = (0.40, 0.20, 0.30)         # phone-local: x = viewer's left, y = toward the lens, z = up
 KEY_COLOR = (1.0, 0.30, 0.08)

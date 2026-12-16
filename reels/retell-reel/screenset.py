@@ -20,7 +20,7 @@ SCREEN_Z = 0.28                        # screen centre above the desk
 FILL = 1.06                            # screen width / frame width (edges just cropped, reference)
 LENS = 50.0
 PUSH = 1.04                            # gentle push-in through each cut (reference)
-GLOW = 2.3                             # screen brighter in its close-ups (reference: clean white page)
+GLOW = 3.3                             # screen brighter in its close-ups (reference: clean white page)
 CAMS = ("Cam_ScreenCU", "Cam_ScreenCU2")
 
 
@@ -103,7 +103,7 @@ def _vignette(bpy, src):
     return m
 
 
-VIGNETTE = 0.72
+VIGNETTE = 0.86
 
 
 def build(bpy):
@@ -205,7 +205,7 @@ def build(bpy):
         cd = cam.data
         cd.sensor_fit = "HORIZONTAL"; cd.sensor_width = 36.0; cd.shift_x = cd.shift_y = 0.0
         cd.clip_start = 0.02; cd.clip_end = 20.0
-        cd.dof.use_dof = True; cd.dof.focus_object = None; cd.dof.focus_distance = D; cd.dof.aperture_fstop = 2.2
+        cd.dof.use_dof = True; cd.dof.focus_object = None; cd.dof.focus_distance = D; cd.dof.aperture_fstop = 4.0
         for f0, f1 in ends.get(cn, []):
             cd.lens = LENS; cd.keyframe_insert("lens", frame=f0)
             cd.lens = LENS * PUSH; cd.keyframe_insert("lens", frame=f1)

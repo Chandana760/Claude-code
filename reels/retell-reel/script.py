@@ -60,7 +60,7 @@ PROP_COLORS = {"M_Char_Outfit": (0.13, 0.085, 0.36), "M_Char_Tee": (0.040, 0.036
                "M_MonitorPlastic": (0.012, 0.012, 0.014)}   # solid dark charcoal monitor casing
 DESK_HIDE = ["Window_Frame", "DeskLamp"]   # no lamp; deep box frame replaced by thin glass-wall bars (reference)           # no lamp on the desk (reference)
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
-PHONE_TARGET = (0.16, -0.50, 1.04)     # fist at her chest, right of centre (reference close-up)
+PHONE_TARGET = (0.16, -0.50, 1.09)     # fist at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
 PHONE_OFFSET = (0.062, 0.000, 0.045)   # fist covers the phone's lower-left corner, phone runs on above and right (reference)
 PHONE_ROT = (22, 6, -12)                # tipped back like reading Instagram: screen up to her eyes, lit top edge and left side show (reference)
@@ -69,12 +69,12 @@ PHONE_PLAIN = True                   # clean flat back: no camera bump      # ph
 PHONE_COLOR = (0.045, 0.036, 0.040)   # warm brown case like hers (reference), not black
 PHONE_SIZE = (0.110, 0.016, 0.196)   # reference phone proportions (w/h 0.56, a little thick)
 HEAD_PHONE_PITCH = 4                  # head tipped toward the phone at her chest as she reads it out (reference)
-HEAD_YAW_PHONE = -14                     # face square to the camera, a touch screen-right (reference)
+HEAD_YAW_PHONE = 16                     # face square to the camera, a touch screen-right (reference)
 HEAD_YAW = 0                           # face square to the camera like the reference (no turn to screen right)
 SET_ENV = {"HUMAN_ROT_Z": -2}   # her own look and the original boxy Claude; body square to the camera like the reference
 STATIC_RIG = True                      # head locked straight, Claude grounded and still (no hops)
 PUPIL_PHONE_DZ = -0.022                # eyes near the middle of the glasses, a touch down (reference)
-PUPIL_PHONE_DX = -0.020                # ...and a touch toward the phone (screen left)
+PUPIL_PHONE_DX = -0.010                # ...and a touch toward the phone (screen left)
 PHONE_GLOW = (1.0, 0.50, 0.25, 22.0)   # warm screen glow lighting her face from below (reference)
 PHONE_GLOW_LOC = (0.0, 0.14, 0.03)     # above the phone's top edge, clear of her sleeve, facing her face
 DESK_EXTEND_LEFT = 0.40            # room on the left for Claude at the desk front
@@ -112,7 +112,7 @@ CAM_MOVES = [(2, "phone", 33, 37), (8, "call", 33, 36)]   # (line, cam, lens fro
 CAM_PATH = {16: (60, (0.50, -3.40, 1.40), (0.72, 0.30, 1.05), 47)}              # end: pulls back to a wider frame (reference)
 # Her view of the phone: the monitor sits behind the phone (reference), her own head is out of the way, Claude out of view
 _SCREEN_SET = {"Keyboard": ((0.800, -0.137), 55, None), "BookStack": ((1.16, -0.05), -35, None)}   # keyboard centred below, books right of the stand (reference)
-_POV_SET = {"Monitor": ((0.78, -0.62), 162, (1.45, 1.45, 1.45)), "Keyboard": ((0.10, -0.26), -30, None)}   # monitor top-left, keyboard right of the phone (reference POV)   # monitor top-left, keyboard right (reference POV)
+_POV_SET = {"Monitor": ((0.66, -0.52), 162, (1.0, 1.0, 1.0)), "Keyboard": ((0.04, -0.38), -30, None)}   # monitor top-left, keyboard right of the phone (reference POV)   # monitor top-left, keyboard right (reference POV)
 SHOT_XFORM = {"phone": _POV_SET, "call": _POV_SET,
 }
 _HEAD = ["Human_Head", "Human_HeadMesh", "Human_Hair", "Human_Glasses", "Human_Lashes", "Human_Eyebrows", "Human_Eyelids",
