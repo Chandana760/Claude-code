@@ -79,7 +79,7 @@ def _bar(d, url):
 def monitor_draft():
     """shot 3 (behind her phone): big-headline page, like the reference's landing page"""
     im = Image.new("RGB", (MW, MH), BG); d = ImageDraw.Draw(im)
-    _bar(d, "retellai.com")
+    _bar(d, "https://retellai.com")
     for k, t in enumerate(("Agents", "Pricing", "Docs")):
         d.text((1250 + k * 150, 106), t, font=F("Medium", 28), fill=MUTED)
     d.text((100, 180), "Voice agents", font=F("Black", 136), fill=INK)
@@ -106,7 +106,7 @@ def monitor_draft():
 def monitor_live():
     """shot 8: the agent Claude built (reference layout: grey row cards with checks, green Live bar, big type)"""
     im = Image.new("RGB", (MW, MH), BG); d = ImageDraw.Draw(im)
-    _bar(d, "retellai.com/setup")
+    _bar(d, "https://retellai.com")
     d.text((74, 180), "Bright Smile Dental", font=F("ExtraBold", 88), fill=INK)
     rows = [("Business", "Dental"), ("Website", "brightsmiledental.com"), ("Learned", "services \u00b7 hours \u00b7 booking")]
     for k, (lab, val) in enumerate(rows):
@@ -125,7 +125,7 @@ def monitor_live():
 def monitor_calendar(offer=False):
     """shots 13 + 15: Saturday 10:00 offered (open slot), then the booking lands in the calendar (reference layout, big type)"""
     im = Image.new("RGB", (MW, MH), BG); d = ImageDraw.Draw(im)
-    _bar(d, "retellai.com/calendar")
+    _bar(d, "https://retellai.com")
     d.text((272, 222), "Calendar \u00b7 Bright Smile Dental", font=F("ExtraBold", 62), fill=INK, anchor="lm")
     gx, gy, tw, cw, rh = 270, 290, 150, 360, 118
     gw = tw + 3 * cw
@@ -237,11 +237,11 @@ def _sequence(ep, sub, states, last_frame, fps):
 def install(bpy, LINES, FPS, ep, last_frame, ring_lead=2.2):
     """Monitor and phone screens follow the script: draft -> live (line 7) -> calendar (line 14);
     recents -> calling (ring_lead s before line 8) -> call timer from line 8."""
-    mon = [(0.0, "draft", monitor_draft), (LINES[7]["t"] - 0.3, "live", monitor_live), (LINES[12]["t"] - 0.3, "slot", lambda: monitor_calendar(True)),
-           (LINES[14]["t"] - 0.3, "calendar", monitor_calendar)]
+    mon = [(0.0, "draft", monitor_draft), (LINES[7]["t"] - 0.3, "live", monitor_live),
+           (LINES[12]["t"] - 0.3, "calendar", monitor_calendar)]   # frame 816 (0:34): calendar, New booking under Sat 10:00
     seq = _sequence(ep, "monitor", mon, last_frame, FPS)
     scr = bpy.data.objects["Monitor_Screen"]
-    scr.data.materials.clear(); scr.data.materials.append(_image_material("M_RetellMonitor", seq, last_frame, 2.0, False))
+    scr.data.materials.clear(); scr.data.materials.append(_image_material("M_RetellMonitor", seq, last_frame, 1.5, False))
     t_ans = LINES[8]["t"] - 0.35
     ph = [(0.0, "recents", phone_recents), (t_ans - ring_lead, "calling", phone_call)]
     t = t_ans

@@ -3,30 +3,29 @@ Claude front-left on the desk, mug centre, keyboard, monitor on the right facing
 sunset city window (purple sky, orange horizon).
 Shots (reference order): wide, claude, phone (over-the-shoulder phone: Recents), maya, claude, maya, claude,
 screen (Retell agent page), call (phone call screen, push-in), maya x3, call, maya, screen2 (calendar), maya, claude, end (pull-back)."""
-SCRIPT = [   # (who, text, shot, act, unused)
+SCRIPT = [   # (who, text, shot, act, unused): the user's timeline (frames 1-1128, 24 fps; cuts at 73,121,241,289,337,409,457,529,649,817,889,985,1057)
   ('M', "Claude, I'm so tired.", 'wide', 'flat', 0),
-  ('C', "What happened?", 'claude', 'bounce', 0),
-  ('M', "I've called this voice agent a hundred times. Change the prompt, make another call, tweak it again,", 'phone', 'flat', 0),
-  ('M', "and it's still not right.", 'maya', 'flat', 0),
-  ('C', "How many clients need one?", 'claude', 'bounce', 0),
-  ('M', "Five, by next Friday.", 'maya', 'flat', 0),
-  ('C', "Alright. Send me the dentist's website.", 'claude', 'bounce', 0),
-  ('C', "Done. Give it a call.", 'screen', 'bounce', 0),
-  ('A', "Thanks for calling Bright Smile Dental. How can I help you?", 'call', 'flat', 0),
-  ('M', "Are you open on Saturdays?", 'maya', 'flat', 0),
-  ('A', "Yes, we're open from nine to one. Would you like me to book you in?", 'maya', 'flat', 0),
-  ('M', "Sure.", 'maya', 'flat', 0),
-  ('A', "There's a ten o'clock slot. Should I book it?", 'screen2', 'flat', 0),   # NEW: monitor close-up, Sat 10:00 open
-  ('M', "Yes.", 'call', 'flat', 0),                                                # NEW: her view of the phone, thumb on the call
-  ('A', "You're booked for Saturday at ten.", 'screen2', 'flat', 0),
-  ('M', "That took three minutes. What is this?", 'maya', 'flat', 0),
-  ('C', "Retell AI. And the first one took...", 'claude', 'bounce', 0),
-  ('M', "Let's not talk about the first one.", 'end', 'flat', 0),
+  ('C', 'What happened?', 'claude', 'bounce', 0),
+  ('M', "I've called this voice agent a hundred times. Change the prompt, call it, change it again...", 'phone', 'flat', 0),
+  ('M', "And it's still not right.", 'maya', 'flat', 0),
+  ('C', 'How many clients need one?', 'claude', 'bounce', 0),
+  ('M', 'Five. By Friday.', 'maya', 'worried', 0),
+  ('C', "...Okay. Send me the dentist's website.", 'claude', 'bounce', 0),
+  ('C', 'Done. Call it.', 'screen', 'bounce', 0),
+  ('A', 'Bright Smile Dental, how can I help?', 'call', 'flat', 0),
+  ('M', '...Are you open Saturdays?', 'maya', 'flat', 0),
+  ('A', 'Saturdays nine to one. Want me to book you in?', 'maya', 'flat', 0),
+  ('M', '...Sure?', 'maya', 'flat', 0),
+  ('A', "You're booked. Saturday at ten.", 'screen2', 'flat', 0),
+  ('M', '...That took three minutes. What is this?', 'maya', 'surprised', 0),
+  ('C', 'Retell AI.', 'claude', 'bounce', 0),
+  ('C', 'And the first one took...', 'claude', 'bounce', 0),
+  ('M', "We don't talk about the first one.", 'end', 'flat', 0),
 ]
 DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: each prop sits where the video has it
-  "Monitor":     ((1.06, 0.32), -50, (1.15, 1.15, 1.35)),   # reference wide: right beside her, turned to face her, edge at her shoulder, top level with her hair
+  "Monitor":     ((0.98, 0.30), -50, (1.0, 1.0, 1.2)),   # reference wide: right beside her, turned to face her, edge at her shoulder, top level with her hair
   "Keyboard":    ((0.58, 0.04), -8, 1.25),   # dark keyboard across her front, behind the mug
-  "Mug":         ((0.64, -0.12), 0, (1.69, 1.69, 1.35)),     # white mug front-left of centre, handle to the right
+  "Mug":         ((0.64, -0.12), 180, (1.69, 1.69, 1.35)),   # white mug centre-front on the notepad, handle to the left (user spec)
   "StickyNotes": ((0.62, -0.24), 4, (1.85, 1.25, 1.0)),    # white notepad under/in front of the mug, yellow sticky on its right
   "Mascot_Root": ((0.30, -0.08), None, None),
   "DeskLamp":    ((1.30, 0.40), 200, None),   # small warm lamp behind the monitor (reference)   # Claude right of the mug, in front of her left hand
@@ -54,7 +53,7 @@ LIGHT_SIZE = {"Key_DeskWarm": 2.2, "Key_MayaWarm": 1.6}    # big soft sources: s
 MASCOT_ROT_Z = 6                   # Claude faces the wide camera
 MASCOT_SHOT_ROT = {"claude": -6}
 MASCOT_SHOT_POS = {"claude": (0.20, -0.40)}   # close-up: Claude cheated forward on the desk, her soft behind at the right (reference)   # close-up: Claude square to the camera (reference)
-PROP_COLORS = {"M_Char_Outfit": (0.25, 0.074, 0.30), "M_Char_Tee": (0.040, 0.036, 0.020),   # pink-lilac jacket (image 235) + dark olive top
+PROP_COLORS = {"M_Char_Outfit": (0.11, 0.065, 0.27), "M_Char_Tee": (0.040, 0.036, 0.020),   # pink-lilac jacket (image 235) + dark olive top
                "M_NoteOrange": (1.0, 0.80, 0.12), "M_Paper": (0.92, 0.92, 0.90),   # yellow sticky, white notepad
                "M_Keycaps": (0.028, 0.028, 0.045), "M_KeycapsAccent": (0.05, 0.05, 0.08),   # dark navy keyboard (reference)
                "M_WarmWood": (0.16, 0.115, 0.105), "M_WarmWoodDark": (0.075, 0.055, 0.05), "M_DeskFront": (0.045, 0.032, 0.028),   # grey-brown desk like the reference (sampled), not orange wood
@@ -64,11 +63,11 @@ DESK_HIDE = ["Window_Frame"]   # no lamp; deep box frame replaced by thin glass-
 PHONE_TARGET = (0.0, -0.50, 0.95)     # fist low at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
 PHONE_OFFSET = (0.060, -0.035, 0.095)   # phone centred on her chest (x 0.46), top edge just below her chin
-PHONE_ROT = (-24, 22, 20)               # tipped back and turned so the top leans across (reference)
+PHONE_ROT = (-18, 4, 6)               # tipped back and turned so the top leans across (reference)
 PHONE_HAND_SCALE = 0.85                 # smaller fist, tucked behind the phone's left side
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.030, 0.024, 0.026)   # warm brown case like hers (reference), not black
-PHONE_SIZE = (0.105, 0.016, 0.185)
+PHONE_SIZE = (0.080, 0.012, 0.160)   # matte black 0.08 x 0.012 x 0.16 (user spec)
 HEAD_PHONE_PITCH = 4                  # head tipped toward the phone at her chest as she reads it out (reference)
 HEAD_YAW_PHONE = -18                    # face turned a little toward the phone in her right hand (screen left)
 HEAD_YAW = 8                           # frames 751+: nets ~6 deg right toward Claude, level
@@ -89,28 +88,28 @@ DESK_RAISE = -0.02                 # desk top cuts her at the elbows (user line,
 DESK_EXTEND_RIGHT = 0.55           # monitor on the right (reference)
 # Head faces the camera, a touch toward screen-left (her right) like the reference; lower hz = more to screen-left
 # Pose B (lines 0-13, phone up): head ~10 deg down to the phone; Pose A (14+): level, eyes slightly down to the desk
-HEAD_LINE_ROT = {i: (0.0, -0.06, 0.12) for i in range(18)}     # facing the camera (reference)
-PUPIL_LINE = {i: (-0.04, -0.02) for i in range(18)}            # eyes a touch toward Claude (screen left)
+HEAD_LINE_ROT = {i: (0.0, -0.06, 0.12) for i in range(17)}     # facing the camera (reference)
+PUPIL_LINE = {i: (-0.04, -0.02) for i in range(17)}            # eyes a touch toward Claude (screen left)
 DESK_PROPS = {
   "DeskFront": ("panel", (0.075, -0.665, 0.34, 2.35, 0.68), 0),  # closed desk front: no legs or chair under it (reference)
-  "BookStack": ("books", (0.98, -0.08, 0.85, [(0.10, 0.09, 0.26), (0.80, 0.13, 0.08)]), -8),   # far right: dark blue-purple book under a coral-red one
+  "BookStack": ("books", (1.22, 0.22, 0.85, [(0.05, 0.12, 0.45), (0.90, 0.62, 0.05), (0.90, 0.30, 0.05)]), -8),   # far right, beside/behind the monitor: blue, yellow, orange (user spec)
   "GlassBars": ("glasswall", (0.0, 1.30, 0.0, (-1.05, -0.20, 0.85, 1.70), (1.95,), (-1.1, 1.1), (0.95, 2.75), 0.95), 0),   # thin black mullions
   "CityBokeh": ("bokeh", (0.0, 2.6, 0.0, 14, (-1.4, 2.0), (0.9, 2.5), [(1.0, 0.42, 0.054), (0.198, 0.138, 0.855)], 2.5), 0),   # #FFAE42 amber + #7B68EE lavender windows
 }
 # Cameras (1080x1920, 24 fps). Standard desk cameras (4-tuples) + this episode's own angles (6-tuples)
 CAMS = {
-  "Cam_Wide":   ((0.50, -2.80, 1.12), (0.62, 0.30, 1.12), 60, 5.6),          # REF wide: her left of centre, Claude front-left, monitor right
-  "Cam_Human":  ((0.46, -1.05, 1.24), (0.45, 0.50, 1.33), 46, 2.0),          # REF her close-up: face centre, phone at her chest
-  "Cam_Mascot": ((0.30, -1.10, 0.87), (0.20, -0.40, 0.97), 44, 1.6),         # REF Claude close-up at desk level, her soft behind at the right (face cut by the edge)
+  "Cam_Wide":   ((0.50, -2.80, 1.12), (0.64, 0.30, 1.12), 52, 2.2),          # REF wide: her left of centre, Claude front-left, monitor right
+  "Cam_Human":  ((0.46, -1.05, 1.24), (0.45, 0.50, 1.33), 46, 2.2),          # REF her close-up: face centre, phone at her chest
+  "Cam_Mascot": ((0.30, -1.10, 0.87), (0.20, -0.40, 0.97), 44, 2.2),         # REF Claude close-up at desk level, her soft behind at the right (face cut by the edge)
   "phone":   ("Cam_PhoneOTS", (0.36, 0.32, 1.28), (0.34, -0.10, 1.12), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
   "call":    ("Cam_CallOTS", (0.36, 0.32, 1.28), (0.34, -0.10, 1.12), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
   "screen":  ("Cam_ScreenCU", (0.53, -0.55, 1.30), (0.951, 0.113, 1.12), 24, 4.0, (0.967, 0.102, 1.185)),   # REF monitor close-up
   "screen2": ("Cam_ScreenCU2", (0.53, -0.55, 1.30), (0.951, 0.113, 1.12), 24, 4.0, (0.967, 0.102, 1.185)),
-  "end":     ("Cam_EndWide", (0.50, -2.80, 1.12), (0.62, 0.30, 1.12), 60, 5.6, (0.45, 0.40, 1.30)),
+  "end":     ("Cam_EndWide", (0.50, -2.80, 1.12), (0.64, 0.30, 1.12), 52, 2.2, (0.45, 0.40, 1.30)),
 }
 SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
-CAM_MOVES = [(2, "phone", 27, 35), (8, "call", 28, 33), (13, "call", 30, 33)]   # (line, cam, lens from, lens to): push-ins (reference)
-CAM_PATH = {17: (60, (0.50, -3.40, 1.14), (0.66, 0.30, 1.12), 50)}              # end: pulls back to a wider frame (reference)
+CAM_MOVES = [(2, "phone", 31, 38), (8, "call", 31, 36)]   # (line, cam, lens from, lens to): push-ins (reference)
+CAM_PATH = {16: (60, (0.50, -3.40, 1.14), (0.66, 0.30, 1.12), 50)}              # end: pulls back to a wider frame (reference)
 # Her view of the phone: the monitor sits behind the phone (reference), her own head is out of the way, Claude out of view
 _SCREEN_SET = {"Keyboard": ((0.800, -0.137), 55, None), "BookStack": ((1.16, -0.05), -35, None)}   # keyboard centred below, books right of the stand (reference)
 _POV_SET = {"Monitor": ((0.66, -0.62), 162, (1.45, 1.45, 1.45)), "Keyboard": ((0.06, -0.42), -30, None)}   # monitor top-left, keyboard right of the phone (reference POV)   # monitor top-left, keyboard right (reference POV)
@@ -135,6 +134,6 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
     screenset.build(bpy)
     for cn in ("Cam_PhoneOTS", "Cam_CallOTS"):
         c = bpy.data.objects[cn].data
-        c.dof.focus_object = obs[0]; c.dof.aperture_fstop = 4.0
+        c.dof.focus_object = obs[0]; c.dof.aperture_fstop = 2.2
     for ob in [o for o in bpy.data.objects if o.name.startswith("Screen_Code_")]:
         bpy.data.objects.remove(ob, do_unlink=True)   # removed, so no per-shot hide can bring them back

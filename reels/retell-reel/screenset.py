@@ -157,16 +157,14 @@ def build(bpy):
         y -= p; r += 1
     obs.append(_obj(bpy, "SCU_Keyboard", bm, [_mat(bpy, "M_SCU_KbBase", (0.014, 0.014, 0.018), 0.5),
                                               _mat(bpy, "M_SCU_Keys", (0.010, 0.012, 0.022), 0.45)]))
-    # ---- book stack at the right edge: blue at the bottom, red, yellow on top (reference)
+    # ---- 3 colourful books at the right edge: orange at the bottom, blue, yellow on top (user spec)
     bm = bmesh.new()
     _box(bm, 0.175, 0.420, -0.030, 0.120, 0.000, 0.026, 0)
     _box(bm, 0.168, 0.405, -0.040, 0.110, 0.026, 0.050, 1)
-    _box(bm, 0.180, 0.415, -0.035, 0.105, 0.050, 0.068, 2)
-    _box(bm, 0.176, 0.419, -0.039, 0.109, 0.068, 0.074, 3)
-    obs.append(_obj(bpy, "SCU_Books", bm, [_mat(bpy, "M_SCU_BookBlue", (0.035, 0.11, 0.20), 0.6),
-                                           _mat(bpy, "M_SCU_BookRed", (0.50, 0.07, 0.025), 0.6),
-                                           _mat(bpy, "M_SCU_BookYellow", (0.80, 0.48, 0.04), 0.6),
-                                           _mat(bpy, "M_SCU_BookTop", (0.85, 0.30, 0.04), 0.6)]))
+    _box(bm, 0.180, 0.415, -0.035, 0.105, 0.050, 0.070, 2)
+    obs.append(_obj(bpy, "SCU_Books", bm, [_mat(bpy, "M_SCU_BookOrange", (0.85, 0.28, 0.04), 0.6),
+                                           _mat(bpy, "M_SCU_BookBlue", (0.035, 0.11, 0.30), 0.6),
+                                           _mat(bpy, "M_SCU_BookYellow", (0.85, 0.60, 0.04), 0.6)]))
     # ---- lamp: low-poly cone shade, opening toward the camera and down-right, bulb glowing; pole behind the monitor
     head = Vector((-0.250, 0.16, 0.680))
     aim = Vector((0.95, -0.60, -0.80)).normalized()
@@ -207,7 +205,7 @@ def build(bpy):
         cd = cam.data
         cd.sensor_fit = "HORIZONTAL"; cd.sensor_width = 36.0; cd.shift_x = cd.shift_y = 0.0
         cd.clip_start = 0.02; cd.clip_end = 20.0
-        cd.dof.use_dof = True; cd.dof.focus_object = None; cd.dof.focus_distance = D; cd.dof.aperture_fstop = 8.0
+        cd.dof.use_dof = True; cd.dof.focus_object = None; cd.dof.focus_distance = D; cd.dof.aperture_fstop = 2.2
         for f0, f1 in ends.get(cn, []):
             cd.lens = LENS; cd.keyframe_insert("lens", frame=f0)
             cd.lens = LENS * PUSH; cd.keyframe_insert("lens", frame=f1)

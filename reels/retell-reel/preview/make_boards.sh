@@ -3,15 +3,15 @@ import json, subprocess, runpy
 from PIL import Image, ImageDraw, ImageFont
 E=json.load(open('lines.json')); L=E['lines']
 fr=[int(x) for x in open('$S/fr.txt').read().strip().split(',')]
-RT=[1.5,3.8,8.0,11.5,13.5,15.6,18.5,21.0,25.0,28.5,31.0,33.6,20.0,23.0,35.5,39.0,42.5,46.0]
+RT=[1.5,4.0,7.5,11.0,13.0,15.5,18.0,20.5,24.5,28.0,30.5,33.0,35.5,39.0,42.0,43.0,46.0]
 CAM={'wide':'WIDE: her left of centre, Claude front-left, mug, monitor right (still)',
  'claude':'CLAUDE close-up at desk level, her soft behind (still)',
  'phone':'HER VIEW of the phone: Recents, monitor behind (slow push-in)',
  'maya':'HER close-up, phone at her chest (still)',
  'screen':'MONITOR close-up: Retell agent page, Live (slight push-in)',
  'call':'HER VIEW of the phone: calling Bright Smile Dental (push-in)',
- 'screen2':'MONITOR close-up: calendar, new booking Sat 10:00 (slight push-in)',
- 'end':'END WIDE: pulls back (reference)'}
+ 'screen2':'MONITOR close-up: calendar, New booking under Sat 10:00',
+ 'end':'WIDE: pulls back (reference)'}
 F=lambda w,s: ImageFont.truetype(f'/usr/share/fonts/opentype/inter/Inter-{w}.otf',s)
 W,H=270,480
 def pill(im,text):
@@ -35,8 +35,6 @@ for i,l in enumerate(L):
     c=Image.new('RGB',(2*W+10,H+110),(22,18,26)); c.paste(r,(0,0)); c.paste(o,(W+10,0)); d=ImageDraw.Draw(c)
     d.text((6,H+8),f"{i+1:02d}  {who}",font=F('Bold',18),fill='white')
     cam=CAM[l['shot']]
-    if i==12: cam='NEW SHOT · MONITOR close-up: calendar, Sat 10:00 slot open (push-in)'
-    if i==13: cam='NEW SHOT · HER VIEW of the phone: on the call, thumb on screen (push-in)'
     d.text((6,H+34),cam,font=F('Medium',13),fill=(215,200,230))
     t=l['text']; d.text((6,H+58),t[:78],font=F('Regular',13),fill=(190,185,200)); d.text((6,H+76),t[78:],font=F('Regular',13),fill=(190,185,200))
     cells.append(c)
