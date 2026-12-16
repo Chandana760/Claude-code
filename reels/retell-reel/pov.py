@@ -6,11 +6,11 @@ import bmesh
 from mathutils import Matrix, Vector, Euler
 
 # phone pose relative to the POV camera (-Z forward, +Y up)
-DIST = 0.40                 # metres in front of the lens
-SHIFT = (0.012, 0.020)     # x (right), y (up) at that distance
+DIST = 0.44                 # metres in front of the lens
+SHIFT = (0.000, 0.020)     # x (right), y (up) at that distance
 TILT = 24                   # top of the phone tipped away from her (deg)
-YAW = -18                   # screen turned a touch to the right: its left edge shows (deg)
-ROLL = -12                  # top leans to the right in frame (deg)
+YAW = -24                   # screen turned a touch to the right: its left edge shows (deg)
+ROLL = -11                  # top leans to the right in frame (deg)
 PHONE_W, PHONE_T, PHONE_H = 0.128, 0.016, 0.228   # her phone's proportions (reference)
 CASE_COLOR = (0.045, 0.016, 0.012)   # warm brown case (reference), not black
 CASE_RIM = 0.007                     # case border round the screen
@@ -24,10 +24,10 @@ SLEEVE_L = ((0.110, 0.010, -0.185), (0.090, 0.260, -0.300), 0.072)
 # reference: her thumb rests on the lower screen and runs back toward the lens; both sleeves are big soft masses
 # filling the bottom of the frame in the foreground
 HANDS = [((-0.022, 0.027, -0.120), (0.028, -0.003, 0.049), 0.029, 0),   # thumb: one long piece out of the right cuff, tip on the lower screen
-         ((-0.080, 0.000, -0.165), (-0.020, 0.030, -0.060), 0.075, 1),   # right sleeve cuff, big, bottom right (sweater paws)
-         ((0.100, 0.000, -0.165), (0.020, 0.030, -0.060), 0.068, 1)]     # left sleeve cuff, bottom left
+         ((-0.095, 0.000, -0.200), (-0.050, 0.050, -0.120), 0.072, 1),   # right sleeve cuff, big, bottom right (sweater paws)
+         ((0.110, 0.000, -0.180), (0.055, 0.050, -0.120), 0.078, 1)]     # left sleeve cuff, bottom left
 STICKY = (0.03, -0.60)                 # orange sticky note on the desk, right of the phone (reference)
-GLOW_W = 6.0
+GLOW_W = 10.0
 KEY_W = 110.0                          # warm orange key from the lower left, lights her hands (reference)
 KEY_POS = (0.40, 0.20, 0.30)         # phone-local: x = viewer's left, y = toward the lens, z = up
 KEY_COLOR = (1.0, 0.30, 0.08)
@@ -151,7 +151,7 @@ def build(bpy, cam_name="Cam_PhoneOTS"):
     hand.parent = ph; hand.matrix_parent_inverse = Matrix.Identity(4)
     ld = bpy.data.lights.new("POV_Glow", "POINT"); ld.energy = GLOW_W; ld.color = (1.0, 0.80, 0.55); ld.shadow_soft_size = 0.05
     gl = bpy.data.objects.new("POV_Glow", ld); sc.collection.objects.link(gl)
-    gl.parent = ph; gl.location = (0.0, 0.08, -0.05)    # screen light onto her thumb (reference)
+    gl.parent = ph; gl.location = (0.0, 0.05, -0.06)    # screen light onto her thumb (reference)
     kd = bpy.data.lights.new("POV_Key", "AREA"); kd.energy = KEY_W; kd.color = KEY_COLOR; kd.size = KEY_SIZE
     key = bpy.data.objects.new("POV_Key", kd); sc.collection.objects.link(key)
     key.parent = ph; key.location = KEY_POS

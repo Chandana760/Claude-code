@@ -81,6 +81,31 @@ def _light(bpy, name, kind, energy, col, loc, aim=None, size=0.1):
     return ob
 
 
+def _vignette(bpy, src):
+    """the monitor page with a soft glow falloff: bright centre, greyer edges and corners (reference)"""
+    m = src.copy(); m.name = "M_SCU_Screen"
+    nt = m.node_tree
+    em = next(n for n in nt.nodes if n.type == "EMISSION")
+    em.inputs["Strength"].default_value *= GLOW         # only ever seen in the close-ups
+    link = next(l for l in nt.links if l.to_socket == em.inputs["Color"])
+    col = link.from_socket; nt.links.remove(link)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sub = nt.nodes.new("ShaderNodeVectorMath"); sub.operation = "SUBTRACT"; sub.inputs[1].default_value = (0.5, 0.5, 0.5)
+    mul = nt.nodes.new("ShaderNodeVectorMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = (1.0, 0.0, 0.62)
+    ln = nt.nodes.new("ShaderNodeVectorMath"); ln.operation = "LENGTH"
+    mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = 0.18; mr.inputs["From Max"].default_value = 0.62
+    mr.inputs["To Min"].default_value = 1.0; mr.inputs["To Max"].default_value = VIGNETTE
+    mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs["Factor"].default_value = 1.0
+    nt.links.new(tc.outputs["Generated"], sub.inputs[0]); nt.links.new(sub.outputs[0], mul.inputs[0])
+    nt.links.new(mul.outputs[0], ln.inputs[0]); nt.links.new(ln.outputs["Value"], mr.inputs["Value"])
+    nt.links.new(col, mx.inputs[6]); nt.links.new(mr.outputs[0], mx.inputs[7])
+    nt.links.new(mx.outputs[2], em.inputs["Color"])
+    return m
+
+
+VIGNETTE = 0.72
+
+
 def build(bpy):
     sc = bpy.context.scene
     obs = []
@@ -115,7 +140,7 @@ def build(bpy):
     if f.normal.y > 0:                       # face the camera (-y)
         bmesh.ops.reverse_faces(bm, faces=[f])
     bm.to_mesh(me); bm.free()
-    me.materials.append(bpy.data.materials["M_RetellMonitor"])
+    me.materials.append(_vignette(bpy, bpy.data.materials["M_RetellMonitor"]))
     scr = bpy.data.objects.new("SCU_Screen", me); sc.collection.objects.link(scr); scr.location = ORIGIN
     obs.append(scr)
     # ---- keyboard: small, straight, low under the stand, left of centre; big dark keys (reference)
@@ -130,8 +155,8 @@ def build(bpy):
             x = kx0 + 0.004 + c * p
             _box(bm, x + 0.003, x + p - 0.003, y - p + 0.003, y - 0.003, 0.014, 0.022, 1)
         y -= p; r += 1
-    obs.append(_obj(bpy, "SCU_Keyboard", bm, [_mat(bpy, "M_SCU_KbBase", (0.030, 0.030, 0.036), 0.5),
-                                              _mat(bpy, "M_SCU_Keys", (0.030, 0.034, 0.050), 0.45)]))
+    obs.append(_obj(bpy, "SCU_Keyboard", bm, [_mat(bpy, "M_SCU_KbBase", (0.014, 0.014, 0.018), 0.5),
+                                              _mat(bpy, "M_SCU_Keys", (0.010, 0.012, 0.022), 0.45)]))
     # ---- book stack at the right edge: blue at the bottom, red, yellow on top (reference)
     bm = bmesh.new()
     _box(bm, 0.175, 0.420, -0.030, 0.120, 0.000, 0.026, 0)
@@ -149,7 +174,7 @@ def build(bpy):
     o = bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.038, radius2=0.098, depth=0.115)
     q = aim.to_track_quat("Z", "Y").to_matrix().to_4x4()
     bmesh.ops.transform(bm, matrix=Matrix.Translation(head) @ q, verts=o["verts"])
-    o2 = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.040)
+    o2 = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.028)
     bmesh.ops.transform(bm, matrix=Matrix.Translation(head + aim * 0.055), verts=o2["verts"])
     for f in {f for v in o2["verts"] for f in v.link_faces}:
         f.material_index = 1
@@ -158,13 +183,13 @@ def build(bpy):
     bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector((back.x, back.y + 0.01, back.z / 2))), verts=o3["verts"])
     for f in {f for v in o3["verts"] for f in v.link_faces}:
         f.material_index = 2
-    obs.append(_obj(bpy, "SCU_Lamp", bm, [_mat(bpy, "M_SCU_Shade", (0.32, 0.11, 0.045), 0.8, emit=0.06),
-                                          _emit(bpy, "M_SCU_Bulb", (1.0, 0.93, 0.80), 22.0),
+    obs.append(_obj(bpy, "SCU_Lamp", bm, [_mat(bpy, "M_SCU_Shade", (0.22, 0.075, 0.03), 0.8, emit=0.03),
+                                          _emit(bpy, "M_SCU_Bulb", (1.0, 0.90, 0.72), 12.0),
                                           _mat(bpy, "M_SCU_Pole", (0.30, 0.10, 0.04), 0.7)]))
     # ---- lights
     obs.append(_light(bpy, "SCU_Bulb", "POINT", 5.0, (1.0, 0.62, 0.32), tuple(head + aim * 0.06), size=0.03))
-    obs.append(_light(bpy, "SCU_ShadeFill", "AREA", 6.0, (1.0, 0.55, 0.30), (-0.55, -0.25, 0.85), aim=tuple(head), size=0.3))
-    obs.append(_light(bpy, "SCU_DeskPool", "AREA", 16.0, (1.0, 0.42, 0.16), (0.0, -0.20, 0.85), aim=(0.0, -0.10, 0.0), size=0.9))
+    obs.append(_light(bpy, "SCU_ShadeFill", "AREA", 2.5, (1.0, 0.55, 0.30), (-0.55, -0.25, 0.85), aim=tuple(head), size=0.3))
+    obs.append(_light(bpy, "SCU_DeskPool", "AREA", 12.0, (1.0, 0.42, 0.16), (0.0, -0.12, 0.60), aim=(0.0, -0.08, 0.0), size=0.5))
     obs.append(_light(bpy, "SCU_FrontFill", "AREA", 4.0, (1.0, 0.55, 0.30), (-0.2, -0.9, 0.35), aim=(0.0, -0.2, 0.0), size=0.6))
     # ---- cameras: dead straight and level on the screen centre; push-in by lens over each cut
     marks = sorted((m.frame, m.camera.name if m.camera else "") for m in sc.timeline_markers)

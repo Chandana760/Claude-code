@@ -60,14 +60,14 @@ PROP_COLORS = {"M_Char_Outfit": (0.25, 0.074, 0.30), "M_Char_Tee": (0.040, 0.036
                "M_MonitorPlastic": (0.012, 0.012, 0.014)}   # solid dark charcoal monitor casing
 DESK_HIDE = ["Window_Frame"]   # no lamp; deep box frame replaced by thin glass-wall bars (reference)           # no lamp on the desk (reference)
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
-PHONE_TARGET = (0.0, -0.50, 0.97)     # fist low at her chest, right of centre (reference close-up)
+PHONE_TARGET = (0.0, -0.50, 0.88)     # fist low at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
-PHONE_OFFSET = (0.045, 0.03, -0.05)   # phone centred on her chest (x 0.46), top edge just below her chin
-PHONE_ROT = (-24, 0, 24)               # tipped back and turned so the top leans across (reference)
+PHONE_OFFSET = (0.060, -0.035, 0.095)   # phone centred on her chest (x 0.46), top edge just below her chin
+PHONE_ROT = (-24, 12, 20)               # tipped back and turned so the top leans across (reference)
 PHONE_HAND_SCALE = 0.85                 # smaller fist, tucked behind the phone's left side
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.20, 0.075, 0.055)   # warm brown case like hers (reference), not black
-PHONE_SIZE = (0.135, 0.017, 0.235)
+PHONE_SIZE = (0.105, 0.016, 0.185)
 HEAD_PHONE_PITCH = 11                  # head tipped toward the phone at her chest as she reads it out (reference)
 HEAD_YAW_PHONE = -18                    # face turned a little toward the phone in her right hand (screen left)
 HEAD_YAW = 8                           # frames 751+: nets ~6 deg right toward Claude, level

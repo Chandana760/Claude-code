@@ -3,7 +3,7 @@ import json, subprocess, runpy
 from PIL import Image, ImageDraw, ImageFont
 E=json.load(open('lines.json')); L=E['lines']
 fr=[int(x) for x in open('$S/fr.txt').read().strip().split(',')]
-RT=[1.5,3.8,8.0,11.5,13.5,15.6,18.5,21.0,25.0,28.5,31.0,33.6,None,None,35.5,39.0,42.5,46.0]
+RT=[1.5,3.8,8.0,11.5,13.5,15.6,18.5,21.0,25.0,28.5,31.0,33.6,20.0,23.0,35.5,39.0,42.5,46.0]
 CAM={'wide':'WIDE: her left of centre, Claude front-left, mug, monitor right (still)',
  'claude':'CLAUDE close-up at desk level, her soft behind (still)',
  'phone':'HER VIEW of the phone: Recents, monitor behind (slow push-in)',
