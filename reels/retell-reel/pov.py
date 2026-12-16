@@ -23,9 +23,9 @@ SLEEVE = ((-0.030, 0.000, -0.185), (-0.050, 0.260, -0.300), 0.072)        # slee
 SLEEVE_L = ((0.110, 0.010, -0.185), (0.090, 0.260, -0.300), 0.072)
 # reference: her thumb rests on the lower screen and runs back toward the lens; both sleeves are big soft masses
 # filling the bottom of the frame in the foreground
-HANDS = [((-0.022, 0.027, -0.120), (0.028, -0.003, 0.049), 0.029, 0),   # thumb: one long piece out of the right cuff, tip on the lower screen
-         ((-0.095, 0.000, -0.200), (-0.050, 0.050, -0.120), 0.072, 1),   # right sleeve cuff, big, bottom right (sweater paws)
-         ((0.110, 0.000, -0.180), (0.055, 0.050, -0.120), 0.078, 1)]     # left sleeve cuff, bottom left
+HANDS = [((-0.026, 0.027, -0.125), (0.024, -0.003, 0.052), 0.022, 0),   # thumb: one long piece out of the right cuff, tip on the lower screen
+         ((-0.095, 0.000, -0.215), (-0.050, 0.050, -0.120), 0.072, 1),   # right sleeve cuff, big, bottom right (sweater paws)
+         ((0.110, 0.000, -0.200), (0.055, 0.050, -0.120), 0.078, 1)]     # left sleeve cuff, bottom left
 STICKY = (0.03, -0.60)                 # orange sticky note on the desk, right of the phone (reference)
 GLOW_W = 10.0
 KEY_W = 110.0                          # warm orange key from the lower left, lights her hands (reference)
