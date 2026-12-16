@@ -12,7 +12,7 @@ TILT = 24                   # top of the phone tipped away from her (deg)
 YAW = -24                   # screen turned a touch to the right: its left edge shows (deg)
 ROLL = -11                  # top leans to the right in frame (deg)
 PHONE_W, PHONE_T, PHONE_H = 0.128, 0.016, 0.228   # her phone's proportions (reference)
-CASE_COLOR = (0.045, 0.016, 0.012)   # warm brown case (reference), not black
+CASE_COLOR = (0.035, 0.018, 0.015)   # warm brown case (reference), not black
 CASE_RIM = 0.007                     # case border round the screen
 SCREEN_STRENGTH = 2.2                # bright, readable screen (reference)
 # hands in PHONE-local space (-x = right in frame, +y = screen side toward her, z up)

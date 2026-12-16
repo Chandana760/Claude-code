@@ -50,7 +50,7 @@ def wrap(d, text, maxw):
 caps = []
 LH = int(os.environ.get("CAP_LH", "56"))
 MAXW = int(os.environ.get("CAP_W", "820"))
-# CAP_SIDE="line:x_left,...": that line's caption sits centred in [x_left, W - 24] instead of the
+# CAP_SIDE="line:x_left,...": that line's caption sits centred in [x_left, W - 24] (negative x: in [24, -x]) instead of the
 # frame centre - e.g. close-ups where the board fills the left of the frame (captions never on the board)
 SIDE = {int(a): int(b) for a, b in (p.split(":") for p in os.environ.get("CAP_SIDE", "").split(",") if p)}
 # CAP_YS="line:y,...": that line's caption top at y instead of CAP_Y (e.g. a close-up with less headroom)
@@ -63,7 +63,8 @@ k = 0
 for i, l in enumerate(lines):
     probe = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
     xl = SIDE.get(i)
-    cx = W / 2 if xl is None else (xl + W - 24) / 2
+    lo, hi = (24, -xl) if xl is not None and xl < 0 else (xl, W - 24)   # negative: left area [24, -x]
+    cx = W / 2 if xl is None else (lo + hi) / 2
     if xl is None:
         rows = wrap(probe, l["text"], MAXW)
         if MAXL == 1:                                             # one line per page: fewest rows, widths balanced
@@ -83,7 +84,7 @@ for i, l in enumerate(lines):
     else:                                                         # narrow side caption: page at sentence ends
         pages = []
         for sent in re.split(r"(?<=[!?.])\s+", l["text"].strip()):
-            rows = wrap(probe, sent, min(MAXW, W - 24 - xl - 64))
+            rows = wrap(probe, sent, min(MAXW, hi - lo - 64))
             pages += [rows[j:j + 2] for j in range(0, len(rows), 2)]
     start = l["t"] - 0.05
     end = l["t"] + l["d"] + 0.2

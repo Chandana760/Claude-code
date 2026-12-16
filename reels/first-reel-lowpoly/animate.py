@@ -928,7 +928,7 @@ def animate():
             if o:
                 ob.location = (o[0][0], o[0][1], base[0].z)
                 ob.rotation_euler.z = math.radians(o[1]) if o[1] is not None else base[1]
-                ob.scale = (o[2],) * 3 if o[2] else base[2]
+                ob.scale = ((o[2],) * 3 if isinstance(o[2], (int, float)) else o[2]) if o[2] else base[2]
             else:
                 ob.location, ob.rotation_euler.z, ob.scale = base
             for path in ("location", "rotation_euler", "scale"):

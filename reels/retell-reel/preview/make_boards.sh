@@ -25,7 +25,7 @@ def pill(im,text):
     return im
 cells=[]
 for i,l in enumerate(L):
-    o=Image.open('$S/t6/f%05d.jpg'%fr[i]).convert('RGB').resize((W,H)); pill(o,l['text'])
+    o=Image.open('$S/t7/f%05d.jpg'%fr[i]).convert('RGB').resize((W,H))
     if RT[i] is not None:
         subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-ss',str(RT[i]),'-i','$R','-frames:v','1','-vf','scale=270:480','$S/rr.png'])
         r=Image.open('$S/rr.png').convert('RGB')

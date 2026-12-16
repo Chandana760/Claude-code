@@ -24,9 +24,9 @@ SCRIPT = [   # (who, text, shot, act, unused)
   ('M', "Let's not talk about the first one.", 'end', 'flat', 0),
 ]
 DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: each prop sits where the video has it
-  "Monitor":     ((0.98, 0.12), -35, (1.05, 1.2, 1.05)),   # reference wide: right beside her, turned to face her, edge at her shoulder, top level with her hair
+  "Monitor":     ((1.16, 0.36), -48, (1.5, 1.5, 1.65)),   # reference wide: right beside her, turned to face her, edge at her shoulder, top level with her hair
   "Keyboard":    ((0.58, -0.16), -8, 1.25),   # dark keyboard across her front, behind the mug
-  "Mug":         ((0.55, -0.42), 0, (1.69, 1.69, 1.35)),     # white mug front-left of centre, handle to the right
+  "Mug":         ((0.50, -0.40), 0, (1.35, 1.35, 1.10)),     # white mug front-left of centre, handle to the right
   "StickyNotes": ((0.60, -0.50), 4, (1.85, 1.25, 1.0)),    # white notepad under/in front of the mug, yellow sticky on its right
   "Mascot_Root": ((0.20, -0.40), None, None),
   "DeskLamp":    ((1.30, 0.40), 200, None),   # small warm lamp behind the monitor (reference)   # Claude right of the mug, in front of her left hand
@@ -66,7 +66,7 @@ PHONE_OFFSET = (0.060, -0.035, 0.095)   # phone centred on her chest (x 0.46), t
 PHONE_ROT = (-24, 12, 20)               # tipped back and turned so the top leans across (reference)
 PHONE_HAND_SCALE = 0.85                 # smaller fist, tucked behind the phone's left side
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
-PHONE_COLOR = (0.20, 0.075, 0.055)   # warm brown case like hers (reference), not black
+PHONE_COLOR = (0.030, 0.024, 0.026)   # warm brown case like hers (reference), not black
 PHONE_SIZE = (0.105, 0.016, 0.185)
 HEAD_PHONE_PITCH = 11                  # head tipped toward the phone at her chest as she reads it out (reference)
 HEAD_YAW_PHONE = -18                    # face turned a little toward the phone in her right hand (screen left)
@@ -99,8 +99,8 @@ DESK_PROPS = {
 # Cameras (1080x1920, 24 fps). Standard desk cameras (4-tuples) + this episode's own angles (6-tuples)
 CAMS = {
   "Cam_Wide":   ((0.40, -1.60, 1.05), (0.62, 0.30, 1.08), 28, 4.0),          # REF wide: her left of centre, Claude front-left, monitor right
-  "Cam_Human":  ((0.40, -1.00, 1.18), (0.45, 0.50, 1.26), 44, 2.0),          # REF her close-up: face centre, phone at her chest
-  "Cam_Mascot": ((0.10, -1.10, 0.84), (0.21, -0.40, 0.93), 38, 1.6),         # REF Claude close-up at desk level, her soft behind
+  "Cam_Human":  ((0.40, -1.00, 1.18), (0.45, 0.50, 1.32), 44, 2.0),          # REF her close-up: face centre, phone at her chest
+  "Cam_Mascot": ((0.30, -1.10, 0.87), (0.20, -0.40, 0.97), 44, 1.6),         # REF Claude close-up at desk level, her soft behind at the right (face cut by the edge)
   "phone":   ("Cam_PhoneOTS", (0.36, 0.32, 1.28), (0.34, -0.10, 1.02), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
   "call":    ("Cam_CallOTS", (0.36, 0.32, 1.28), (0.34, -0.10, 1.02), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
   "screen":  ("Cam_ScreenCU", (0.53, -0.55, 1.30), (0.951, 0.113, 1.12), 24, 4.0, (0.967, 0.102, 1.185)),   # REF monitor close-up
@@ -112,7 +112,7 @@ CAM_MOVES = [(2, "phone", 30, 44), (8, "call", 31, 38), (13, "call", 33, 37)]   
 CAM_PATH = {17: (60, (0.40, -2.30, 1.25), (0.62, 0.30, 1.02), 28)}              # end: pulls back to a wider frame (reference)
 # Her view of the phone: the monitor sits behind the phone (reference), her own head is out of the way, Claude out of view
 _SCREEN_SET = {"Keyboard": ((0.800, -0.137), 55, None), "BookStack": ((1.16, -0.05), -35, None)}   # keyboard centred below, books right of the stand (reference)
-_POV_SET = {"Monitor": ((0.50, -0.45), 145, None), "Keyboard": ((0.14, -0.17), -15, None)}   # monitor top-left, keyboard right (reference POV)
+_POV_SET = {"Monitor": ((0.50, -0.45), 145, (1.05, 1.2, 1.05)), "Keyboard": ((0.14, -0.17), -15, None)}   # monitor top-left, keyboard right (reference POV)
 SHOT_XFORM = {"phone": _POV_SET, "call": _POV_SET,
 }
 _HEAD = ["Human_Head", "Human_HeadMesh", "Human_Hair", "Human_Glasses", "Human_Lashes", "Human_Eyebrows", "Human_Eyelids",
