@@ -7,11 +7,11 @@ from mathutils import Matrix, Vector, Euler
 
 # phone pose relative to the POV camera (-Z forward, +Y up)
 DIST = 0.44                 # metres in front of the lens
-SHIFT = (-0.022, -0.015)     # x (right), y (up) at that distance
+SHIFT = (-0.022, -0.027)     # x (right), y (up) at that distance
 TILT = 0                   # top of the phone tipped away from her (deg)
 YAW = -18                    # nearly square to her: the case rim shows on every side (reference)
 ROLL = -14                  # top leans to the right in frame (deg)
-PHONE_W, PHONE_T, PHONE_H = 0.128, 0.020, 0.214   # her phone's proportions (reference)
+PHONE_W, PHONE_T, PHONE_H = 0.112, 0.018, 0.190   # her phone's proportions (reference)
 CASE_COLOR = (0.012, 0.0055, 0.0035)   # very dark warm-brown case: no lit copper band on its sides (reference)
 CASE_RIM = 0.008                     # thick case border round the screen (reference)
 SCREEN_STRENGTH = 4.2                # glowing screen: blooms like a lit phone (reference)
@@ -23,9 +23,10 @@ SLEEVE = ((-0.030, 0.000, -0.185), (-0.050, 0.260, -0.300), 0.072)        # slee
 SLEEVE_L = ((0.110, 0.010, -0.185), (0.090, 0.260, -0.300), 0.072)
 # reference: her thumb rests on the lower screen and runs back toward the lens; both sleeves are big soft masses
 # filling the bottom of the frame in the foreground
-HANDS = [((-0.020, 0.040, -0.112), (0.046, 0.000, 0.012), 0.044, 1),   # her right sweater paw at the phone's lower right, holding it on the desk (reference)
-         ((-0.060, 0.070, -0.135), (-0.030, 0.070, -0.010), 0.055, 1),   # its sleeve lying on the desk toward her, lower right
-         ((0.115, 0.060, -0.130), (0.030, 0.070, -0.010), 0.060, 1)]     # her other hand resting down on the desk at the lower left (reference)
+HANDS = [((-0.030, 0.040, -0.090), (0.000, 0.000, 0.030), 0.030, 0),   # her right fist (skin) holding the phone's lower right, lit by the screen (like her close-up hands)
+         ((-0.070, 0.075, -0.115), (-0.045, 0.055, -0.010), 0.040, 1),   # its lilac sleeve lying on the desk toward the lower right
+         ((0.105, 0.055, -0.098), (0.000, 0.000, 0.028), 0.028, 0),    # her other fist resting on the desk at the lower left
+         ((0.140, 0.090, -0.118), (0.040, 0.055, -0.010), 0.040, 1)]     # its lilac sleeve
 STICKY = (0.60, -0.40)                 # orange sticky note on the desk, right of the phone (reference)
 GLOW_W = 18.0                          # the screen lights her paws (reference)
 KEY_W = 60.0                          # warm orange key from the lower left, lights her hands (reference)

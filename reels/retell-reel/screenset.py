@@ -20,7 +20,7 @@ SCREEN_Z = 0.28                        # screen centre above the desk
 FILL = 1.06                            # screen width / frame width (edges just cropped, reference)
 LENS = 50.0
 PUSH = 1.04                            # gentle push-in through each cut (reference)
-GLOW = 3.3                             # screen brighter in its close-ups (reference: clean white page)
+GLOW = 2.3                             # screen brighter in its close-ups (reference: clean white page)
 CAMS = ("Cam_ScreenCU", "Cam_ScreenCU2")
 
 
@@ -103,7 +103,7 @@ def _vignette(bpy, src):
     return m
 
 
-VIGNETTE = 0.86
+VIGNETTE = 0.76
 
 
 def build(bpy):
@@ -187,7 +187,7 @@ def build(bpy):
     # ---- lights
     obs.append(_light(bpy, "SCU_Bulb", "POINT", 5.0, (1.0, 0.62, 0.32), tuple(head + aim * 0.06), size=0.03))
     obs.append(_light(bpy, "SCU_ShadeFill", "AREA", 2.5, (1.0, 0.55, 0.30), (-0.55, -0.25, 0.85), aim=tuple(head), size=0.3))
-    obs.append(_light(bpy, "SCU_DeskPool", "AREA", 12.0, (1.0, 0.42, 0.16), (0.0, -0.12, 0.60), aim=(0.0, -0.08, 0.0), size=0.5))
+    obs.append(_light(bpy, "SCU_DeskPool", "AREA", 7.0, (1.0, 0.42, 0.16), (0.0, -0.12, 0.60), aim=(0.0, -0.08, 0.0), size=0.5))
     obs.append(_light(bpy, "SCU_FrontFill", "AREA", 4.0, (1.0, 0.55, 0.30), (-0.2, -0.9, 0.35), aim=(0.0, -0.2, 0.0), size=0.6))
     # ---- cameras: dead straight and level on the screen centre; push-in by lens over each cut
     marks = sorted((m.frame, m.camera.name if m.camera else "") for m in sc.timeline_markers)
