@@ -60,14 +60,14 @@ PROP_COLORS = {"M_Char_Outfit": (0.13, 0.085, 0.36), "M_Char_Tee": (0.040, 0.036
                "M_MonitorPlastic": (0.012, 0.012, 0.014)}   # solid dark charcoal monitor casing
 DESK_HIDE = ["Window_Frame"]   # no lamp; deep box frame replaced by thin glass-wall bars (reference)           # no lamp on the desk (reference)
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
-PHONE_TARGET = (0.03, -0.50, 0.99)     # fist low at her chest, right of centre (reference close-up)
+PHONE_TARGET = (0.03, -0.50, 1.02)     # fist at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
-PHONE_OFFSET = (0.075, -0.035, 0.110)   # phone centred on her chest (x 0.46), top edge just below her chin
-PHONE_ROT = (-10, 12, 34)               # tipped back and turned so the top leans across (reference)
+PHONE_OFFSET = (0.058, 0.000, 0.060)   # fist covers the phone's lower-left corner, phone runs on above and right (reference)
+PHONE_ROT = (-10, 7, -14)               # upright, top leaning right, turned so its left edge shows (reference)
 PHONE_HAND_SCALE = 0.85                 # her own fist under the phone's lower-left corner (reference)
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.045, 0.036, 0.040)   # warm brown case like hers (reference), not black
-PHONE_SIZE = (0.128, 0.016, 0.210)   # dark phone, same proportions as her view of it (reference wide / close-up)
+PHONE_SIZE = (0.088, 0.014, 0.156)   # reference phone proportions (w/h 0.56, a little thick)
 HEAD_PHONE_PITCH = 4                  # head tipped toward the phone at her chest as she reads it out (reference)
 HEAD_YAW_PHONE = 1                     # face square to the camera, a touch screen-right (reference)
 HEAD_YAW = 0                           # face square to the camera like the reference (no turn to screen right)
@@ -137,6 +137,8 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
                     if "Coat Weight" in b.inputs: b.inputs["Coat Weight"].default_value = 0.0
         for md in ph.modifiers:
             if md.type == "BEVEL": md.width = 0.002; md.segments = 1
+    import ref_phone                                 # the exact phone in the reference girl's hand: sharp matte plum slab
+    ref_phone.restyle(bpy, PHONE_SIZE)
     import screens
     screens.install(bpy, LINES, FPS, here, bpy.context.scene.frame_end)
     import pov                                       # her view of the phone: phone in her hand, thumb on the screen (reference)
