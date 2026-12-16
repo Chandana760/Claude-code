@@ -14,7 +14,7 @@ ROLL = -14                  # top leans to the right in frame (deg)
 PHONE_W, PHONE_T, PHONE_H = 0.120, 0.018, 0.204   # her phone's proportions (reference)
 CASE_COLOR = (0.012, 0.0055, 0.0035)   # very dark warm-brown case: no lit copper band on its sides (reference)
 CASE_RIM = 0.008                     # thick case border round the screen (reference)
-SCREEN_STRENGTH = 4.2                # glowing screen: blooms like a lit phone (reference)
+SCREEN_STRENGTH = 5.6                # glowing screen: blooms like a lit phone (reference)
 # hands in PHONE-local space (-x = right in frame, +y = screen side toward her, z up)
 FIST = ((-0.012, -0.004, -0.150), (0.060, 0.048, 0.055), (0, 15, 0))      # right fist under the phone (bottom centre)
 THUMB = ((-0.004, 0.022, -0.094), (0.025, 0.019, 0.036), (0, 8, 0))       # thumb up onto the lower screen
@@ -28,7 +28,7 @@ HANDS = [((-0.030, 0.040, -0.090), (0.000, 0.000, 0.030), 0.030, 0),   # her rig
          ((0.105, 0.055, -0.098), (0.000, 0.000, 0.028), 0.028, 0),    # her other fist resting on the desk at the lower left
          ((0.140, 0.090, -0.118), (0.040, 0.055, -0.010), 0.040, 1)]     # its lilac sleeve
 STICKY = (0.60, -0.40)                 # orange sticky note on the desk, right of the phone (reference)
-GLOW_W = 18.0                          # the screen lights her paws (reference)
+GLOW_W = 6.0                          # the screen lights her paws (reference)
 KEY_W = 30.0                          # warm orange key from the lower left, lights her hands (reference)
 KEY_POS = (0.40, 0.20, 0.30)         # phone-local: x = viewer's left, y = toward the lens, z = up
 KEY_COLOR = (1.0, 0.30, 0.08)

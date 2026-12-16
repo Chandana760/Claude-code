@@ -35,7 +35,7 @@ DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: ea
   }
 # Standard set look (purple window, lights, monitor, lamp, plant) is kept as is; only rain is added on the glass
 RAIN = False
-SCREEN_GLOW = 1.4                      # dim screen with a soft glow (reference)
+SCREEN_GLOW = 2.2                      # dim screen with a soft glow (reference)
 MONITOR_LIGHT = (10.0, (0.55, 0.65, 1.0), (0.45, 0.45, 1.20))   # dim blue light from the screen toward her
 MUG_HANDLE_FIX = True                  # one-piece handle: no black spots where boxes overlapped
 MONITOR_SCREEN_DROP = 0.07             # short neck: big screen sits low over its base, top at her eye level (reference)
@@ -63,7 +63,7 @@ DESK_HIDE = ["Window_Frame", "DeskLamp"]   # no lamp; deep box frame replaced by
 PHONE_TARGET = (0.16, -0.50, 1.09)     # fist at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
 PHONE_OFFSET = (0.062, 0.000, 0.045)   # fist covers the phone's lower-left corner, phone runs on above and right (reference)
-PHONE_ROT = (14, 4, -10)                # tipped back like reading Instagram: screen up to her eyes, lit top edge and left side show (reference)
+PHONE_ROT = (28, 4, -10)                # tipped back like reading Instagram: screen up to her eyes, lit top edge and left side show (reference)
 PHONE_HAND_SCALE = 0.85                 # her own fist under the phone's lower-left corner (reference)
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.045, 0.036, 0.040)   # warm brown case like hers (reference), not black
@@ -112,7 +112,7 @@ CAM_MOVES = [(2, "phone", 33, 37), (8, "call", 33, 36)]   # (line, cam, lens fro
 CAM_PATH = {16: (60, (0.50, -3.40, 1.40), (0.72, 0.30, 1.05), 47)}              # end: pulls back to a wider frame (reference)
 # Her view of the phone: the monitor sits behind the phone (reference), her own head is out of the way, Claude out of view
 _SCREEN_SET = {"Keyboard": ((0.800, -0.137), 55, None), "BookStack": ((1.16, -0.05), -35, None)}   # keyboard centred below, books right of the stand (reference)
-_POV_SET = {"Monitor": ((0.66, -0.52), 162, (1.0, 1.0, 1.0)), "Keyboard": ((0.10, -0.30), -30, None)}   # monitor top-left, keyboard right of the phone (reference POV)   # monitor top-left, keyboard right (reference POV)
+_POV_SET = {"Monitor": ((0.66, -0.52), 162, (1.0, 1.0, 1.0)), "Keyboard": ((0.17, -0.17), -30, None)}   # monitor top-left, keyboard right of the phone (reference POV)   # monitor top-left, keyboard right (reference POV)
 SHOT_XFORM = {"phone": _POV_SET, "call": _POV_SET,
 }
 _HEAD = ["Human_Head", "Human_HeadMesh", "Human_Hair", "Human_Glasses", "Human_Lashes", "Human_Eyebrows", "Human_Eyelids",

@@ -241,7 +241,7 @@ def install(bpy, LINES, FPS, ep, last_frame, ring_lead=2.2):
            (LINES[12]["t"] - 0.3, "calendar", monitor_calendar)]   # frame 816 (0:34): calendar, New booking under Sat 10:00
     seq = _sequence(ep, "monitor", mon, last_frame, FPS)
     scr = bpy.data.objects["Monitor_Screen"]
-    scr.data.materials.clear(); scr.data.materials.append(_image_material("M_RetellMonitor", seq, last_frame, 1.5, False))
+    scr.data.materials.clear(); scr.data.materials.append(_image_material("M_RetellMonitor", seq, last_frame, 2.4, False))
     t_ans = LINES[8]["t"] - 0.35
     ph = [(0.0, "recents", phone_recents), (t_ans - ring_lead, "calling", phone_call)]
     t = t_ans
