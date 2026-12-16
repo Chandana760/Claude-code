@@ -8,12 +8,12 @@ from mathutils import Matrix, Vector, Euler
 # phone pose relative to the POV camera (-Z forward, +Y up)
 DIST = 0.44                 # metres in front of the lens
 SHIFT = (0.004, -0.004)     # x (right), y (up) at that distance
-TILT = 8                   # top of the phone tipped away from her (deg)
-YAW = -24                   # screen turned a touch to the right: its left edge shows (deg)
+TILT = 15                   # top of the phone tipped away from her (deg)
+YAW = -8                    # nearly square to her: the case rim shows on every side (reference)
 ROLL = -14                  # top leans to the right in frame (deg)
-PHONE_W, PHONE_T, PHONE_H = 0.128, 0.016, 0.228   # her phone's proportions (reference)
+PHONE_W, PHONE_T, PHONE_H = 0.128, 0.010, 0.228   # her phone's proportions (reference)
 CASE_COLOR = (0.006, 0.0032, 0.0030)   # very dark warm-brown case: no lit copper band on its sides (reference)
-CASE_RIM = 0.010                     # thick case border round the screen (reference)
+CASE_RIM = 0.012                     # thick case border round the screen (reference)
 SCREEN_STRENGTH = 4.8                # glowing screen: blooms like a lit phone (reference)
 # hands in PHONE-local space (-x = right in frame, +y = screen side toward her, z up)
 FIST = ((-0.012, -0.004, -0.150), (0.060, 0.048, 0.055), (0, 15, 0))      # right fist under the phone (bottom centre)
@@ -28,7 +28,7 @@ HANDS = [((-0.016, 0.040, -0.122), (0.006, -0.010, 0.040), 0.036, 1),   # right 
          ((-0.080, 0.000, -0.255), (-0.050, 0.050, -0.120), 0.066, 1),   # right sleeve cuff, low, bottom right
          ((0.105, 0.000, -0.225), (0.055, 0.050, -0.120), 0.074, 1)]     # left sleeve cuff, bottom left
 STICKY = (0.03, -0.60)                 # orange sticky note on the desk, right of the phone (reference)
-GLOW_W = 20.0                          # the screen lights her paws (reference)
+GLOW_W = 45.0                          # the screen lights her paws (reference)
 KEY_W = 110.0                          # warm orange key from the lower left, lights her hands (reference)
 KEY_POS = (0.40, 0.20, 0.30)         # phone-local: x = viewer's left, y = toward the lens, z = up
 KEY_COLOR = (1.0, 0.30, 0.08)
@@ -125,7 +125,7 @@ def build(bpy, cam_name="Cam_PhoneOTS"):
     vs = set(out["verts"])
     bmesh.ops.transform(bm, matrix=Matrix.Diagonal((W, T, H, 1)), verts=list(vs))
     bmesh.ops.bevel(bm, geom=[e for e in bm.edges if e.verts[0] in vs and e.verts[1] in vs],
-                    offset=0.011, segments=3, affect="EDGES")
+                    offset=0.0042, segments=4, affect="EDGES", clamp_overlap=True)   # rounded, smaller than half the thickness: no folded double rim
     sw, sh, y = W / 2 - CASE_RIM, H / 2 - CASE_RIM, T / 2 + 0.0006
     # screen quad facing +Y (her side); viewer's right is -X, so u runs from +X to -X
     q = [bm.verts.new(c) for c in ((sw, y, -sh), (-sw, y, -sh), (-sw, y, sh), (sw, y, sh))]

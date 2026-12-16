@@ -23,7 +23,7 @@ SCRIPT = [   # (who, text, shot, act, unused): the user's timeline (frames 1-112
   ('M', "We don't talk about the first one.", 'end', 'flat', 0),
 ]
 DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: each prop sits where the video has it
-  "Monitor":     ((1.08, 0.08), -62, (1.22, 1.22, 1.22)),   # reference wide: standing on the desk right beside her, turned in toward her, base flat on the desk
+  "Monitor":     ((0.97, 0.06), -66, (1.22, 1.22, 1.22)),   # reference wide: standing on the desk right beside her, turned in toward her, base flat on the desk
   "Keyboard":    ((0.58, 0.04), -8, 1.25),   # dark keyboard across her front, behind the mug
   "Mug":         ((0.64, -0.12), 180, (1.69, 1.69, 1.35)),   # white mug centre-front on the notepad, handle to the left (user spec)
   "StickyNotes": ((0.62, -0.24), 4, (1.85, 1.25, 1.0)),    # white notepad under/in front of the mug, yellow sticky on its right
@@ -62,8 +62,8 @@ DESK_HIDE = ["Window_Frame"]   # no lamp; deep box frame replaced by thin glass-
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
 PHONE_TARGET = (0.03, -0.50, 1.02)     # fist at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
-PHONE_OFFSET = (0.056, 0.000, 0.082)   # fist covers the phone's lower-left corner, phone runs on above and right (reference)
-PHONE_ROT = (-8, 6, -2)                 # back square to the camera: its screen faces her as she reads it, top leaning a touch right (reference)
+PHONE_OFFSET = (0.056, 0.000, 0.098)   # fist covers the phone's lower-left corner, phone runs on above and right (reference)
+PHONE_ROT = (30, 10, -12)                # tipped back like reading Instagram: screen up to her eyes, lit top edge and left side show (reference)
 PHONE_HAND_SCALE = 0.85                 # her own fist under the phone's lower-left corner (reference)
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.045, 0.036, 0.040)   # warm brown case like hers (reference), not black
@@ -157,13 +157,13 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
     ng = bpy.data.node_groups.new("RefBloom", "CompositorNodeTree")   # lit screens bloom softly (reference phone glare)
     ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
     gi, go, gl = ng.nodes.new("CompositorNodeRLayers"), ng.nodes.new("NodeGroupOutput"), ng.nodes.new("CompositorNodeGlare")
-    gl.inputs["Type"].default_value = "Bloom"; gl.inputs["Threshold"].default_value = 3.0
-    gl.inputs["Strength"].default_value = 0.35; gl.inputs["Size"].default_value = 0.35
+    gl.inputs["Type"].default_value = "Bloom"; gl.inputs["Threshold"].default_value = 2.6
+    gl.inputs["Strength"].default_value = 0.42; gl.inputs["Size"].default_value = 0.40
     ng.links.new(gi.outputs["Image"], gl.inputs["Image"]); ng.links.new(gl.outputs[0], go.inputs[0])
     sc.compositing_node_group = ng; sc.render.use_compositing = True; sc.render.compositor_device = "CPU"
     for cn in ("Cam_PhoneOTS", "Cam_CallOTS"):
         c = bpy.data.objects[cn].data
-        c.dof.focus_object = obs[0]; c.dof.aperture_fstop = 4.0   # monitor behind stays readable (reference)
+        c.dof.focus_object = obs[0]; c.dof.aperture_fstop = 5.6   # monitor behind stays readable (reference)
     # import mascot_star                               # (the user's boxy Claude stays as is: no mesh swap)
     # mascot_star.phone_hand(bpy)                      # rounded mitten holding the phone's lower-left edge
     for ob in [o for o in bpy.data.objects if o.name.startswith("Screen_Code_")]:
