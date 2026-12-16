@@ -275,6 +275,6 @@ SCR_FILL = 0.985        # screen width / frame width (edges just cropped, refere
 SCR_PUSH = 1.04        # lens push through the shot
 LAMP_NDC = (-0.50, 0.40)   # lamp head position in frame (x right, y up, -1..1)
 LAMP_W = 8.0
-SCR_GLOW = 1.5
+SCR_GLOW = 1.4
 SCR_PITCH = 10
 DESK_W = 9.0

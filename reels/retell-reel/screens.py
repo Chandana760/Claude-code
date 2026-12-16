@@ -26,7 +26,12 @@ def F(w, s):
 
 INK, MUTED, LINE, BG, SIDE = (17, 19, 24), (110, 114, 124), (228, 230, 235), (255, 255, 255), (246, 247, 249)
 GREEN, GREEN_BG, RED, AMBER = (22, 163, 74), (220, 252, 231), (220, 38, 38), (217, 119, 6)
-MW, MH = 1400, 1000
+MW, MH = 1770, 1000      # drawn at the monitor face's true 1.77:1 shape...
+TEX_W = 1400             # ...then squeezed onto the 1400x1000 texture, so type is not stretched on screen
+
+
+def _fit(im):
+    return im.resize((TEX_W, MH), Image.LANCZOS)
 
 
 def _check(d, x, y, r=16):
@@ -60,15 +65,15 @@ BLUE = (37, 99, 235)
 def _bar(d, url):
     """browser bar + app header, as on the reference screens"""
     d.rectangle((0, 0, MW, 58), fill=(232, 233, 236))
-    d.ellipse((18, 21, 34, 37), fill=(40, 200, 64))
-    d.rounded_rectangle((60, 10, 760, 48), 12, fill=(255, 255, 255))
-    d.text((84, 16), url, font=F("Medium", 23), fill=(95, 99, 108))
-    cx, cy = 34, 120                                          # plain spark glyph (no brand logo)
+    d.ellipse((70, 21, 86, 37), fill=(40, 200, 64))
+    d.rounded_rectangle((110, 10, 810, 48), 12, fill=(255, 255, 255))
+    d.text((134, 16), url, font=F("Medium", 24), fill=(80, 84, 94))
+    cx, cy = 86, 120                                          # plain spark glyph (no brand logo)
     for k in range(8):
         import math
         a = k * math.pi / 4
         d.line((cx + 7 * math.cos(a), cy + 7 * math.sin(a), cx + 16 * math.cos(a), cy + 16 * math.sin(a)), fill=INK, width=4)
-    d.text((62, 102), "Retell AI", font=F("SemiBold", 34), fill=INK)
+    d.text((114, 100), "Retell AI", font=F("Bold", 38), fill=INK)
 
 
 def monitor_draft():
@@ -76,69 +81,69 @@ def monitor_draft():
     im = Image.new("RGB", (MW, MH), BG); d = ImageDraw.Draw(im)
     _bar(d, "retellai.com")
     for k, t in enumerate(("Agents", "Pricing", "Docs")):
-        d.text((900 + k * 140, 106), t, font=F("Medium", 26), fill=MUTED)
-    d.text((60, 190), "Voice agents", font=F("Black", 118), fill=INK)
-    d.text((60, 330), "that answer", font=F("Black", 118), fill=INK)
-    d.text((60, 470), "every call.", font=F("Black", 118), fill=INK)
-    d.line((64, 612, 640, 612), fill=BLUE, width=8)
+        d.text((1250 + k * 150, 106), t, font=F("Medium", 28), fill=MUTED)
+    d.text((100, 180), "Voice agents", font=F("Black", 136), fill=INK)
+    d.text((100, 335), "that answer", font=F("Black", 136), fill=INK)
+    d.text((100, 490), "every call.", font=F("Black", 136), fill=INK)
+    d.line((104, 650, 780, 650), fill=BLUE, width=9)
     for k, t in enumerate(("Build, test and deploy AI phone agents for", "your business. Book appointments, answer",
                            "questions and never miss a call again.")):
-        d.text((62, 660 + k * 44), t, font=F("Regular", 30), fill=(70, 74, 84))
-    d.rounded_rectangle((62, 820, 372, 892), 12, fill=BLUE)
-    d.text((217, 856), "Create agent", font=F("SemiBold", 30), fill="white", anchor="mm")
-    d.text((420, 842), "Test call  →", font=F("SemiBold", 30), fill=INK)
-    x = 900                                                   # right column: her agent's test history
-    d.rounded_rectangle((x, 200, 1350, 560), 16, outline=LINE, width=3)
-    d.text((x + 28, 224), "Dental receptionist", font=F("Bold", 32), fill=INK)
-    d.text((x + 28, 272), "Draft  ·  v100", font=F("SemiBold", 24), fill=AMBER)
+        d.text((102, 690 + k * 46), t, font=F("Regular", 33), fill=(70, 74, 84))
+    d.rounded_rectangle((102, 856, 432, 930), 12, fill=BLUE)
+    d.text((267, 893), "Create agent", font=F("SemiBold", 32), fill="white", anchor="mm")
+    d.text((480, 875), "Test call  →", font=F("SemiBold", 32), fill=INK)
+    x = 1150                                                  # right column: her agent's test history
+    d.rounded_rectangle((x, 200, 1690, 600), 16, outline=LINE, width=3)
+    d.text((x + 30, 226), "Dental receptionist", font=F("Bold", 38), fill=INK)
+    d.text((x + 30, 280), "Draft  ·  v100", font=F("SemiBold", 30), fill=AMBER)
     for k, t in enumerate(("Test call #100", "Test call #99", "Test call #98", "Test call #97")):
-        y = 330 + k * 54
-        d.text((x + 28, y), t, font=F("Medium", 24), fill=INK)
-        d.text((x + 330, y), "failed", font=F("SemiBold", 24), fill=RED)
-    return im
+        y = 340 + k * 60
+        d.text((x + 30, y), t, font=F("Medium", 30), fill=INK)
+        d.text((x + 400, y), "failed", font=F("SemiBold", 30), fill=RED)
+    return _fit(im)
 
 
 def monitor_live():
     """shot 8: the agent Claude built (reference layout: grey row cards with checks, green Live bar, big type)"""
     im = Image.new("RGB", (MW, MH), BG); d = ImageDraw.Draw(im)
     _bar(d, "retellai.com/setup")
-    d.text((22, 188), "Bright Smile Dental", font=F("Bold", 76), fill=INK)
+    d.text((74, 180), "Bright Smile Dental", font=F("ExtraBold", 88), fill=INK)
     rows = [("Business", "Dental"), ("Website", "brightsmiledental.com"), ("Learned", "services \u00b7 hours \u00b7 booking")]
     for k, (lab, val) in enumerate(rows):
         yc = 368 + k * 137
-        d.rounded_rectangle((14, yc - 56, MW - 14, yc + 56), 14, fill=(246, 246, 248), outline=(234, 234, 238), width=2)
-        d.text((48, yc), lab, font=F("Regular", 31), fill=(120, 124, 132), anchor="lm")
-        d.text((340, yc), val, font=F("SemiBold", 44), fill=INK, anchor="lm")
-        _check(d, MW - 58, yc, 26)
+        d.rounded_rectangle((64, yc - 56, MW - 64, yc + 56), 14, fill=(244, 244, 247), outline=(226, 226, 232), width=3)
+        d.text((104, yc), lab, font=F("Medium", 36), fill=(92, 96, 106), anchor="lm")
+        d.text((450, yc), val, font=F("Bold", 52), fill=INK, anchor="lm")
+        _check(d, MW - 120, yc, 28)
     yc = 783
-    d.rounded_rectangle((14, yc - 60, MW - 14, yc + 60), 16, fill=(18, 140, 70))
+    d.rounded_rectangle((64, yc - 60, MW - 64, yc + 60), 16, fill=(18, 140, 70))
     d.ellipse((MW // 2 - 66, yc - 11, MW // 2 - 44, yc + 11), fill="white")
-    d.text((MW // 2 - 30, yc), "Live", font=F("Bold", 50), fill="white", anchor="lm")
-    return im
+    d.text((MW // 2 - 30, yc), "Live", font=F("Bold", 58), fill="white", anchor="lm")
+    return _fit(im)
 
 
 def monitor_calendar():
     """shot 15: the booking lands in the calendar (reference layout, big type)"""
     im = Image.new("RGB", (MW, MH), BG); d = ImageDraw.Draw(im)
     _bar(d, "retellai.com/calendar")
-    d.text((170, 222), "Calendar \u00b7 Bright Smile Dental", font=F("Bold", 54), fill=INK, anchor="lm")
-    gx, gy, tw, cw, rh = 150, 290, 130, 300, 118
+    d.text((272, 222), "Calendar \u00b7 Bright Smile Dental", font=F("ExtraBold", 62), fill=INK, anchor="lm")
+    gx, gy, tw, cw, rh = 270, 290, 150, 360, 118
     gw = tw + 3 * cw
     d.rounded_rectangle((gx, gy, gx + gw, gy + 62 + 4 * rh + 10), 12, outline=(226, 228, 232), width=3)
     d.rectangle((gx + 3, gy + 3, gx + gw - 3, gy + 62), fill=(247, 247, 249))
     for k, c in enumerate(("Thu", "Fri", "Sat")):
-        d.text((gx + tw + k * cw + 18, gy + 32), c, font=F("SemiBold", 32), fill=INK, anchor="lm")
+        d.text((gx + tw + k * cw + 18, gy + 32), c, font=F("Bold", 36), fill=INK, anchor="lm")
     for k, t in enumerate(("9:00", "10:00", "11:00", "12:00")):
-        d.text((gx + 20, gy + 100 + k * rh), t, font=F("Regular", 28), fill=(120, 124, 132), anchor="lm")
+        d.text((gx + 20, gy + 100 + k * rh), t, font=F("Medium", 32), fill=(92, 96, 106), anchor="lm")
     def ev(col, row, label, fill, ink, bold=False):
         ex = gx + tw + col * cw + 6; ey = gy + 70 + row * rh
         d.rounded_rectangle((ex, ey, ex + cw - 14, ey + rh - 12), 8, fill=fill)
-        d.text((ex + 16, ey + (rh - 12) // 2), label, font=F("Bold" if bold else "Medium", 32), fill=ink, anchor="lm")
-    blue, bink = (222, 234, 252), (40, 66, 120)
+        d.text((ex + 18, ey + (rh - 12) // 2), label, font=F("ExtraBold" if bold else "Bold", 36), fill=ink, anchor="lm")
+    blue, bink = (218, 230, 252), (24, 36, 70)
     ev(1, 0, "Cleaning", blue, bink); ev(0, 1, "Filling", blue, bink); ev(1, 1, "Check-up", blue, bink)
     ev(0, 2, "Whitening", blue, bink)
     ev(2, 1, "New booking \u2713", (34, 160, 90), "white", True)
-    return im
+    return _fit(im)
 
 
 PW, PH = 600, 1046
