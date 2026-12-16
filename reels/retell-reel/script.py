@@ -1,0 +1,130 @@
+"""Retell AI reel ("Voice agent in three minutes"). Same desk set as the designer reel, laid out like the reference:
+Claude front-left on the desk, mug centre, keyboard, monitor on the right facing her; she holds her phone the whole time;
+sunset city window (purple sky, orange horizon).
+Shots (reference order): wide, claude, phone (over-the-shoulder phone: Recents), maya, claude, maya, claude,
+screen (Retell agent page), call (phone call screen, push-in), maya x3, call, maya, screen2 (calendar), maya, claude, end (pull-back)."""
+SCRIPT = [   # (who, text, shot, act, unused)
+  ('M', "Claude, I'm so tired.", 'wide', 'flat', 0),
+  ('C', "What happened?", 'claude', 'bounce', 0),
+  ('M', "I've called this voice agent a hundred times. Change the prompt, make another call, tweak it again,", 'phone', 'flat', 0),
+  ('M', "and it's still not right.", 'maya', 'flat', 0),
+  ('C', "How many clients need one?", 'claude', 'bounce', 0),
+  ('M', "Five, by next Friday.", 'maya', 'flat', 0),
+  ('C', "Alright. Send me the dentist's website.", 'claude', 'bounce', 0),
+  ('C', "Done. Give it a call.", 'screen', 'bounce', 0),
+  ('A', "Thanks for calling Bright Smile Dental. How can I help you?", 'call', 'flat', 0),
+  ('M', "Are you open on Saturdays?", 'maya', 'flat', 0),
+  ('A', "Yes, we're open from nine to one. Would you like me to book you in?", 'maya', 'flat', 0),
+  ('M', "Sure.", 'maya', 'flat', 0),
+  ('A', "There's a ten o'clock slot. Should I book it?", 'call', 'flat', 0),
+  ('M', "Yes.", 'maya', 'flat', 0),
+  ('A', "You're booked for Saturday at ten.", 'screen2', 'flat', 0),
+  ('M', "That took three minutes. What is this?", 'maya', 'flat', 0),
+  ('C', "Retell AI. And the first one took...", 'claude', 'bounce', 0),
+  ('M', "Let's not talk about the first one.", 'end', 'flat', 0),
+]
+DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: each prop sits where the video has it
+  "Monitor":     ((0.98, 0.12), -35, (1.05, 1.2, 1.32)),   # reference wide: right beside her, turned to face her, edge at her shoulder, top level with her hair
+  "Keyboard":    ((0.58, -0.16), -8, 1.25),   # dark keyboard across her front, behind the mug
+  "Mug":         ((0.55, -0.42), 0, (1.69, 1.69, 1.35)),     # white mug front-left of centre, handle to the right
+  "StickyNotes": ((0.60, -0.50), 4, (1.85, 1.25, 1.0)),    # white notepad under/in front of the mug, yellow sticky on its right
+  "Mascot_Root": ((0.20, -0.40), None, None),
+  "DeskLamp":    ((1.30, 0.40), 200, None),   # small warm lamp behind the monitor (reference)   # Claude right of the mug, in front of her left hand
+  "City_Near_Buildings":    ((0.0, 2.0), None, None),   # near city block pushed back ~2 m: no rooftop "box" behind her head,
+  "City_Near_LightsBlue":   ((0.0, 2.0), None, None),   # it blurs into the night skyline instead (reference)
+  "City_Near_LightsYellow": ((0.0, 2.0), None, None),
+  }
+# Standard set look (purple window, lights, monitor, lamp, plant) is kept as is; only rain is added on the glass
+RAIN = False
+SCREEN_GLOW = 1.4                      # dim screen with a soft glow (reference)
+MONITOR_LIGHT = (10.0, (0.55, 0.65, 1.0), (0.45, 0.45, 1.20))   # dim blue light from the screen toward her
+MUG_HANDLE_FIX = True                  # one-piece handle: no black spots where boxes overlapped
+MONITOR_SCREEN_DROP = 0.08             # shorter neck: screen sits low over its base, like the reference
+RAIN_STRENGTH = 3.0                # clearly visible white streaks falling past the window (reference)
+RAIN_OPACITY = 0.9
+RAIN_STREAKS = (85, 90, 200, 3)    # fewer, longer, thicker streaks like the reference
+SKY_STOPS = [(0.0, (0.95, 0.40, 0.10)), (0.63, (0.98, 0.45, 0.14)), (0.68, (0.85, 0.28, 0.34)), (0.74, (0.36, 0.10, 0.40)), (1.0, (0.10, 0.04, 0.24))]   # sunset: orange horizon -> magenta -> purple (reference)   # purple night sky through the glass (user's purple)
+LIGHT_SET = {"Key_DeskWarm": (60, (1.15, -1.7, 2.2), (0.45, 0.25, 1.25)),
+             "Key_MayaWarm": (320, (-0.45, -1.3, 1.75), (0.45, 0.25, 1.25)),   # warm sunset key on her face (reference)
+             "Practical_DeskLamp": (25, None, None),                         # small lamp glowing behind the monitor (reference)
+             "Rim_MascotWarm": (45, None, None),
+             "Rim_WindowPurple": (70, None, None)}
+LIGHT_COLORS = {"Key_DeskWarm": (1.0, 0.66, 0.40), "Key_MayaWarm": (1.0, 0.45, 0.20)}   # warm orange sunset light (reference)
+LIGHT_SIZE = {"Key_DeskWarm": 2.2, "Key_MayaWarm": 1.6}    # big soft sources: soft natural shadows
+MASCOT_ROT_Z = 6                   # Claude faces the wide camera
+MASCOT_SHOT_ROT = {"claude": -6}   # close-up: Claude square to the camera (reference)
+PROP_COLORS = {"M_Char_Outfit": (0.25, 0.074, 0.30), "M_Char_Tee": (0.040, 0.036, 0.020),   # pink-lilac jacket (image 235) + dark olive top
+               "M_NoteOrange": (1.0, 0.80, 0.12), "M_Paper": (0.92, 0.92, 0.90),   # yellow sticky, white notepad
+               "M_Keycaps": (0.028, 0.028, 0.045), "M_KeycapsAccent": (0.05, 0.05, 0.08),   # dark navy keyboard (reference)
+               "M_WarmWood": (0.16, 0.115, 0.105), "M_WarmWoodDark": (0.075, 0.055, 0.05), "M_DeskFront": (0.045, 0.032, 0.028),   # grey-brown desk like the reference (sampled), not orange wood
+               "M_MonitorPlastic": (0.012, 0.012, 0.014)}   # solid dark charcoal monitor casing
+DESK_HIDE = ["Window_Frame"]   # no lamp; deep box frame replaced by thin glass-wall bars (reference)           # no lamp on the desk (reference)
+# Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
+PHONE_TARGET = (-0.16, -0.48, 1.07)     # fist on her chest, just left of and behind the phone
+PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
+PHONE_OFFSET = (0.045, 0.03, -0.05)   # phone centred on her chest (x 0.46), top edge just below her chin
+PHONE_ROT = (-12, 0, -4)               # 12 deg back, 15 deg turned in toward her face
+PHONE_HAND_SCALE = 0.85                 # smaller fist, tucked behind the phone's left side
+PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
+PHONE_COLOR = (0.0159, 0.0185, 0.0232)   # #22252A dark charcoal
+PHONE_SIZE = (0.135, 0.017, 0.235)
+HEAD_PHONE_PITCH = 11                  # head tipped toward the phone at her chest as she reads it out (reference)
+HEAD_YAW_PHONE = -18                    # face turned a little toward the phone in her right hand (screen left)
+HEAD_YAW = 8                           # frames 751+: nets ~6 deg right toward Claude, level
+SET_ENV = {"HUMAN_ROT_Z": -2}   # her own look and the original boxy Claude; body square to the camera like the reference
+STATIC_RIG = True                      # head locked straight, Claude grounded and still (no hops)
+PUPIL_PHONE_DZ = -0.022                # eyes near the middle of the glasses, a touch down (reference)
+PUPIL_PHONE_DX = -0.016                # ...and a touch toward the phone (screen left)
+PHONE_GLOW = (1.0, 0.50, 0.25, 50.0)   # warm screen glow lighting her face from below (reference)
+PHONE_GLOW_LOC = (0.0, 0.14, 0.03)     # above the phone's top edge, clear of her sleeve, facing her face
+DESK_EXTEND_LEFT = 0.40            # room on the left for Claude at the desk front
+PHONE_FROM = 0                     # phone in her hand the whole reel (reference)
+PHONE_UNTIL = 99
+PHONE_HIDE_SHOTS = []
+DESK_EXTEND_BACK = 0.06            # desk back edge meets her jacket: she sits right up at the table (image 245)
+TORSO_DOWN = 0.44                  # jacket + top continue down to the chair seat behind the desk edge (sitting, not a bust on the desk)
+DESK_EXTEND_FRONT = 0.30           # desk front edge ~0.65 m in front of her (reference wide)
+DESK_RAISE = -0.02                 # desk top cuts her at the elbows (user line, image 246)
+DESK_EXTEND_RIGHT = 0.55           # monitor on the right (reference)
+# Head faces the camera, a touch toward screen-left (her right) like the reference; lower hz = more to screen-left
+# Pose B (lines 0-13, phone up): head ~10 deg down to the phone; Pose A (14+): level, eyes slightly down to the desk
+HEAD_LINE_ROT = {i: (0.0, -0.06, 0.12) for i in range(18)}     # facing the camera (reference)
+PUPIL_LINE = {i: (-0.04, -0.02) for i in range(18)}            # eyes a touch toward Claude (screen left)
+DESK_PROPS = {
+  "DeskFront": ("panel", (0.075, -0.665, 0.34, 2.35, 0.68), 0),  # closed desk front: no legs or chair under it (reference)
+  "BookStack": ("books", (0.98, -0.08, 0.85, [(0.10, 0.09, 0.26), (0.80, 0.13, 0.08)]), -8),   # far right: dark blue-purple book under a coral-red one
+  "GlassBars": ("glasswall", (0.0, 1.30, 0.0, (-1.05, -0.20, 0.85, 1.70), (1.95,), (-1.1, 1.1), (0.95, 2.75), 0.95), 0),   # thin black mullions
+  "CityBokeh": ("bokeh", (0.0, 2.6, 0.0, 14, (-1.4, 2.0), (0.9, 2.5), [(1.0, 0.42, 0.054), (0.198, 0.138, 0.855)], 2.5), 0),   # #FFAE42 amber + #7B68EE lavender windows
+}
+# Cameras (1080x1920, 24 fps). Standard desk cameras (4-tuples) + this episode's own angles (6-tuples)
+CAMS = {
+  "Cam_Wide":   ((0.40, -1.60, 1.05), (0.62, 0.30, 1.08), 28, 4.0),          # REF wide: her left of centre, Claude front-left, monitor right
+  "Cam_Human":  ((0.40, -1.00, 1.18), (0.45, 0.50, 1.24), 36, 2.0),          # REF her close-up: face centre, phone at her chest
+  "Cam_Mascot": ((0.10, -1.10, 0.84), (0.21, -0.40, 0.93), 38, 1.6),         # REF Claude close-up at desk level, her soft behind
+  "phone":   ("Cam_PhoneOTS", (0.36, 0.32, 1.28), (0.34, -0.10, 0.97), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
+  "call":    ("Cam_CallOTS", (0.36, 0.32, 1.28), (0.34, -0.10, 0.97), 30, 2.8, (0.33, 0.035, 1.04)),   # her view of the phone, monitor behind (reference)
+  "screen":  ("Cam_ScreenCU", (0.60, -0.45, 1.08), (0.967, 0.102, 1.20), 26, 4.0, (0.967, 0.102, 1.185)),   # REF monitor close-up
+  "screen2": ("Cam_ScreenCU2", (0.60, -0.45, 1.08), (0.967, 0.102, 1.20), 26, 4.0, (0.967, 0.102, 1.185)),
+  "end":     ("Cam_EndWide", (0.40, -1.60, 1.05), (0.62, 0.30, 1.08), 28, 4.0, (0.45, 0.30, 1.25)),
+}
+SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
+CAM_MOVES = [(2, "phone", 30, 34), (8, "call", 30, 37), (12, "call", 33, 37)]   # (line, cam, lens from, lens to): push-ins (reference)
+CAM_PATH = {17: (60, (0.40, -2.30, 1.25), (0.62, 0.30, 1.02), 28)}              # end: pulls back to a wider frame (reference)
+# Her view of the phone: the monitor sits behind the phone (reference), her own head is out of the way, Claude out of view
+SHOT_XFORM = {"phone": {"Monitor": ((0.30, -0.55), 165, None)}, "call": {"Monitor": ((0.30, -0.55), 165, None)}}
+_HEAD = ["Human_Head", "Human_HeadMesh", "Human_Hair", "Human_Glasses", "Human_Lashes", "Human_Eyebrows", "Human_Eyelids",
+         "Human_Pupils", "Human_EyeWhites", "Human_Mouth", "Human_Blush", "Human_Neck"]
+SHOT_HIDE = {"Mug": ["claude"], "Monitor": ["maya"], "Mascot_Root": ["phone", "call"], **{n: ["phone", "call"] for n in _HEAD}}
+EXPOSURE = -0.40
+
+
+def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
+    import os, sys
+    here = os.path.dirname(os.path.abspath(__file__))
+    sys.path.insert(0, here)
+    import screens
+    screens.install(bpy, LINES, FPS, here, bpy.context.scene.frame_end)
+    for ob in bpy.data.objects:                      # the set's fake code bars give way to the real page
+        pass
+    for ob in [o for o in bpy.data.objects if o.name.startswith("Screen_Code_")]:
+        bpy.data.objects.remove(ob, do_unlink=True)   # removed, so no per-shot hide can bring them back
