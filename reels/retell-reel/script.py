@@ -57,13 +57,13 @@ PROP_COLORS = {"M_Char_Outfit": (0.13, 0.085, 0.36), "M_Char_Tee": (0.040, 0.036
                "M_NoteOrange": (1.0, 0.80, 0.12), "M_Paper": (0.92, 0.92, 0.90),   # yellow sticky, white notepad
                "M_Keycaps": (0.028, 0.028, 0.045), "M_KeycapsAccent": (0.05, 0.05, 0.08),   # dark navy keyboard (reference)
                "M_WarmWood": (0.16, 0.115, 0.105), "M_WarmWoodDark": (0.075, 0.055, 0.05), "M_DeskFront": (0.045, 0.032, 0.028),   # grey-brown desk like the reference (sampled), not orange wood
-               "M_MonitorPlastic": (0.012, 0.012, 0.014)}   # solid dark charcoal monitor casing
+               "M_MonitorPlastic": (0.004, 0.004, 0.005)}   # solid dark charcoal monitor casing
 DESK_HIDE = ["Window_Frame", "DeskLamp"]   # no lamp; deep box frame replaced by thin glass-wall bars (reference)           # no lamp on the desk (reference)
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
 PHONE_TARGET = (0.16, -0.50, 1.09)     # fist at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
 PHONE_OFFSET = (0.062, 0.000, 0.045)   # fist covers the phone's lower-left corner, phone runs on above and right (reference)
-PHONE_ROT = (14, 0, -3)                # tipped back like reading Instagram: screen up to her eyes, lit top edge and left side show (reference)
+PHONE_ROT = (14, 4, -10)                # tipped back like reading Instagram: screen up to her eyes, lit top edge and left side show (reference)
 PHONE_HAND_SCALE = 0.85                 # her own fist under the phone's lower-left corner (reference)
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.045, 0.036, 0.040)   # warm brown case like hers (reference), not black
@@ -112,7 +112,7 @@ CAM_MOVES = [(2, "phone", 33, 37), (8, "call", 33, 36)]   # (line, cam, lens fro
 CAM_PATH = {16: (60, (0.50, -3.40, 1.40), (0.72, 0.30, 1.05), 47)}              # end: pulls back to a wider frame (reference)
 # Her view of the phone: the monitor sits behind the phone (reference), her own head is out of the way, Claude out of view
 _SCREEN_SET = {"Keyboard": ((0.800, -0.137), 55, None), "BookStack": ((1.16, -0.05), -35, None)}   # keyboard centred below, books right of the stand (reference)
-_POV_SET = {"Monitor": ((0.66, -0.52), 162, (1.0, 1.0, 1.0)), "Keyboard": ((0.04, -0.38), -30, None)}   # monitor top-left, keyboard right of the phone (reference POV)   # monitor top-left, keyboard right (reference POV)
+_POV_SET = {"Monitor": ((0.66, -0.52), 162, (1.0, 1.0, 1.0)), "Keyboard": ((0.10, -0.30), -30, None)}   # monitor top-left, keyboard right of the phone (reference POV)   # monitor top-left, keyboard right (reference POV)
 SHOT_XFORM = {"phone": _POV_SET, "call": _POV_SET,
 }
 _HEAD = ["Human_Head", "Human_HeadMesh", "Human_Hair", "Human_Glasses", "Human_Lashes", "Human_Eyebrows", "Human_Eyelids",
@@ -137,6 +137,10 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
                     if "Coat Weight" in b.inputs: b.inputs["Coat Weight"].default_value = 0.0
         for md in ph.modifiers:
             if md.type == "BEVEL": md.width = 0.002; md.segments = 1
+    mp = bpy.data.materials.get("M_MonitorPlastic")   # matte black monitor: no warm desk reflection turning it brown (reference)
+    if mp and mp.node_tree.nodes.get("Principled BSDF"):
+        _b = mp.node_tree.nodes["Principled BSDF"]
+        _b.inputs["Specular IOR Level"].default_value = 0.03; _b.inputs["Roughness"].default_value = 1.0
     import ref_phone                                 # the exact phone in the reference girl's hand: sharp matte plum slab
     ref_phone.restyle(bpy, PHONE_SIZE)
     import screens

@@ -134,12 +134,12 @@ def monitor_calendar(offer=False):
     for k, c in enumerate(("Thu", "Fri", "Sat")):
         d.text((gx + tw + k * cw + 18, gy + 32), c, font=F("Bold", 36), fill=INK, anchor="lm")
     for k, t in enumerate(("9:00", "10:00", "11:00", "12:00")):
-        d.text((gx + 20, gy + 100 + k * rh), t, font=F("Medium", 32), fill=(92, 96, 106), anchor="lm")
+        d.text((gx + 20, gy + 100 + k * rh), t, font=F("SemiBold", 36), fill=(40, 44, 54), anchor="lm")
     def ev(col, row, label, fill, ink, bold=False):
         ex = gx + tw + col * cw + 6; ey = gy + 70 + row * rh
         d.rounded_rectangle((ex, ey, ex + cw - 14, ey + rh - 12), 8, fill=fill)
-        d.text((ex + 18, ey + (rh - 12) // 2), label, font=F("ExtraBold" if bold else "Bold", 36), fill=ink, anchor="lm")
-    blue, bink = (218, 230, 252), (24, 36, 70)
+        d.text((ex + 18, ey + (rh - 12) // 2), label, font=F("ExtraBold", 44), fill=ink, anchor="lm")
+    blue, bink = (198, 216, 250), (6, 14, 40)
     ev(1, 0, "Cleaning", blue, bink); ev(0, 1, "Filling", blue, bink); ev(1, 1, "Check-up", blue, bink)
     ev(0, 2, "Whitening", blue, bink)
     if offer:                                   # the slot the agent is offering: open, outlined green

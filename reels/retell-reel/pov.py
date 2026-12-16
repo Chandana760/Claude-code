@@ -7,11 +7,11 @@ from mathutils import Matrix, Vector, Euler
 
 # phone pose relative to the POV camera (-Z forward, +Y up)
 DIST = 0.44                 # metres in front of the lens
-SHIFT = (-0.022, -0.027)     # x (right), y (up) at that distance
+SHIFT = (-0.022, -0.020)     # x (right), y (up) at that distance
 TILT = 0                   # top of the phone tipped away from her (deg)
 YAW = -18                    # nearly square to her: the case rim shows on every side (reference)
 ROLL = -14                  # top leans to the right in frame (deg)
-PHONE_W, PHONE_T, PHONE_H = 0.112, 0.018, 0.190   # her phone's proportions (reference)
+PHONE_W, PHONE_T, PHONE_H = 0.120, 0.018, 0.204   # her phone's proportions (reference)
 CASE_COLOR = (0.012, 0.0055, 0.0035)   # very dark warm-brown case: no lit copper band on its sides (reference)
 CASE_RIM = 0.008                     # thick case border round the screen (reference)
 SCREEN_STRENGTH = 4.2                # glowing screen: blooms like a lit phone (reference)
@@ -29,7 +29,7 @@ HANDS = [((-0.030, 0.040, -0.090), (0.000, 0.000, 0.030), 0.030, 0),   # her rig
          ((0.140, 0.090, -0.118), (0.040, 0.055, -0.010), 0.040, 1)]     # its lilac sleeve
 STICKY = (0.60, -0.40)                 # orange sticky note on the desk, right of the phone (reference)
 GLOW_W = 18.0                          # the screen lights her paws (reference)
-KEY_W = 60.0                          # warm orange key from the lower left, lights her hands (reference)
+KEY_W = 30.0                          # warm orange key from the lower left, lights her hands (reference)
 KEY_POS = (0.40, 0.20, 0.30)         # phone-local: x = viewer's left, y = toward the lens, z = up
 KEY_COLOR = (1.0, 0.30, 0.08)
 KEY_SIZE = 1.0

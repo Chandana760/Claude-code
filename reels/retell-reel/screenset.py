@@ -20,7 +20,7 @@ SCREEN_Z = 0.28                        # screen centre above the desk
 FILL = 1.06                            # screen width / frame width (edges just cropped, reference)
 LENS = 50.0
 PUSH = 1.04                            # gentle push-in through each cut (reference)
-GLOW = 2.3                             # screen brighter in its close-ups (reference: clean white page)
+GLOW = 2.0                             # screen brighter in its close-ups (reference: clean white page)
 CAMS = ("Cam_ScreenCU", "Cam_ScreenCU2")
 
 
@@ -103,7 +103,7 @@ def _vignette(bpy, src):
     return m
 
 
-VIGNETTE = 0.76
+VIGNETTE = 0.86
 
 
 def build(bpy):
