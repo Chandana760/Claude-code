@@ -23,7 +23,7 @@ SCRIPT = [   # (who, text, shot, act, unused): the user's timeline (frames 1-112
   ('M', "We don't talk about the first one.", 'end', 'flat', 0),
 ]
 DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: each prop sits where the video has it
-  "Monitor":     ((1.15, 0.22), -48, (1.0, 1.0, 1.0)),   # reference wide: standing on the desk right beside her, turned in toward her, base flat on the desk
+  "Monitor":     ((1.08, 0.08), -62, (1.22, 1.22, 1.22)),   # reference wide: standing on the desk right beside her, turned in toward her, base flat on the desk
   "Keyboard":    ((0.58, 0.04), -8, 1.25),   # dark keyboard across her front, behind the mug
   "Mug":         ((0.64, -0.12), 180, (1.69, 1.69, 1.35)),   # white mug centre-front on the notepad, handle to the left (user spec)
   "StickyNotes": ((0.62, -0.24), 4, (1.85, 1.25, 1.0)),    # white notepad under/in front of the mug, yellow sticky on its right
@@ -38,7 +38,7 @@ RAIN = False
 SCREEN_GLOW = 1.4                      # dim screen with a soft glow (reference)
 MONITOR_LIGHT = (10.0, (0.55, 0.65, 1.0), (0.45, 0.45, 1.20))   # dim blue light from the screen toward her
 MUG_HANDLE_FIX = True                  # one-piece handle: no black spots where boxes overlapped
-MONITOR_SCREEN_DROP = 0.0              # screen top at her eye level over its base (reference)
+MONITOR_SCREEN_DROP = 0.07             # short neck: big screen sits low over its base, top at her eye level (reference)
 RAIN_STRENGTH = 3.0                # clearly visible white streaks falling past the window (reference)
 RAIN_OPACITY = 0.9
 RAIN_STREAKS = (85, 90, 200, 3)    # fewer, longer, thicker streaks like the reference

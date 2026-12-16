@@ -12,9 +12,9 @@ TILT = 8                   # top of the phone tipped away from her (deg)
 YAW = -24                   # screen turned a touch to the right: its left edge shows (deg)
 ROLL = -14                  # top leans to the right in frame (deg)
 PHONE_W, PHONE_T, PHONE_H = 0.128, 0.016, 0.228   # her phone's proportions (reference)
-CASE_COLOR = (0.020, 0.013, 0.018)   # matte dark plum case: same phone as in her hand (reference)
+CASE_COLOR = (0.006, 0.0032, 0.0030)   # very dark warm-brown case: no lit copper band on its sides (reference)
 CASE_RIM = 0.010                     # thick case border round the screen (reference)
-SCREEN_STRENGTH = 4.0                # glowing screen: blooms like a lit phone (reference)
+SCREEN_STRENGTH = 4.8                # glowing screen: blooms like a lit phone (reference)
 # hands in PHONE-local space (-x = right in frame, +y = screen side toward her, z up)
 FIST = ((-0.012, -0.004, -0.150), (0.060, 0.048, 0.055), (0, 15, 0))      # right fist under the phone (bottom centre)
 THUMB = ((-0.004, 0.022, -0.094), (0.025, 0.019, 0.036), (0, 8, 0))       # thumb up onto the lower screen
@@ -115,7 +115,10 @@ def build(bpy, cam_name="Cam_PhoneOTS"):
     cam = bpy.data.objects[cam_name]
     W, T, H = PHONE_W, PHONE_T, PHONE_H
     me = bpy.data.meshes.new("POV_Phone")
-    me.materials.append(_flat_mat(bpy, "M_POVCase", CASE_COLOR, 0.32))   # satin case: its rounded edges catch a sleek highlight
+    cm = _flat_mat(bpy, "M_POVCase", CASE_COLOR, 0.55)   # soft semi-matte case: rounded edges catch a gentle sheen, no copper mirror band
+    cb = cm.node_tree.nodes["Principled BSDF"]
+    if "Specular IOR Level" in cb.inputs: cb.inputs["Specular IOR Level"].default_value = 0.22
+    me.materials.append(cm)
     me.materials.append(_screen_material(bpy, bpy.data.materials["M_RetellPhone"]))
     bm = bmesh.new()
     out = bmesh.ops.create_cube(bm, size=1.0)
@@ -136,7 +139,7 @@ def build(bpy, cam_name="Cam_PhoneOTS"):
         l[uvl].uv = ((sw - co.x) / (2 * sw), (co.z + sh) / (2 * sh))
     bm.to_mesh(me); bm.free()
     for p in me.polygons:
-        p.use_smooth = False
+        p.use_smooth = p.material_index == 0          # sleek smooth-shaded case edges, flat screen
     ph = bpy.data.objects.new("POV_Phone", me); sc.collection.objects.link(ph)
     ph.matrix_world = phone_matrix(cam)
     skin = bpy.data.objects["Human_Hands"].data.materials[0]
