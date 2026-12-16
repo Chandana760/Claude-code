@@ -122,8 +122,8 @@ def monitor_live():
     return _fit(im)
 
 
-def monitor_calendar():
-    """shot 15: the booking lands in the calendar (reference layout, big type)"""
+def monitor_calendar(offer=False):
+    """shots 13 + 15: Saturday 10:00 offered (open slot), then the booking lands in the calendar (reference layout, big type)"""
     im = Image.new("RGB", (MW, MH), BG); d = ImageDraw.Draw(im)
     _bar(d, "retellai.com/calendar")
     d.text((272, 222), "Calendar \u00b7 Bright Smile Dental", font=F("ExtraBold", 62), fill=INK, anchor="lm")
@@ -142,7 +142,12 @@ def monitor_calendar():
     blue, bink = (218, 230, 252), (24, 36, 70)
     ev(1, 0, "Cleaning", blue, bink); ev(0, 1, "Filling", blue, bink); ev(1, 1, "Check-up", blue, bink)
     ev(0, 2, "Whitening", blue, bink)
-    ev(2, 1, "New booking \u2713", (34, 160, 90), "white", True)
+    if offer:                                   # the slot the agent is offering: open, outlined green
+        ex = gx + tw + 2 * cw + 6; ey = gy + 70 + rh
+        d.rounded_rectangle((ex, ey, ex + cw - 14, ey + rh - 12), 8, fill=(228, 246, 235), outline=(34, 160, 90), width=5)
+        d.text((ex + 18, ey + (rh - 12) // 2), "10:00 open", font=F("ExtraBold", 36), fill=(20, 120, 62), anchor="lm")
+    else:
+        ev(2, 1, "New booking \u2713", (34, 160, 90), "white", True)
     return _fit(im)
 
 
@@ -180,6 +185,9 @@ def phone_call(timer=None):
 
 
 # ---------------------------------------------------------------- Blender hook
+MON_GAMMA = 1.35
+
+
 def _image_material(name, seq_dir, last_frame, strength, flip_x):
     import bpy
     m = bpy.data.materials.new(name); m.use_nodes = True
@@ -196,7 +204,12 @@ def _image_material(name, seq_dir, last_frame, strength, flip_x):
         nt.links.new(sep.outputs["X"], comb.inputs["X"])
     nt.links.new(sep.outputs["Z"], comb.inputs["Y"])
     nt.links.new(comb.outputs[0], tex.inputs["Vector"])
-    nt.links.new(tex.outputs["Color"], em.inputs["Color"]); nt.links.new(em.outputs[0], out.inputs["Surface"])
+    if name == "M_RetellMonitor":                         # crisper page: dark text + full green, white stays white (reference)
+        gm = nt.nodes.new("ShaderNodeGamma"); gm.inputs["Gamma"].default_value = MON_GAMMA
+        nt.links.new(tex.outputs["Color"], gm.inputs["Color"]); nt.links.new(gm.outputs[0], em.inputs["Color"])
+    else:
+        nt.links.new(tex.outputs["Color"], em.inputs["Color"])
+    nt.links.new(em.outputs[0], out.inputs["Surface"])
     img = bpy.data.images.load(os.path.join(seq_dir, "0001.png"), check_existing=False)
     img.source = "SEQUENCE"; tex.image = img
     tex.image_user.frame_duration = last_frame; tex.image_user.frame_start = 1
@@ -224,7 +237,8 @@ def _sequence(ep, sub, states, last_frame, fps):
 def install(bpy, LINES, FPS, ep, last_frame, ring_lead=2.2):
     """Monitor and phone screens follow the script: draft -> live (line 7) -> calendar (line 14);
     recents -> calling (ring_lead s before line 8) -> call timer from line 8."""
-    mon = [(0.0, "draft", monitor_draft), (LINES[7]["t"] - 0.3, "live", monitor_live), (LINES[14]["t"] - 0.3, "calendar", monitor_calendar)]
+    mon = [(0.0, "draft", monitor_draft), (LINES[7]["t"] - 0.3, "live", monitor_live), (LINES[12]["t"] - 0.3, "slot", lambda: monitor_calendar(True)),
+           (LINES[14]["t"] - 0.3, "calendar", monitor_calendar)]
     seq = _sequence(ep, "monitor", mon, last_frame, FPS)
     scr = bpy.data.objects["Monitor_Screen"]
     scr.data.materials.clear(); scr.data.materials.append(_image_material("M_RetellMonitor", seq, last_frame, 2.0, False))

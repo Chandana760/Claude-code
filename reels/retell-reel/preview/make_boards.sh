@@ -30,11 +30,14 @@ for i,l in enumerate(L):
         subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-ss',str(RT[i]),'-i','$R','-frames:v','1','-vf','scale=270:480','$S/rr.png'])
         r=Image.open('$S/rr.png').convert('RGB')
     else:
-        r=Image.new('RGB',(W,H),(35,30,40)); ImageDraw.Draw(r).text((W/2,H/2),'NEW LINE\n(no reference shot)',font=F('Bold',18),fill=(220,210,230),anchor='mm',align='center')
+        r=Image.new('RGB',(W,H),(35,30,40)); ImageDraw.Draw(r).text((W/2,H/2),'NEW LINE\n(no reference shot)\ndesigned in the\nreference style →',font=F('Bold',18),fill=(220,210,230),anchor='mm',align='center')
     who={'M':'HER','C':'CLAUDE','A':'AGENT'}[l['who']]
     c=Image.new('RGB',(2*W+10,H+110),(22,18,26)); c.paste(r,(0,0)); c.paste(o,(W+10,0)); d=ImageDraw.Draw(c)
     d.text((6,H+8),f"{i+1:02d}  {who}",font=F('Bold',18),fill='white')
-    d.text((6,H+34),CAM[l['shot']],font=F('Medium',13),fill=(215,200,230))
+    cam=CAM[l['shot']]
+    if i==12: cam='NEW SHOT · MONITOR close-up: calendar, Sat 10:00 slot open (push-in)'
+    if i==13: cam='NEW SHOT · HER VIEW of the phone: on the call, thumb on screen (push-in)'
+    d.text((6,H+34),cam,font=F('Medium',13),fill=(215,200,230))
     t=l['text']; d.text((6,H+58),t[:78],font=F('Regular',13),fill=(190,185,200)); d.text((6,H+76),t[78:],font=F('Regular',13),fill=(190,185,200))
     cells.append(c)
 cw,ch=cells[0].size
