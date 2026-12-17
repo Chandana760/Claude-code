@@ -21,7 +21,9 @@ FILL = 1.06                            # screen width / frame width (edges just 
 LENS = 50.0
 PUSH = 1.04                            # gentle push-in through each cut (reference)
 GLOW = 1.3                             # screen brighter in its close-ups (reference: clean white page)
-CAMS = ("Cam_ScreenCU", "Cam_ScreenCU2")
+CAMS = ("Cam_ScreenCU", "Cam_ScreenCU2", "Cam_ScreenCU3")
+WIDE_CAMS = ("Cam_Wide", "Cam_EndWide")   # wides: the monitor reads as a bright lit white page (reference)
+WIDE_GLOW = 2.1
 
 
 def _mat(bpy, name, col, rough=0.6, emit=0.0):
@@ -220,7 +222,7 @@ def build(bpy):
     if em is not None:
         base = em.inputs["Strength"].default_value
         for fr, c in marks:
-            em.inputs["Strength"].default_value = base * GLOW if c in CAMS else base
+            em.inputs["Strength"].default_value = base * GLOW if c in CAMS else (base * WIDE_GLOW if c in WIDE_CAMS else base)
             em.inputs["Strength"].keyframe_insert("default_value", frame=fr)
         em.inputs["Strength"].default_value = base
         act = mon.node_tree.animation_data.action

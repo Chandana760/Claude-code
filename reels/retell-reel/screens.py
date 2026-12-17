@@ -144,8 +144,8 @@ def monitor_calendar(offer=False):
     ev(0, 2, "Whitening", blue, bink)
     if offer:                                   # the slot the agent is offering: open, outlined green
         ex = gx + tw + 2 * cw + 6; ey = gy + 70 + rh
-        d.rounded_rectangle((ex, ey, ex + cw - 14, ey + rh - 12), 8, fill=(228, 246, 235), outline=(34, 160, 90), width=5)
-        d.text((ex + 18, ey + (rh - 12) // 2), "10:00 open", font=F("ExtraBold", 36), fill=(20, 120, 62), anchor="lm")
+        d.rounded_rectangle((ex, ey, ex + cw - 14, ey + rh - 12), 8, fill=(205, 240, 218), outline=(24, 150, 80), width=7)
+        d.text((ex + 18, ey + (rh - 12) // 2), "10:00 open?", font=F("ExtraBold", 44), fill=(10, 100, 50), anchor="lm")
     else:
         ev(2, 1, "New booking \u2713", (34, 160, 90), "white", True)
     return _fit(im)
@@ -238,7 +238,8 @@ def install(bpy, LINES, FPS, ep, last_frame, ring_lead=2.2):
     """Monitor and phone screens follow the script: draft -> live (line 7) -> calendar (line 14);
     recents -> calling (ring_lead s before line 8) -> call timer from line 8."""
     mon = [(0.0, "draft", monitor_draft), (LINES[7]["t"] - 0.3, "live", monitor_live),
-           (LINES[12]["t"] - 0.3, "calendar", monitor_calendar)]   # frame 816 (0:34): calendar, New booking under Sat 10:00
+           (LINES[12]["t"] - 0.3, "offer", lambda: monitor_calendar(True)),   # agent offers Sat 10:00 (open slot)
+           (LINES[14]["t"] - 0.3, "calendar", monitor_calendar)]              # "You're booked": New booking under Sat 10:00
     seq = _sequence(ep, "monitor", mon, last_frame, FPS)
     scr = bpy.data.objects["Monitor_Screen"]
     scr.data.materials.clear(); scr.data.materials.append(_image_material("M_RetellMonitor", seq, last_frame, 2.4, False))

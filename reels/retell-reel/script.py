@@ -3,24 +3,26 @@ Claude front-left on the desk, mug centre, keyboard, monitor on the right facing
 sunset city window (purple sky, orange horizon).
 Shots (reference order): wide, claude, phone (over-the-shoulder phone: Recents), maya, claude, maya, claude,
 screen (Retell agent page), call (phone call screen, push-in), maya x3, call, maya, screen2 (calendar), maya, claude, end (pull-back)."""
-SCRIPT = [   # (who, text, shot, act, unused): the user's timeline (frames 1-1128, 24 fps; cuts at 73,121,241,289,337,409,457,529,649,817,889,985,1057)
+SCRIPT = [   # (who, text, shot, act, unused): the user's script (Dec 17); timing comes from the voice takes (voices.py)
   ('M', "Claude, I'm so tired.", 'wide', 'flat', 0),
   ('C', 'What happened?', 'claude', 'bounce', 0),
-  ('M', "I've called this voice agent a hundred times. Change the prompt, call it, change it again...", 'phone', 'flat', 0),
-  ('M', "And it's still not right.", 'maya', 'flat', 0),
+  ('M', "I've called this voice agent a hundred times. Change the prompt, make another call, tweak it again,", 'phone', 'flat', 0),
+  ('M', "and it's still not right.", 'maya', 'flat', 0),
   ('C', 'How many clients need one?', 'claude', 'bounce', 0),
-  ('M', 'Five. By Friday.', 'maya', 'worried', 0),
-  ('C', "...Okay. Send me the dentist's website.", 'claude', 'bounce', 0),
-  ('C', 'Done. Call it.', 'screen', 'bounce', 0),
-  ('A', 'Bright Smile Dental, how can I help?', 'call', 'flat', 0),
-  ('M', '...Are you open Saturdays?', 'maya', 'flat', 0),
-  ('A', 'Saturdays nine to one. Want me to book you in?', 'maya', 'flat', 0),
-  ('M', '...Sure?', 'maya', 'flat', 0),
-  ('A', "You're booked. Saturday at ten.", 'screen2', 'flat', 0),
-  ('M', '...That took three minutes. What is this?', 'maya', 'surprised', 0),
+  ('M', 'Five, by next Friday.', 'maya', 'worried', 0),
+  ('C', "Alright. Send me the dentist's website.", 'claude', 'bounce', 0),
+  ('C', 'Done. Give it a call.', 'screen', 'bounce', 0),
+  ('A', 'Thanks for calling Bright Smile Dental. How can I help you?', 'call', 'flat', 0),
+  ('M', 'Are you open on Saturdays?', 'maya', 'flat', 0),
+  ('A', "Yes, we're open from nine to one. Would you like me to book you in?", 'maya', 'flat', 0),
+  ('M', 'Sure.', 'maya', 'flat', 0),
+  ('A', "There's a ten o'clock slot. Should I book it?", 'slot', 'flat', 0),      # NEW shot: calendar, Sat 10:00 offered
+  ('M', 'Yes.', 'yes', 'flat', 0),                                             # NEW shot: her view of the call, she answers
+  ('A', "You're booked for Saturday at ten.", 'screen2', 'flat', 0),
+  ('M', 'That took three minutes. What is this?', 'maya', 'surprised', 0),
   ('C', 'Retell AI.', 'claude', 'bounce', 0),
-  ('C', 'And the first one took...', 'claude', 'bounce', 0),
-  ('M', "We don't talk about the first one.", 'end', 'flat', 0),
+  ('C', 'And the first one took…', 'claude', 'bounce', 0),
+  ('M', "Let's not talk about the first one.", 'end', 'flat', 0),
 ]
 DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: each prop sits where the video has it
   "Monitor":     ((1.08, -0.06), -66, (1.22, 1.22, 1.22)),   # reference wide: standing on the desk right beside her, turned in toward her, base flat on the desk
@@ -36,7 +38,7 @@ DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: ea
 # Standard set look (purple window, lights, monitor, lamp, plant) is kept as is; only rain is added on the glass
 RAIN = False
 SCREEN_GLOW = 2.2                      # dim screen with a soft glow (reference)
-MONITOR_LIGHT = (10.0, (0.55, 0.65, 1.0), (0.45, 0.45, 1.20))   # dim blue light from the screen toward her
+MONITOR_LIGHT = (16.0, (0.55, 0.65, 1.0), (0.45, 0.45, 1.20))   # dim blue light from the screen toward her
 MUG_HANDLE_FIX = True                  # one-piece handle: no black spots where boxes overlapped
 MONITOR_SCREEN_DROP = 0.07             # short neck: big screen sits low over its base, top at her eye level (reference)
 RAIN_STRENGTH = 3.0                # clearly visible white streaks falling past the window (reference)
@@ -62,7 +64,7 @@ DESK_HIDE = ["Window_Frame", "DeskLamp"]   # no lamp; deep box frame replaced by
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
 PHONE_TARGET = (0.16, -0.50, 1.09)     # fist at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
-PHONE_OFFSET = (0.062, 0.000, 0.045)   # fist covers the phone's lower-left corner, phone runs on above and right (reference)
+PHONE_OFFSET = (0.050, -0.032, 0.030)   # phone held IN the fist: fist tucked behind its lower-left edge, knuckles peeking out (reference grip)
 PHONE_ROT = (28, 4, -10)                # tipped back like reading Instagram: screen up to her eyes, lit top edge and left side show (reference)
 PHONE_HAND_SCALE = 0.85                 # her own fist under the phone's lower-left corner (reference)
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
@@ -88,8 +90,8 @@ DESK_RAISE = -0.02                 # desk top cuts her at the elbows (user line,
 DESK_EXTEND_RIGHT = 0.55           # monitor on the right (reference)
 # Head faces the camera, a touch toward screen-left (her right) like the reference; lower hz = more to screen-left
 # Pose B (lines 0-13, phone up): head ~10 deg down to the phone; Pose A (14+): level, eyes slightly down to the desk
-HEAD_LINE_ROT = {i: (0.0, -0.06, 0.12) for i in range(17)}     # facing the camera (reference)
-PUPIL_LINE = {i: (-0.04, -0.02) for i in range(17)}            # eyes a touch toward Claude (screen left)
+HEAD_LINE_ROT = {i: (0.0, -0.06, 0.12) for i in range(19)}     # facing the camera (reference)
+PUPIL_LINE = {i: (-0.04, -0.02) for i in range(19)}            # eyes a touch toward Claude (screen left)
 DESK_PROPS = {
   "DeskFront": ("panel", (0.075, -0.665, 0.34, 2.35, 0.68), 0),  # closed desk front: no legs or chair under it (reference)
   "BookStack": ("books", (1.40, 0.00, 0.85, [(0.05, 0.12, 0.45), (0.90, 0.62, 0.05), (0.90, 0.30, 0.05)]), -8),   # far right, beside/behind the monitor: blue, yellow, orange (user spec)
@@ -104,20 +106,22 @@ CAMS = {
   "phone":   ("Cam_PhoneOTS", (0.36, 0.32, 0.978), (0.40, -0.10, 0.838), 30, 2.8, (0.33, 0.035, 0.846)),   # her view of the phone, monitor behind (reference)
   "call":    ("Cam_CallOTS", (0.36, 0.32, 0.978), (0.40, -0.10, 0.838), 30, 2.8, (0.33, 0.035, 0.846)),   # her view of the phone, monitor behind (reference)
   "screen":  ("Cam_ScreenCU", (0.53, -0.55, 1.30), (0.951, 0.113, 1.12), 24, 4.0, (0.967, 0.102, 1.185)),   # REF monitor close-up
+  "slot":    ("Cam_ScreenCU3", (0.53, -0.55, 1.30), (0.951, 0.113, 1.12), 24, 4.0, (0.967, 0.102, 1.185)),   # NEW: calendar, Sat 10:00 offered (push-in)
+  "yes":     ("Cam_YesOTS", (0.36, 0.32, 0.978), (0.40, -0.10, 0.838), 30, 2.8, (0.33, 0.035, 0.846)),   # NEW: her view of the call as she says yes (tight)
   "screen2": ("Cam_ScreenCU2", (0.53, -0.55, 1.30), (0.951, 0.113, 1.12), 24, 4.0, (0.967, 0.102, 1.185)),
   "end":     ("Cam_EndWide", (0.50, -2.80, 1.32), (0.72, 0.30, 1.05), 51, 2.2, (0.45, 0.40, 1.30)),
 }
 SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
-CAM_MOVES = [(2, "phone", 33, 37), (8, "call", 33, 36)]   # (line, cam, lens from, lens to): push-ins (reference)
-CAM_PATH = {16: (60, (0.50, -3.40, 1.40), (0.72, 0.30, 1.05), 47)}              # end: pulls back to a wider frame (reference)
+CAM_MOVES = [(2, "phone", 33, 37), (8, "call", 33, 36), (12, "slot", 24, 27), (13, "yes", 37, 40)]   # (line, cam, lens from, lens to): push-ins (reference)
+CAM_PATH = {18: (60, (0.50, -3.40, 1.40), (0.72, 0.30, 1.05), 47)}              # end: pulls back to a wider frame (reference)
 # Her view of the phone: the monitor sits behind the phone (reference), her own head is out of the way, Claude out of view
 _SCREEN_SET = {"Keyboard": ((0.800, -0.137), 55, None), "BookStack": ((1.16, -0.05), -35, None)}   # keyboard centred below, books right of the stand (reference)
-_POV_SET = {"Monitor": ((0.66, -0.52), 162, (1.0, 1.0, 1.0)), "Keyboard": ((0.17, -0.17), -30, (1.0, 1.0, 0.5))}   # monitor top-left, keyboard right of the phone (reference POV)   # monitor top-left, keyboard right (reference POV)
-SHOT_XFORM = {"phone": _POV_SET, "call": _POV_SET,
+_POV_SET = {"Monitor": ((0.66, -0.52), 162, (1.0, 1.0, 1.0)), "Keyboard": ((0.25, -0.30), -30, (1.0, 1.0, 0.5))}   # monitor top-left, keyboard right of the phone (reference POV)   # monitor top-left, keyboard right (reference POV)
+SHOT_XFORM = {"phone": _POV_SET, "call": _POV_SET, "yes": _POV_SET,
 }
 _HEAD = ["Human_Head", "Human_HeadMesh", "Human_Hair", "Human_Glasses", "Human_Lashes", "Human_Eyebrows", "Human_Eyelids",
          "Human_Pupils", "Human_EyeWhites", "Human_Mouth", "Human_Blush", "Human_Neck"]
-SHOT_HIDE = {"Mug": ["claude", "phone", "call"], "Monitor": ["maya"], "Mascot_Root": ["phone", "call"], **{n: ["phone", "call"] for n in _HEAD}}
+SHOT_HIDE = {"Mug": ["claude", "phone", "call", "yes"], "Monitor": ["maya"], "Mascot_Root": ["phone", "call", "yes"], **{n: ["phone", "call", "yes"] for n in _HEAD}}
 EXPOSURE = -0.40
 
 
@@ -165,7 +169,7 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
     gl.inputs["Strength"].default_value = 0.42; gl.inputs["Size"].default_value = 0.40
     ng.links.new(gi.outputs["Image"], gl.inputs["Image"]); ng.links.new(gl.outputs[0], go.inputs[0])
     sc.compositing_node_group = ng; sc.render.use_compositing = True; sc.render.compositor_device = "CPU"
-    for cn in ("Cam_PhoneOTS", "Cam_CallOTS"):
+    for cn in ("Cam_PhoneOTS", "Cam_CallOTS", "Cam_YesOTS"):
         c = bpy.data.objects[cn].data
         c.dof.focus_object = obs[0]; c.dof.aperture_fstop = 5.6   # monitor behind stays readable (reference)
     # import mascot_star                               # (the user's boxy Claude stays as is: no mesh swap)

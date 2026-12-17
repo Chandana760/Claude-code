@@ -9,7 +9,7 @@ from mathutils import Matrix, Vector, Euler
 DIST = 0.44                 # metres in front of the lens
 SHIFT = (-0.022, -0.020)     # x (right), y (up) at that distance
 TILT = 0                   # top of the phone tipped away from her (deg)
-YAW = -18                    # nearly square to her: the case rim shows on every side (reference)
+YAW = -6                     # turned to face her (user: "like the phone looking at her"), only a sliver of the side shows
 ROLL = -14                  # top leans to the right in frame (deg)
 PHONE_W, PHONE_T, PHONE_H = 0.120, 0.018, 0.204   # her phone's proportions (reference)
 CASE_COLOR = (0.012, 0.0055, 0.0035)   # very dark warm-brown case: no lit copper band on its sides (reference)
@@ -190,7 +190,7 @@ def _drop_hide_keys(o):
                     cb.fcurves.remove(fc)
 
 
-def keyframe(bpy, pov_obs, pov_cams=("Cam_PhoneOTS", "Cam_CallOTS"), also_hide=("Cam_ScreenCU", "Cam_ScreenCU2")):
+def keyframe(bpy, pov_obs, pov_cams=("Cam_PhoneOTS", "Cam_CallOTS", "Cam_YesOTS"), also_hide=("Cam_ScreenCU", "Cam_ScreenCU2", "Cam_ScreenCU3")):
     """POV rig visible only while a POV camera is live; her body + real phone hidden then."""
     sc = bpy.context.scene
     marks = sorted((m.frame, m.camera.name if m.camera else "") for m in sc.timeline_markers)
@@ -224,7 +224,7 @@ def keyframe(bpy, pov_obs, pov_cams=("Cam_PhoneOTS", "Cam_CallOTS"), also_hide=(
             kp.interpolation = "CONSTANT"
 
 
-SCREEN_CAMS = ("Cam_ScreenCU", "Cam_ScreenCU2")
+SCREEN_CAMS = ("Cam_ScreenCU", "Cam_ScreenCU2", "Cam_ScreenCU3")
 
 
 def stage_screen(bpy):
