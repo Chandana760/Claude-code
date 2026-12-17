@@ -112,7 +112,13 @@ CAMS = {
   "end":     ("Cam_EndWide", (0.50, -2.80, 1.32), (0.72, 0.30, 1.05), 51, 2.2, (0.45, 0.40, 1.30)),
 }
 SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
-CAM_MOVES = [(2, "phone", 32, 48), (8, "call", 33, 36), (12, "slot", 24, 27), (13, "yes", 37, 40)]   # (line, cam, lens from, lens to): push-ins (reference)
+# Push-ins on EVERY shot like the reference (it zooms slowly into each shot; the call pushes in hard on the phone).
+# (line, cam, lens from, lens to). The last shot pulls back (CAM_PATH).
+_W, _H, _C, _S = (51, 56), (46, 50), (44, 50), (24, 27)
+CAM_MOVES = [(0, "wide", *_W), (1, "claude", *_C), (2, "phone", 32, 48), (3, "maya", *_H), (4, "claude", *_C),
+             (5, "maya", *_H), (6, "claude", *_C), (7, "screen", *_S), (8, "call", 33, 52), (9, "maya", *_H),
+             (10, "maya", *_H), (11, "maya", *_H), (12, "slot", *_S), (13, "yes", 37, 44), (14, "screen2", *_S),
+             (15, "maya", *_H), (16, "claude", *_C), (17, "claude", *_C)]
 CAM_PATH = {18: (60, (0.50, -3.40, 1.40), (0.72, 0.30, 1.05), 47)}              # end: pulls back to a wider frame (reference)
 # Her view of the phone: the monitor sits behind the phone (reference), her own head is out of the way, Claude out of view
 _SCREEN_SET = {"Keyboard": ((0.800, -0.137), 55, None), "BookStack": ((1.16, -0.05), -35, None)}   # keyboard centred below, books right of the stand (reference)
