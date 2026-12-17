@@ -6,27 +6,27 @@ before. The agent is heard through a light phone-line EQ. Writes dialogue.wav an
 import json, os, re, subprocess, urllib.request, uuid
 import numpy as np
 
-VOICES = {'M': 'dzZghL9aPTcCifX82myZ', 'C': 'K6tqiJ0lVwyTVpsyAgQq', 'A': 'hpp4J3VqNfWAUOO0d1Us'}   # Maya, Claude, receptionist
+VOICES = {'M': 'dzZghL9aPTcCifX82myZ', 'C': 'K6tqiJ0lVwyTVpsyAgQq', 'A': 'AGYozmgYT0SJVnLKg7iN'}   # Maya, Claude, receptionist (v38: a real phone-receptionist voice)
 SR, FPS = 44100, 24
 from script import SCRIPT
 SAY = {   # what each voice is asked to say (v3 delivery tags are not spoken); unchanged lines reuse their cached take
     0: "[weary, quietly] Claude... I'm so tired.",          # v37
     1: "[gently, concerned] What happened?",                    # v36: caring, not flat (user: "what happened not good")
-    2: "[exasperated] I've called this voice agent a hundred times. Change the prompt... make another call... tweak it again...",   # v37
+    2: "[tired, frustrated] I've called this voice agent a hundred times! Change the prompt, make another call, tweak it again,",   # v38
     3: "[sighs] ...and it's still not right.",
-    4: "How many clients need one?",
+    4: "[calm, curious] How many clients need one?",   # v38
     5: "[stressed] Five. By next Friday.",   # v37
     6: "Alright. Send me the dentist's website.",
-    7: "[cheerful] Done! Give it a call.",   # v37
-    8: "[friendly, bright receptionist] Thanks for calling Bright Smile Dental! How can I help you?",
+    7: "[warm, speaking slowly] Done. [short pause] Give it a call.",   # v38: not rushed (user: "give it a call too fast")
+    8: "[warm, polite, professional] Thanks for calling Bright Smile Dental! How can I help you?",
     9: "[hesitant] Are you open on Saturdays?",
-    10: "[friendly, bright receptionist] Yes, we're open from nine to one. Would you like me to book you in?",
+    10: "[warm, polite, professional] Yes, we're open from nine to one. Would you like me to book you in?",
     11: "[unsure] Sure.",
-    12: "[friendly, bright receptionist] There's a ten o'clock slot. Should I book it?",
+    12: "[warm, polite, professional] There's a ten o'clock slot. Should I book it?",
     13: "[quietly] Yes.",
-    14: "[friendly, bright receptionist] You're booked for Saturday at ten!",
+    14: "[warm, reassuring, matter-of-fact] You're booked for Saturday at ten.",   # v38: statement, no rising end
     15: "[amazed] ...That took three minutes. What is this?",
-    16: "[proudly] Re-tell AI.",             # v37: spelled so it is said ree-TELL
+    16: "[warm, confident, smiling] Ree-TELL A.I.",   # v38: said ree-TELL, smooth, not heard as "retail"
     17: "And the first one took...",
     18: "[flatly] Let's not talk about the first one.",
 }
@@ -34,6 +34,7 @@ SAY = {   # what each voice is asked to say (v3 delivery tags are not spoken); u
 # for two rings; "and it's still not right" runs on from the line before; short replies hold their shot >= MIN_SHOT
 START, PAUSE, TAIL, MIN_SHOT = 0.45, 0.45, 1.6, 1.25
 PAUSE_BEFORE = {3: 0.22, 8: 2.25, 16: 0.35, 17: 0.30}
+MAXGAP = {7: 0.55}   # keep the beat after "Done." (user: "give it a call too fast")
 os.makedirs('vo', exist_ok=True)
 L = [dict(who=w, text=t, shot=sh, act=ac) for w, t, sh, ac, _ in SCRIPT]
 E = {'fps': FPS, 'lines': L}
@@ -74,7 +75,7 @@ NUM = {'9': 'nine', '1': 'one', '10': 'ten', '3': 'three', '5': 'five', '100': '
 def words(t):
     t = re.sub(r'\[[^\]]*\]|\([^)]*\)', ' ', t.lower())
     t = re.sub(r'\d+', lambda m: NUM.get(m.group(0), m.group(0)), t)
-    return re.sub(r"[^a-z' ]", ' ', t.replace('retail', 'retell')).split()
+    return re.sub(r"[^a-z' ]", ' ', t).split()
 
 
 def squeeze(a, maxgap=0.30):
@@ -91,7 +92,7 @@ def squeeze(a, maxgap=0.30):
     return np.concatenate(out)
 
 
-def load(path, tempo=1.0, phone=False):
+def load(path, tempo=1.0, phone=False, maxgap=0.30):
     af = [f'atempo={tempo:.4f}'] if tempo != 1.0 else []
     if phone: af += ['highpass=f=200', 'lowpass=f=6000', 'equalizer=f=2500:t=q:w=1.0:g=2']   # v36: lighter phone line, clearer agent voice
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, *(['-af', ','.join(af)] if af else []),
@@ -99,7 +100,7 @@ def load(path, tempo=1.0, phone=False):
     a = np.frombuffer(raw, np.float32).copy()
     nz = np.where(np.abs(a) > 0.012)[0]
     a = a[max(0, nz[0] - 500): nz[-1] + 2500].copy()
-    a = squeeze(a)
+    a = squeeze(a, maxgap)
     a[:200] *= np.linspace(0, 1, 200); a[-1200:] *= np.linspace(1, 0, 1200)
     return a
 
@@ -109,7 +110,7 @@ for i, l in enumerate(L):
     p = tts(i, l['who'], SAY[i])
     heard = stt(p)
     ok = words(heard) == words(l['text']) or (i == 16 and words(heard) in (['retell', 'ai'], ['re', 'tell', 'ai']))
-    a = load(p, phone=l['who'] == 'A')
+    a = load(p, phone=l['who'] == 'A', maxgap=MAXGAP.get(i, 0.30))
     a = a / (np.sqrt(np.mean(a[np.abs(a) > 0.01] ** 2)) + 1e-9) * 0.10     # level every line the same
     if l['who'] == 'A': a *= 0.9
     takes.append(a)
