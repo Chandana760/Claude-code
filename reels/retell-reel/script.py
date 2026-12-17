@@ -129,6 +129,7 @@ _HEAD = ["Human_Head", "Human_HeadMesh", "Human_Hair", "Human_Glasses", "Human_L
          "Human_Pupils", "Human_EyeWhites", "Human_Mouth", "Human_Blush", "Human_Neck"]
 SHOT_HIDE = {"Mug": ["claude", "phone", "call", "yes"], "Monitor": ["maya"], "Mascot_Root": ["phone", "call", "yes"], **{n: ["phone", "call", "yes"] for n in _HEAD}}
 EXPOSURE = -0.40
+POV_CAM_ROLL = {"Cam_PhoneOTS": 5.0, "Cam_CallOTS": -8.0, "Cam_YesOTS": -4.0}   # roll (deg) across each her-view shot
 
 
 def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
@@ -158,6 +159,23 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
     import pov                                       # her view of the phone: phone in her hand, thumb on the screen (reference)
     obs = pov.build(bpy, "Cam_PhoneOTS")
     pov.keyframe(bpy, obs)
+    # her-view camera effects like the reference: during each push-in the camera also rolls a little, so the phone
+    # turns in frame (reference: the call shot tilts as it pushes in)
+    import math
+    from mathutils import Quaternion
+    sc = bpy.context.scene
+    marks = sorted((m.frame, m.camera.name if m.camera else "") for m in sc.timeline_markers)
+    for k, (f0, cn) in enumerate(marks):
+        deg = POV_CAM_ROLL.get(cn)
+        if deg is None:
+            continue
+        f1 = marks[k + 1][0] - 1 if k + 1 < len(marks) else sc.frame_end
+        cam = bpy.data.objects[cn]
+        base = cam.rotation_euler.copy()
+        cam.keyframe_insert("rotation_euler", frame=f0)
+        cam.rotation_euler = (base.to_quaternion() @ Quaternion((0, 0, 1), math.radians(deg))).to_euler()
+        cam.keyframe_insert("rotation_euler", frame=f1)
+        cam.rotation_euler = base
     import screenset                                 # monitor close-ups: clean straight-on set measured from the reference
     screenset.build(bpy)
     sc = bpy.context.scene                           # her close-up: focus between her face and the phone so the

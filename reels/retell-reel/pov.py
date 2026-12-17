@@ -7,7 +7,7 @@ from mathutils import Matrix, Vector, Euler
 
 # phone pose relative to the POV camera (-Z forward, +Y up)
 DIST = 0.44                 # metres in front of the lens
-SHIFT = (-0.022, -0.020)     # x (right), y (up) at that distance
+SHIFT = (-0.022, -0.0085)    # raised 11 mm: the phone's bottom rests ON the desk, not inside it (user)     # x (right), y (up) at that distance
 TILT = 0                   # top of the phone tipped away from her (deg)
 YAW = -6                     # turned to face her (user: "like the phone looking at her"), only a sliver of the side shows
 ROLL = -6                   # nearly upright, screen facing her (user: "tilted to right side")
@@ -24,10 +24,14 @@ SLEEVE = ((-0.030, 0.000, -0.185), (-0.050, 0.260, -0.300), 0.072)        # slee
 SLEEVE_L = ((0.110, 0.010, -0.185), (0.090, 0.260, -0.300), 0.072)
 # reference: her thumb rests on the lower screen and runs back toward the lens; both sleeves are big soft masses
 # filling the bottom of the frame in the foreground
-HANDS = [((-0.030, 0.040, -0.090), (0.000, 0.000, 0.030), 0.030, 0),   # her right fist (skin) holding the phone's lower right, lit by the screen (like her close-up hands)
-         ((-0.070, 0.075, -0.115), (-0.045, 0.055, -0.010), 0.040, 1),   # its lilac sleeve lying on the desk toward the lower right
-         ((0.105, 0.055, -0.098), (0.000, 0.000, 0.028), 0.028, 0),    # her other fist resting on the desk at the lower left
-         ((0.140, 0.090, -0.118), (0.040, 0.055, -0.010), 0.040, 1)]     # its lilac sleeve
+HANDS = [   # her right hand like the reference: ONE arm coming in diagonally from the lower right (sleeve -> wrist -> hand),
+            # the hand lying over the phone's lower-right corner, thumb flat along the screen pointing up-left
+         ((-0.036, 0.020, -0.080), (-0.021, 0.029, -0.026), 0.030, 0),    # hand over the lower-right corner, along the arm
+         ((-0.012, 0.012, -0.062), (0.014, 0.000, 0.013), 0.0105, 0),   # thumb flat on the screen, pointing up-left
+         ((-0.062, 0.056, -0.112), (-0.022, 0.030, -0.027), 0.025, 0),    # wrist, same line as the hand
+         ((-0.096, 0.102, -0.153), (-0.029, 0.039, -0.035), 0.040, 1),    # lilac sleeve, same line, out of frame
+         ((0.105, 0.055, -0.098), (0.000, 0.000, 0.028), 0.028, 0),     # her other fist resting on the desk at the lower left
+         ((0.140, 0.090, -0.118), (0.040, 0.055, -0.010), 0.040, 1)]    # its lilac sleeve
 STICKY = (0.60, -0.40)                 # orange sticky note on the desk, right of the phone (reference)
 GLOW_W = 6.0                          # the screen lights her paws (reference)
 KEY_W = 30.0                          # warm orange key from the lower left, lights her hands (reference)
