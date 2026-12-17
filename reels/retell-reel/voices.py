@@ -10,21 +10,21 @@ VOICES = {'M': 'dzZghL9aPTcCifX82myZ', 'C': 'K6tqiJ0lVwyTVpsyAgQq', 'A': 'hpp4J3
 SR, FPS = 44100, 24
 from script import SCRIPT
 SAY = {   # what each voice is asked to say (v3 delivery tags are not spoken); unchanged lines reuse their cached take
-    0: "[tired] Claude... I'm so tired.",
-    1: "What happened?",
+    0: "[exhausted, sighing] Claude... I'm so tired.",          # v36: more worn-out (user: "so tired not good")
+    1: "[gently, concerned] What happened?",                    # v36: caring, not flat (user: "what happened not good")
     2: "[frustrated] I've called this voice agent a hundred times. Change the prompt, make another call, tweak it again...",
     3: "[sighs] ...and it's still not right.",
     4: "How many clients need one?",
     5: "[worried] Five... by next Friday.",
     6: "Alright. Send me the dentist's website.",
     7: "Done. Give it a call.",
-    8: "[warm] Thanks for calling Bright Smile Dental. How can I help you?",
+    8: "[friendly, bright receptionist] Thanks for calling Bright Smile Dental! How can I help you?",
     9: "[hesitant] Are you open on Saturdays?",
-    10: "[warm] Yes, we're open from nine to one. Would you like me to book you in?",
+    10: "[friendly, bright receptionist] Yes, we're open from nine to one. Would you like me to book you in?",
     11: "[unsure] Sure.",
-    12: "There's a ten o'clock slot. Should I book it?",
+    12: "[friendly, bright receptionist] There's a ten o'clock slot. Should I book it?",
     13: "[quietly] Yes.",
-    14: "You're booked for Saturday at ten.",
+    14: "[friendly, bright receptionist] You're booked for Saturday at ten!",
     15: "[amazed] ...That took three minutes. What is this?",
     16: "Re-tell AI.",                      # spelled so it is said ree-TELL, not "retail"
     17: "And the first one took...",
@@ -93,7 +93,7 @@ def squeeze(a, maxgap=0.30):
 
 def load(path, tempo=1.0, phone=False):
     af = [f'atempo={tempo:.4f}'] if tempo != 1.0 else []
-    if phone: af += ['highpass=f=280', 'lowpass=f=3800', 'equalizer=f=1800:t=q:w=1.2:g=3']   # clear phone line, no pumping
+    if phone: af += ['highpass=f=200', 'lowpass=f=6000', 'equalizer=f=2500:t=q:w=1.0:g=2']   # v36: lighter phone line, clearer agent voice
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, *(['-af', ','.join(af)] if af else []),
                           '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout
     a = np.frombuffer(raw, np.float32).copy()

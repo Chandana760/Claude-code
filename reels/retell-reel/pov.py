@@ -11,7 +11,7 @@ SHIFT = (-0.022, -0.020)     # x (right), y (up) at that distance
 TILT = 0                   # top of the phone tipped away from her (deg)
 YAW = -6                     # turned to face her (user: "like the phone looking at her"), only a sliver of the side shows
 ROLL = -6                   # nearly upright, screen facing her (user: "tilted to right side")
-PHONE_W, PHONE_T, PHONE_H = 0.120, 0.018, 0.204   # her phone's proportions (reference)
+PHONE_W, PHONE_T, PHONE_H = 0.120, 0.012, 0.204   # her phone's proportions (reference)
 CASE_COLOR = (0.012, 0.0055, 0.0035)   # very dark warm-brown case: no lit copper band on its sides (reference)
 CASE_RIM = 0.008                     # thick case border round the screen (reference)
 SCREEN_STRENGTH = 5.6
@@ -24,13 +24,10 @@ SLEEVE = ((-0.030, 0.000, -0.185), (-0.050, 0.260, -0.300), 0.072)        # slee
 SLEEVE_L = ((0.110, 0.010, -0.185), (0.090, 0.260, -0.300), 0.072)
 # reference: her thumb rests on the lower screen and runs back toward the lens; both sleeves are big soft masses
 # filling the bottom of the frame in the foreground
-HANDS = [   # as before (user-approved framing): her fist at the phone's lower edge, but now ONE arm reaching up to it
-            # (user: "a hand reaching", not a ball on a separate egg): fist -> skin wrist -> lilac sleeve running out of frame
-         ((-0.030, 0.040, -0.090), (0.000, 0.000, 0.030), 0.030, 0),    # her right fist at the phone's lower edge
-         ((-0.042, 0.060, -0.098), (-0.017, 0.027, -0.010), 0.0185, 0),  # wrist: a smooth forearm, not a bead
-         ((-0.082, 0.125, -0.122), (-0.042, 0.068, -0.024), 0.038, 1),  # lilac sleeve, reaching in from the lower right
-         ((0.105, 0.055, -0.098), (0.000, 0.000, 0.028), 0.028, 0),     # her other fist resting on the desk at the lower left
-         ((0.140, 0.090, -0.118), (0.040, 0.055, -0.010), 0.040, 1)]    # its lilac sleeve
+HANDS = [((-0.030, 0.040, -0.090), (0.000, 0.000, 0.030), 0.030, 0),   # her right fist (skin) holding the phone's lower right, lit by the screen (like her close-up hands)
+         ((-0.070, 0.075, -0.115), (-0.045, 0.055, -0.010), 0.040, 1),   # its lilac sleeve lying on the desk toward the lower right
+         ((0.105, 0.055, -0.098), (0.000, 0.000, 0.028), 0.028, 0),    # her other fist resting on the desk at the lower left
+         ((0.140, 0.090, -0.118), (0.040, 0.055, -0.010), 0.040, 1)]     # its lilac sleeve
 STICKY = (0.60, -0.40)                 # orange sticky note on the desk, right of the phone (reference)
 GLOW_W = 6.0                          # the screen lights her paws (reference)
 KEY_W = 30.0                          # warm orange key from the lower left, lights her hands (reference)
@@ -128,8 +125,14 @@ def build(bpy, cam_name="Cam_PhoneOTS"):
     out = bmesh.ops.create_cube(bm, size=1.0)
     vs = set(out["verts"])
     bmesh.ops.transform(bm, matrix=Matrix.Diagonal((W, T, H, 1)), verts=list(vs))
-    bmesh.ops.bevel(bm, geom=[e for e in bm.edges if e.verts[0] in vs and e.verts[1] in vs],
-                    offset=0.0042, segments=4, affect="EDGES", clamp_overlap=True)   # rounded, smaller than half the thickness: no folded double rim
+    # phone-style case (user: "edges are cut"): big rounded corners, then fully rounded sides so the thickness reads as
+    # one smooth edge, not a second slab behind the screen
+    corner = [e for e in bm.edges if abs((e.verts[0].co - e.verts[1].co).normalized().y) > 0.99]
+    bmesh.ops.bevel(bm, geom=corner, offset=0.013, segments=8, profile=0.5, affect="EDGES", clamp_overlap=True)
+    rim = [e for e in bm.edges if abs((e.verts[0].co - e.verts[1].co).normalized().y) < 0.01
+           and abs(abs(e.verts[0].co.y) - T / 2) < 1e-5 and abs(abs(e.verts[1].co.y) - T / 2) < 1e-5]
+    bmesh.ops.bevel(bm, geom=rim, offset=T * 0.42, segments=4, profile=0.5, affect="EDGES", clamp_overlap=True)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
     sw, sh, y = W / 2 - CASE_RIM, H / 2 - CASE_RIM, T / 2 + 0.0006
     # screen quad facing +Y (her side); viewer's right is -X, so u runs from +X to -X
     q = [bm.verts.new(c) for c in ((sw, y, -sh), (-sw, y, -sh), (-sw, y, sh), (sw, y, sh))]
