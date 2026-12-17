@@ -64,8 +64,8 @@ DESK_HIDE = ["Window_Frame", "DeskLamp"]   # no lamp; deep box frame replaced by
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
 PHONE_TARGET = (0.16, -0.50, 1.09)     # fist at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
-PHONE_OFFSET = (0.050, -0.032, 0.030)   # phone held IN the fist: fist tucked behind its lower-left edge, knuckles peeking out (reference grip)
-PHONE_ROT = (28, 4, -10)                # tipped back like reading Instagram: screen up to her eyes, lit top edge and left side show (reference)
+PHONE_OFFSET = (0.020, -0.005, 0.070)   # fist under the phone's bottom edge, holding it like a reader (user refs)
+PHONE_ROT = (45, 0, -4)                 # tipped well back so the screen faces her eyes ("like the phone is looking at her")
 PHONE_HAND_SCALE = 0.85                 # her own fist under the phone's lower-left corner (reference)
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.045, 0.036, 0.040)   # warm brown case like hers (reference), not black
@@ -112,7 +112,7 @@ CAMS = {
   "end":     ("Cam_EndWide", (0.50, -2.80, 1.32), (0.72, 0.30, 1.05), 51, 2.2, (0.45, 0.40, 1.30)),
 }
 SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
-CAM_MOVES = [(2, "phone", 33, 37), (8, "call", 33, 36), (12, "slot", 24, 27), (13, "yes", 37, 40)]   # (line, cam, lens from, lens to): push-ins (reference)
+CAM_MOVES = [(2, "phone", 32, 48), (8, "call", 33, 36), (12, "slot", 24, 27), (13, "yes", 37, 40)]   # (line, cam, lens from, lens to): push-ins (reference)
 CAM_PATH = {18: (60, (0.50, -3.40, 1.40), (0.72, 0.30, 1.05), 47)}              # end: pulls back to a wider frame (reference)
 # Her view of the phone: the monitor sits behind the phone (reference), her own head is out of the way, Claude out of view
 _SCREEN_SET = {"Keyboard": ((0.800, -0.137), 55, None), "BookStack": ((1.16, -0.05), -35, None)}   # keyboard centred below, books right of the stand (reference)

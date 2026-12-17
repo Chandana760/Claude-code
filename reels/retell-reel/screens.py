@@ -140,8 +140,12 @@ def monitor_calendar(offer=False):
         d.rounded_rectangle((ex, ey, ex + cw - 14, ey + rh - 12), 8, fill=fill)
         d.text((ex + 18, ey + (rh - 12) // 2), label, font=F("ExtraBold", 44), fill=ink, anchor="lm")
     blue, bink = (198, 216, 250), (6, 14, 40)
-    ev(1, 0, "Cleaning", blue, bink); ev(0, 1, "Filling", blue, bink); ev(1, 1, "Check-up", blue, bink)
-    ev(0, 2, "Whitening", blue, bink)
+    busy = {0: ["Cleaning", "Filling", "Whitening", "Check-up"],      # a full week: every slot booked
+            1: ["Cleaning", "Check-up", "Crown", "Cleaning"],          # except Saturday 10:00 (user: "a few booked,
+            2: ["Check-up", None, "Cleaning", "Filling"]}              #  10 showing open")
+    for col, labs in busy.items():
+        for row, lab in enumerate(labs):
+            if lab: ev(col, row, lab, blue, bink)
     if offer:                                   # the slot the agent is offering: open, outlined green
         ex = gx + tw + 2 * cw + 6; ey = gy + 70 + rh
         d.rounded_rectangle((ex, ey, ex + cw - 14, ey + rh - 12), 8, fill=(205, 240, 218), outline=(24, 150, 80), width=7)
