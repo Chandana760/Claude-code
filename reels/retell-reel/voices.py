@@ -6,7 +6,7 @@ before. The agent is heard through a light phone-line EQ. Writes dialogue.wav an
 import json, os, re, subprocess, urllib.request, uuid
 import numpy as np
 
-VOICES = {'M': 'dzZghL9aPTcCifX82myZ', 'C': 'K6tqiJ0lVwyTVpsyAgQq', 'A': 'AGYozmgYT0SJVnLKg7iN'}   # Maya, Claude, receptionist (v38: a real phone-receptionist voice)
+VOICES = {'M': 'dzZghL9aPTcCifX82myZ', 'C': 'K6tqiJ0lVwyTVpsyAgQq', 'A': 'cuTixVvCOWFxeH3oGE9m'}   # Maya, Claude, receptionist (v39: a warm healthcare front-desk voice)
 SR, FPS = 44100, 24
 from script import SCRIPT
 SAY = {   # what each voice is asked to say (v3 delivery tags are not spoken); unchanged lines reuse their cached take
@@ -18,15 +18,15 @@ SAY = {   # what each voice is asked to say (v3 delivery tags are not spoken); u
     5: "[stressed] Five. By next Friday.",   # v37
     6: "Alright. Send me the dentist's website.",
     7: "[warm, speaking slowly] Done. [short pause] Give it a call.",   # v38: not rushed (user: "give it a call too fast")
-    8: "[warm, polite, professional] Thanks for calling Bright Smile Dental! How can I help you?",
+    8: "[friendly, natural, smiling] Thanks for calling Bright Smile Dental! How can I help you?",
     9: "[hesitant] Are you open on Saturdays?",
-    10: "[warm, polite, professional] Yes, we're open from nine to one. Would you like me to book you in?",
+    10: "[friendly, natural] Yes, we're open from nine to one. Would you like me to book you in?",
     11: "[unsure] Sure.",
-    12: "[warm, polite, professional] There's a ten o'clock slot. Should I book it?",
+    12: "[friendly, natural] There's a ten o'clock slot. Should I book it?",
     13: "[quietly] Yes.",
-    14: "[warm, reassuring, matter-of-fact] You're booked for Saturday at ten.",   # v38: statement, no rising end
+    14: "[friendly, natural, reassuring] You're booked for Saturday at ten.",   # v38: statement, no rising end
     15: "[amazed] ...That took three minutes. What is this?",
-    16: "[warm, confident, smiling] Ree-TELL A.I.",   # v38: said ree-TELL, smooth, not heard as "retail"
+    16: "[confident, friendly] Ree-tell AI.",   # v39: natural and easy, said ree-TELL, not "retail"
     17: "And the first one took...",
     18: "[flatly] Let's not talk about the first one.",
 }
@@ -34,7 +34,7 @@ SAY = {   # what each voice is asked to say (v3 delivery tags are not spoken); u
 # for two rings; "and it's still not right" runs on from the line before; short replies hold their shot >= MIN_SHOT
 START, PAUSE, TAIL, MIN_SHOT = 0.45, 0.45, 1.6, 1.25
 PAUSE_BEFORE = {3: 0.22, 8: 2.25, 16: 0.35, 17: 0.30}
-MAXGAP = {7: 0.55}   # keep the beat after "Done." (user: "give it a call too fast")
+MAXGAP = {7: 0.55, 8: 0.5, 10: 0.5, 12: 0.5, 14: 0.5}   # keep the beat after "Done." (user: "give it a call too fast")
 os.makedirs('vo', exist_ok=True)
 L = [dict(who=w, text=t, shot=sh, act=ac) for w, t, sh, ac, _ in SCRIPT]
 E = {'fps': FPS, 'lines': L}
@@ -48,7 +48,8 @@ def post(url, body, ctype):
 def tts(i, who, text):
     import hashlib
     import glob
-    h = hashlib.sha1(f'{who}|{text}'.encode()).hexdigest()[:10]
+    key = f'{who}|{VOICES[who]}|{text}' if who == 'A' else f'{who}|{text}'   # v39: the agent's takes are tied to her voice
+    h = hashlib.sha1(key.encode()).hexdigest()[:10]
     old = glob.glob(f"vo/*_{who}_{h}.mp3")            # same words + voice already generated: reuse it (no credits)
     path = old[0] if old else f"vo/{i:02d}_{who}_{h}.mp3"
     if not os.path.exists(path):

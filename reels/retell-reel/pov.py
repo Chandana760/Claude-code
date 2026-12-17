@@ -24,18 +24,11 @@ SLEEVE = ((-0.030, 0.000, -0.185), (-0.050, 0.260, -0.300), 0.072)        # slee
 SLEEVE_L = ((0.110, 0.010, -0.185), (0.090, 0.260, -0.300), 0.072)
 # reference: her thumb rests on the lower screen and runs back toward the lens; both sleeves are big soft masses
 # filling the bottom of the frame in the foreground
-HANDS = [   # her right hand like the reference (user: "looks like a piece is kept"): ONE soft, continuous hand built from
-            # merged metaball shapes (no separate balls) -- thumb across the lower screen pointing up-left, the heel of the
-            # hand on the lower-right corner, fingers curled round the right edge behind, wrist into the lilac sleeve
-            # (kind, p0, p1, radius, 0 skin / 1 sleeve); points in phone-local space
-         ("cap", (-0.034, 0.0235, -0.092), (-0.008, 0.0170, -0.072), 0.0165, 0),  # thumb, lying on the screen
-         ("cap", (-0.046, 0.030, -0.106), (-0.034, 0.0235, -0.092), 0.0220, 0),    # ball of the thumb
-         ("cap", (-0.040, 0.022, -0.120), (-0.068, 0.050, -0.138), 0.0320, 0),     # back of the hand over the corner
-         ("cap", (-0.062, 0.002, -0.112), (-0.066, -0.004, -0.086), 0.0160, 0),    # curled fingers round the right edge
-         ("cap", (-0.068, 0.050, -0.138), (-0.084, 0.070, -0.152), 0.0260, 0),     # wrist
-         ("cap", (-0.082, 0.068, -0.150), (-0.150, 0.150, -0.230), 0.0420, 1),     # lilac sleeve running out of frame
-         ("cap", (0.105, 0.055, -0.120), (0.105, 0.055, -0.076), 0.0280, 0),      # her other fist resting at the lower left
-         ("cap", (0.110, 0.060, -0.125), (0.170, 0.120, -0.135), 0.0400, 1)]      # its lilac sleeve
+HANDS = [((-0.030, 0.040, -0.090), (0.000, 0.000, 0.030), 0.030, 0),   # her right fist (skin) holding the phone's lower right (user-approved)
+         ((0.105, 0.055, -0.098), (0.000, 0.000, 0.028), 0.028, 0),    # her other fist resting on the desk at the lower left
+         ((0.140, 0.090, -0.118), (0.040, 0.055, -0.010), 0.040, 1)]     # its lilac sleeve
+ARM_TUBE = ((-0.040, 0.050, -0.098), (-0.080, 0.150, -0.045), 0.029)   # user: the sleeve was a lump -- now a forearm in a
+# lilac sleeve running from her fist out of frame, like her arms in the wide shot (start, direction, radius)
 STICKY = (0.60, -0.40)                 # orange sticky note on the desk, right of the phone (reference)
 GLOW_W = 6.0                          # the screen lights her paws (reference)
 KEY_W = 30.0                          # warm orange key from the lower left, lights her hands (reference)
@@ -118,45 +111,6 @@ def _flat_mat(bpy, name, col, rough=0.55):
     return m
 
 
-
-def hand_mesh(bpy, ph, skin, outfit):
-    """the hand + sleeve as merged metaballs (one continuous soft shape per material), converted to a mesh in
-    phone-local space; hand_finish then faces it low-poly like the rest of the scene"""
-    sc = bpy.context.scene
-    bm = bmesh.new()
-    for mi in (0, 1):
-        mb = bpy.data.metaballs.new(f"POVMeta{mi}")
-        mb.resolution = mb.render_resolution = 0.0025
-        mb.threshold = 0.6
-        o = bpy.data.objects.new(f"POVMeta{mi}", mb); sc.collection.objects.link(o)
-        o.matrix_world = ph.matrix_world.copy()
-        for kind, p0, p1, r, m in HANDS:
-            if m != mi:
-                continue
-            p0, p1 = Vector(p0), Vector(p1)
-            e = mb.elements.new(type="CAPSULE")
-            e.co = (p0 + p1) / 2; e.radius = r * 1.45; e.stiffness = 2.0
-            e.size_x = max((p1 - p0).length / 2, 1e-4)
-            e.rotation = Vector((1, 0, 0)).rotation_difference((p1 - p0).normalized()) if (p1 - p0).length > 1e-6 else e.rotation
-        bpy.context.view_layer.update()
-        dg = bpy.context.evaluated_depsgraph_get()
-        me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
-        n0 = len(bm.faces)
-        bm.from_mesh(me)
-        for f in list(bm.faces)[n0:]:
-            f.material_index = mi
-        bpy.data.objects.remove(o); bpy.data.metaballs.remove(mb); bpy.data.meshes.remove(me)
-    hm = bpy.data.meshes.new("POV_Hand"); hm.materials.append(skin); hm.materials.append(outfit)
-    bm.to_mesh(hm); bm.free()
-    return hm
-
-
-def hand_finish(hand):
-    """low-poly faceting to match her (and Claude's) look: decimate the smooth metaball surface, flat shading"""
-    for p in hand.data.polygons:
-        p.use_smooth = False
-    d = hand.modifiers.new("LowPoly", "DECIMATE"); d.ratio = 0.06
-
 def build(bpy, cam_name="Cam_PhoneOTS"):
     """her phone as in the reference: warm brown case, bright screen, both hands holding it from below"""
     sc = bpy.context.scene
@@ -198,10 +152,16 @@ def build(bpy, cam_name="Cam_PhoneOTS"):
     ph.matrix_world = phone_matrix(cam)
     skin = bpy.data.objects["Human_Hands"].data.materials[0]
     outfit = bpy.data.objects["Human_Body"].data.materials[0]
-    hm = hand_mesh(bpy, ph, skin, outfit)
+    hm = bpy.data.meshes.new("POV_Hand"); hm.materials.append(skin); hm.materials.append(outfit)
+    bm = bmesh.new()
+    for c, d, r, mi in HANDS:                       # (centre, half-axis vector, cross radius, 0 skin / 1 sleeve)
+        _blob(bm, c, d, r, mi)
+    _sleeve(bm, *ARM_TUBE, 1)
+    bm.to_mesh(hm); bm.free()
+    for p in hm.polygons:
+        p.use_smooth = False
     hand = bpy.data.objects.new("POV_Hand", hm); sc.collection.objects.link(hand)
     hand.parent = ph; hand.matrix_parent_inverse = Matrix.Identity(4)
-    hand_finish(hand)
     ld = bpy.data.lights.new("POV_Glow", "POINT"); ld.energy = GLOW_W; ld.color = (1.0, 0.86, 0.66); ld.shadow_soft_size = 0.06
     gl = bpy.data.objects.new("POV_Glow", ld); sc.collection.objects.link(gl)
     gl.parent = ph; gl.location = (0.0, 0.036, -0.030)    # screen light onto her thumb (reference)
