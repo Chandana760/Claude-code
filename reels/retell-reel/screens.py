@@ -148,8 +148,14 @@ def monitor_calendar(offer=False):
             if lab: ev(col, row, lab, blue, bink)
     if offer:                                   # the slot the agent is offering: open, outlined green
         ex = gx + tw + 2 * cw + 6; ey = gy + 70 + rh
-        d.rounded_rectangle((ex, ey, ex + cw - 14, ey + rh - 12), 8, fill=(205, 240, 218), outline=(24, 150, 80), width=7)
-        d.text((ex + 18, ey + (rh - 12) // 2), "10:00 open?", font=F("ExtraBold", 44), fill=(10, 100, 50), anchor="lm")
+        x1, y1 = ex + cw - 14, ey + rh - 12          # an EMPTY free slot (user): white cell, dashed outline, small "Open"
+        d.rectangle((ex, ey, x1, y1), fill=(255, 255, 255))
+        dash, gap, c, w = 22, 12, (120, 170, 135), 5
+        for x in range(ex, x1, dash + gap):
+            d.line((x, ey, min(x + dash, x1), ey), fill=c, width=w); d.line((x, y1, min(x + dash, x1), y1), fill=c, width=w)
+        for y in range(ey, y1, dash + gap):
+            d.line((ex, y, ex, min(y + dash, y1)), fill=c, width=w); d.line((x1, y, x1, min(y + dash, y1)), fill=c, width=w)
+        d.text((ex + 18, ey + (rh - 12) // 2), "Open", font=F("SemiBold", 40), fill=(70, 140, 95), anchor="lm")
     else:
         ev(2, 1, "New booking \u2713", (34, 160, 90), "white", True)
     return _fit(im)
