@@ -168,7 +168,7 @@ def build(bpy):
                                            _mat(bpy, "M_SCU_BookBlue", (0.035, 0.11, 0.30), 0.6),
                                            _mat(bpy, "M_SCU_BookYellow", (0.85, 0.60, 0.04), 0.6)]))
     # ---- lamp: low-poly cone shade, opening toward the camera and down-right, bulb glowing; pole behind the monitor
-    head = Vector((-0.250, 0.16, 0.680))
+    head = Vector((-0.345, 0.16, 0.680))   # further left: centred captions clear it (user: same caption alignment)
     aim = Vector((0.95, -0.60, -0.80)).normalized()
     bm = bmesh.new()
     o = bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.038, radius2=0.098, depth=0.115)

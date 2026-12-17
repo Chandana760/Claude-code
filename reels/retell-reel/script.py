@@ -64,8 +64,8 @@ DESK_HIDE = ["Window_Frame", "DeskLamp"]   # no lamp; deep box frame replaced by
 # Phone in her right hand (screen-left) until the cut to line 14 (reference: she puts it away)
 PHONE_TARGET = (0.16, -0.50, 1.09)     # fist at her chest, right of centre (reference close-up)
 PHONE_REACH = 0.82                      # forearm foreshortened so the hand comes in close to her chest
-PHONE_OFFSET = (0.020, -0.005, 0.070)   # fist under the phone's bottom edge, holding it like a reader (user refs)
-PHONE_ROT = (45, 0, -4)                 # tipped well back so the screen faces her eyes ("like the phone is looking at her")
+PHONE_OFFSET = (0.025, -0.020, 0.060)   # LOCKED (user: "perfect"): fist under the phone's bottom edge
+PHONE_ROT = (38, 0, 6)                  # LOCKED (user: "perfect"): tipped back so the screen faces her
 PHONE_HAND_SCALE = 0.85                 # her own fist under the phone's lower-left corner (reference)
 PHONE_PLAIN = True                   # clean flat back: no camera bump      # phone centred above her fist, hand tucked low behind it (reference)
 PHONE_COLOR = (0.045, 0.036, 0.040)   # warm brown case like hers (reference), not black

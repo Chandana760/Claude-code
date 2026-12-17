@@ -24,10 +24,14 @@ SLEEVE = ((-0.030, 0.000, -0.185), (-0.050, 0.260, -0.300), 0.072)        # slee
 SLEEVE_L = ((0.110, 0.010, -0.185), (0.090, 0.260, -0.300), 0.072)
 # reference: her thumb rests on the lower screen and runs back toward the lens; both sleeves are big soft masses
 # filling the bottom of the frame in the foreground
-HANDS = [((-0.030, 0.040, -0.090), (0.000, 0.000, 0.030), 0.030, 0),   # her right fist (skin) holding the phone's lower right, lit by the screen (like her close-up hands)
-         ((-0.070, 0.075, -0.115), (-0.045, 0.055, -0.010), 0.040, 1),   # its lilac sleeve lying on the desk toward the lower right
-         ((0.105, 0.055, -0.098), (0.000, 0.000, 0.028), 0.028, 0),    # her other fist resting on the desk at the lower left
-         ((0.140, 0.090, -0.118), (0.040, 0.055, -0.010), 0.040, 1)]     # its lilac sleeve
+HANDS = [   # ONE right hand holding the phone (user: "like one hand holding", not a cut-off ball): fist round the phone's
+            # right edge, short thumb on the screen, forearm (skin wrist -> lilac sleeve) running down-right toward the lens
+         ((-0.066, 0.010, -0.050), (0.004, 0.000, 0.030), 0.028, 0),    # fist round the right edge
+         ((-0.046, 0.017, -0.040), (0.009, 0.000, 0.009), 0.0095, 0),   # short thumb on the screen
+         ((-0.086, 0.040, -0.072), (-0.016, 0.030, -0.018), 0.022, 0),  # wrist
+         ((-0.118, 0.110, -0.104), (-0.032, 0.065, -0.030), 0.042, 1),  # lilac sleeve, out of frame toward her
+         ((0.105, 0.055, -0.098), (0.000, 0.000, 0.028), 0.028, 0),     # her other fist resting on the desk at the lower left
+         ((0.140, 0.090, -0.118), (0.040, 0.055, -0.010), 0.040, 1)]    # its lilac sleeve
 STICKY = (0.60, -0.40)                 # orange sticky note on the desk, right of the phone (reference)
 GLOW_W = 6.0                          # the screen lights her paws (reference)
 KEY_W = 30.0                          # warm orange key from the lower left, lights her hands (reference)
