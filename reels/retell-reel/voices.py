@@ -26,7 +26,7 @@ SAY = {   # what each voice is asked to say (v3 delivery tags are not spoken); u
     13: "[quietly] Yes.",
     14: "[friendly, natural, reassuring] You're booked for Saturday at ten.",   # v38: statement, no rising end
     15: "[amazed] ...That took three minutes. What is this?",
-    16: "[confident, friendly] Ree-tell AI.",   # v39: natural and easy, said ree-TELL, not "retail"
+    16: "[casually, quick] Retell AI.",   # v40: one quick natural phrase (user: too stretched)   # v39: natural and easy, said ree-TELL, not "retail"
     17: "And the first one took...",
     18: "[flatly] Let's not talk about the first one.",
 }

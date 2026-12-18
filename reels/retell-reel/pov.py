@@ -25,10 +25,12 @@ SLEEVE_L = ((0.110, 0.010, -0.185), (0.090, 0.260, -0.300), 0.072)
 # reference: her thumb rests on the lower screen and runs back toward the lens; both sleeves are big soft masses
 # filling the bottom of the frame in the foreground
 HANDS = [((-0.030, 0.040, -0.090), (0.000, 0.000, 0.030), 0.030, 0),   # her right fist (skin) holding the phone's lower right (user-approved)
-         ((0.105, 0.055, -0.098), (0.000, 0.000, 0.028), 0.028, 0),    # her other fist resting on the desk at the lower left
-         ((0.140, 0.090, -0.118), (0.040, 0.055, -0.010), 0.040, 1)]     # its lilac sleeve
+         ((0.046, 0.060, -0.098), (0.000, 0.000, 0.030), 0.030, 0)]    # her other hand resting ON the desk at the lower left,
+                                                                          # its bottom on the desk top (measured), in frame through the zoom (reference)
+                                                                          # (user: "add another hand, just rest it on the table")
 ARM_TUBE = ((-0.040, 0.050, -0.098), (-0.080, 0.150, -0.045), 0.029)   # user: the sleeve was a lump -- now a forearm in a
 # lilac sleeve running from her fist out of frame, like her arms in the wide shot (start, direction, radius)
+ARM_TUBE_L = ((0.054, 0.070, -0.106), (0.075, 0.150, -0.052), 0.029)   # the other forearm, mirrored, lying on the desk
 STICKY = (0.60, -0.40)                 # orange sticky note on the desk, right of the phone (reference)
 GLOW_W = 6.0                          # the screen lights her paws (reference)
 KEY_W = 30.0                          # warm orange key from the lower left, lights her hands (reference)
@@ -157,6 +159,7 @@ def build(bpy, cam_name="Cam_PhoneOTS"):
     for c, d, r, mi in HANDS:                       # (centre, half-axis vector, cross radius, 0 skin / 1 sleeve)
         _blob(bm, c, d, r, mi)
     _sleeve(bm, *ARM_TUBE, 1)
+    _sleeve(bm, *ARM_TUBE_L, 1)
     bm.to_mesh(hm); bm.free()
     for p in hm.polygons:
         p.use_smooth = False

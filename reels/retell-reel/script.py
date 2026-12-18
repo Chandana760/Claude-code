@@ -115,8 +115,8 @@ SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot
 # Push-ins on EVERY shot like the reference (it zooms slowly into each shot; the call pushes in hard on the phone).
 # (line, cam, lens from, lens to). The last shot pulls back (CAM_PATH).
 _W, _H, _C, _S = (51, 56), (46, 50), (44, 50), (24, 27)
-CAM_MOVES = [(0, "wide", *_W), (1, "claude", *_C), (2, "phone", 32, 48), (3, "maya", *_H), (4, "claude", *_C),
-             (5, "maya", *_H), (6, "claude", *_C), (7, "screen", *_S), (8, "call", 33, 52), (9, "maya", *_H),
+CAM_MOVES = [(0, "wide", *_W), (1, "claude", *_C), (2, "phone", 34, 60), (3, "maya", *_H), (4, "claude", *_C),
+             (5, "maya", *_H), (6, "claude", *_C), (7, "screen", *_S), (8, "call", 41, 72), (9, "maya", *_H),
              (10, "maya", *_H), (11, "maya", *_H), (12, "slot", *_S), (13, "yes", 37, 44), (14, "screen2", *_S),
              (15, "maya", *_H), (16, "claude", *_C), (17, "claude", *_C)]
 CAM_PATH = {18: (60, (0.50, -3.40, 1.40), (0.72, 0.30, 1.05), 47)}              # end: pulls back to a wider frame (reference)
@@ -176,6 +176,23 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
         cam.rotation_euler = (base.to_quaternion() @ Quaternion((0, 0, 1), math.radians(deg))).to_euler()
         cam.keyframe_insert("rotation_euler", frame=f1)
         cam.rotation_euler = base
+    # reference zoom curves (measured frame by frame): Recents phone 42% -> 78% of the frame width, steady (~1.8x);
+    # the call phone 54% -> 89%, starting slow and speeding up (~1.65x), so its push and turn ease in
+    for cn in ("Cam_CallOTS",):
+        o = bpy.data.objects[cn]
+        for ad in (o.animation_data, o.data.animation_data):
+            acts = [ad.action] if ad and ad.action else []
+            for act in acts:
+                fcs = list(getattr(act, "fcurves", []) or [])
+                for layer in getattr(act, "layers", []):
+                    for strip in layer.strips:
+                        for cb in getattr(strip, "channelbags", []):
+                            fcs += list(cb.fcurves)
+                for fc in fcs:
+                    if fc.data_path in ("lens", "rotation_euler"):
+                        for kp in fc.keyframe_points:
+                            if kp.interpolation != "CONSTANT":
+                                kp.interpolation = "QUAD"; kp.easing = "EASE_IN"
     import screenset                                 # monitor close-ups: clean straight-on set measured from the reference
     screenset.build(bpy)
     sc = bpy.context.scene                           # her close-up: focus between her face and the phone so the
