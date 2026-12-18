@@ -48,7 +48,7 @@ DESK_LAYOUT = {
   "Mascot_Root": ((0.610, -0.430), None, None),               # Claude front-right, on his seat (REF wide)
 }
 SCREEN = [(0, 0.0, "code")]            # code lines on the monitor (reference)
-SCREEN_GLOW = 1.6
+SCREEN_GLOW = 6.0                      # bright code screen like the reference
 MONITOR_LIGHT = (10.0, (0.55, 0.65, 1.0), (0.45, 0.45, 1.20))
 MUG_HANDLE_FIX = True
 MONITOR_SCREEN_DROP = 0.08
@@ -63,7 +63,7 @@ LIGHT_SIZE = {"Key_DeskWarm": 2.2, "Key_MayaWarm": 1.6}
 MASCOT_ROT_Z = -9
 MASCOT_SHOT_ROT = {"claude": 0}
 MASCOT_SHOT_POS = {"claude": (0.76, -0.43)}   # close-up: Claude cheated right so she sits soft at the left edge (REF)       # close-up: Claude square to the camera (reference)
-PROP_COLORS = {"M_NoteOrange": (1.0, 0.80, 0.12), "M_Paper": (1.0, 0.36, 0.08),   # yellow + orange sticky notes (reference)
+PROP_COLORS = {"M_NoteOrange": (1.0, 0.36, 0.08), "M_Paper": (1.0, 0.80, 0.12),   # yellow note under the mug + orange sticky notes (reference)
               
                "M_Keycaps": (0.028, 0.028, 0.045), "M_KeycapsAccent": (0.05, 0.05, 0.08),
                "M_WarmWood": (0.16, 0.115, 0.105), "M_WarmWoodDark": (0.075, 0.055, 0.05), "M_DeskFront": (0.045, 0.032, 0.028),
@@ -80,29 +80,43 @@ DESK_EXTEND_RIGHT = 0.40
 TYPING = ((-0.17, -0.58, 1.06), (-0.05, -0.58, 1.06))   # both hands together in front of her chest, a little to her right: they hold the mug (REF)
 HANDS_DOWN = ((-0.07, -0.56, 0.875), (0.09, -0.56, 0.875))   # from line 12: both hands rest on the desk in front of her (REF 18, 23)
 ELBOWS = ((-0.27, -0.22, 0.87), (0.27, -0.21, 0.83))         # animate.py add_arm_poses: E, L0 (root space)
-HEAD_LINE_ROT = {i: (0.0, -0.06, 0.10) for i in range(23)}   # face front, a touch toward Claude (reference)
-PUPIL_LINE = {i: (0.05, -0.02) for i in range(23)}
+HEAD_LINE_ROT = {i: (0.0, -0.06, -0.22) for i in range(23)}   # REF: face turned a little to screen-left in every shot
+PUPIL_LINE = {i: (-0.03, -0.01) for i in range(23)}   # eyes with the face, a touch to screen-left
 DESK_PROPS = {
   "DeskFront": ("panel", (0.075, -0.665, 0.34, 2.35, 0.68), 0),
   "GlassBars": ("glasswall", (0.0, 1.30, 0.0, (-1.05, -0.20, 0.85, 1.70), (1.95,), (-1.1, 1.1), (0.95, 2.75), 0.95), 0),
   "CityBokeh": ("bokeh", (0.0, 2.6, 0.0, 14, (-1.4, 2.0), (0.9, 2.5), [(1.0, 0.85, 0.55), (1.0, 0.42, 0.30)], 2.5), 0),
 }
 SHOT_HIDE = {"Monitor": ["maya2"]}
+POST_HIDE = {"Ball_Orange": ["claude"], "Note_Orange2": ["claude"], "Stack_Teal": ["claude"], "Stack_Yellow": ["claude"], "Stack_Red": ["claude"]}   # POST_BUILD props kept out of Claude's close-up
 CAMS = {
   "Cam_Wide":   ((0.45, -1.966, 1.58), (0.182, 0.30, 0.953), 31.5, 2.8),
   "Cam_Human":  ((0.462, -0.87, 1.398), (0.462, 0.30, 1.398), 40, 2.2),
   "Cam_Mascot": ((0.76, -2.90, 1.08), (0.76, -0.43, 1.00), 130, 2.8),   # REF: long lens from far back -- her body soft at the left, her face above the frame   # from the right: she is soft at the left edge (REF)
 }
 EXTRA_CAMS = {
-  "Cam_Human2": ((0.462, -0.87, 1.37), (0.462, 0.30, 1.32), 38, 2.2, 1.12),   # REF her close-up: glasses ~60% of the width, centred
+  "Cam_Human2": ((0.405, -0.87, 1.37), (0.405, 0.30, 1.32), 38, 2.2, 1.12),   # REF her close-up: glasses ~60% of the width, centred
   "Cam_Wide2":  ((0.45, -1.966, 1.58), (0.182, 0.30, 0.953), 31.5, 2.8, 2.35),
 }
 EXPOSURE = -0.30
 SKY_STOPS = [(0.0, (1.0, 0.35, 0.10)), (0.42, (0.95, 0.16, 0.38)), (0.70, (0.48, 0.08, 0.45)), (1.0, (0.16, 0.05, 0.32))]   # orange horizon -> magenta -> purple (REF)
 CAM_PATH = {23: (72, (0.45, -3.29, 2.17), (0.18, 0.30, 0.90), 39.5)}   # end wide pulls back (reference)
 MUG_HELD_UNTIL = 12                   # mug in her hands through line 11 (REF 0-10), back on the desk from line 12
-SEAT = {"book": ((0.24, 0.19, 0.030), (0.02, 0.12, 0.12)),    # dark teal book
-        "box":  ((0.22, 0.17, 0.034), (0.62, 0.10, 0.05))}    # coral-red box Claude sits on
+SEAT = {"book": ((0.24, 0.19, 0.020), (0.02, 0.12, 0.12)),    # dark teal book
+        "box":  ((0.22, 0.17, 0.024), (0.62, 0.10, 0.05))}
+MUG_HELD_SCALE = 0.80                  # the mug in her hands a little smaller (user)
+EXTRA = {   # (kind, location, size, colour, rot_z): desk dressing from the reference wide
+  "Note_Orange2": ("box", (0.70, -0.60, 0.732), (0.15, 0.09, 0.004), (1.0, 0.40, 0.08), 3),
+  "Phone_Flat":   ("box", (0.02, -0.50, 0.735), (0.13, 0.065, 0.009), (0.015, 0.015, 0.02), -6),
+  "Stack_Teal":   ("box", (1.04, -0.32, 0.745), (0.22, 0.16, 0.03), (0.02, 0.14, 0.14), -8),
+  "Stack_Yellow": ("box", (1.05, -0.32, 0.773), (0.20, 0.15, 0.026), (0.95, 0.72, 0.10), -5),
+  "Stack_Red":    ("box", (1.04, -0.33, 0.799), (0.19, 0.14, 0.026), (0.80, 0.18, 0.08), -9),
+  "Ball_Orange":  ("ball", (0.87, -0.56, 0.81), (0.08,), (0.95, 0.30, 0.06), 0),
+  "Shelf_L1":     ("box", (-0.60, 0.60, 1.45), (0.04, 0.30, 1.40), (0.45, 0.17, 0.06), 0),
+  "Shelf_L2":     ("box", (-0.85, 0.60, 1.45), (0.04, 0.30, 1.40), (0.45, 0.17, 0.06), 0),
+  "Shelf_Board":  ("box", (-0.72, 0.60, 1.40), (0.28, 0.30, 0.03), (0.45, 0.17, 0.06), 0),
+  "Plant_Ball":   ("ball", (-0.70, 0.58, 1.50), (0.09,), (0.55, 0.62, 0.06), 0),
+}    # coral-red box Claude sits on
 
 
 def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
@@ -150,9 +164,12 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
         held = mug.matrix_world.translation.copy()
         held = Vector((mid.x, mid.y - 0.01, mid.z - 0.05))
         f_put = int(round((LINES[MUG_HELD_UNTIL]["t"] - CUT_LEAD) * FPS)) + 1
+        sc0 = mug.scale.copy()
         mug.location = held; mug.keyframe_insert("location", frame=1)
-        mug.keyframe_insert("location", frame=f_put - 1)
+        mug.scale = sc0 * MUG_HELD_SCALE; mug.keyframe_insert("scale", frame=1)
+        mug.keyframe_insert("location", frame=f_put - 1); mug.keyframe_insert("scale", frame=f_put - 1)
         mug.location = desk_loc; mug.keyframe_insert("location", frame=f_put)
+        mug.scale = sc0; mug.keyframe_insert("scale", frame=f_put)
         for fc in (mug.animation_data.action.fcurves if hasattr(mug.animation_data.action, "fcurves") else []):
             for kp in fc.keyframe_points:
                 kp.interpolation = "CONSTANT"
@@ -191,3 +208,43 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
                     kb.data[i].co = e + q @ (cos[i] - e)
             kb.value = 0.0; kb.keyframe_insert("value", frame=f_put - 1)
             kb.value = 1.0; kb.keyframe_insert("value", frame=f_put)
+
+    # desk dressing from the reference wide (notes, phone, book stack + ball at the right, shelf + plant at the left)
+    import math, bmesh
+    for name, (kind, loc, size, col, rz) in EXTRA.items():
+        if kind == "box":
+            bpy.ops.mesh.primitive_cube_add(size=1.0, location=loc)
+            ob = bpy.context.active_object; ob.scale = size
+            bv = ob.modifiers.new("bv", "BEVEL"); bv.width = 0.003; bv.segments = 2
+        else:
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=size[0], location=loc)
+            ob = bpy.context.active_object
+            for p in ob.data.polygons: p.use_smooth = False
+        ob.name = name; ob.rotation_euler.z = math.radians(rz)
+        m = bpy.data.materials.new("M_" + name); m.use_nodes = True
+        b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (*col, 1); b.inputs["Roughness"].default_value = 0.7
+        ob.data.materials.append(m)
+    # note under the mug: a small yellow sticky square (reference), not a big sheet
+    pp = bpy.data.objects.get("Desk_Paper")
+    if pp:
+        pp.scale.x *= 0.42; pp.scale.y *= 0.80
+    # monitor stand: base plate centred under the neck (reference)
+    st = bpy.data.objects.get("Monitor_Stand")
+    if st:
+        me = st.data; zs = [v.co.z for v in me.vertices]; z0 = min(zs); z1 = max(zs)
+        base = [v for v in me.vertices if v.co.z < z0 + 0.25 * (z1 - z0) * 0.2 + 0.004]
+        neck = [v for v in me.vertices if v.co.z > z0 + 0.5 * (z1 - z0)]
+        if base and neck:
+            bc = sum((v.co for v in base), Vector()) / len(base); nc = sum((v.co for v in neck), Vector()) / len(neck)
+            d = Vector((nc.x - bc.x, nc.y - bc.y, 0))
+            for v in base: v.co += d
+    # POST_BUILD props hidden in some shots (timeline markers name the shot)
+    marks = sorted((m.frame, m.name.split("_", 1)[1]) for m in sc.timeline_markers)
+    for name, shots in POST_HIDE.items():
+        ob = bpy.data.objects.get(name)
+        if not ob: continue
+        for k, (f0, shot) in enumerate(marks):
+            ob.hide_render = shot in shots
+            ob.keyframe_insert("hide_render", frame=f0)
+        for fc in (ob.animation_data.action.fcurves if hasattr(ob.animation_data.action, "fcurves") else []):
+            for kp in fc.keyframe_points: kp.interpolation = "CONSTANT"
