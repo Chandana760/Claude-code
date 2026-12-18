@@ -26,7 +26,7 @@ SAY = {   # what each voice is asked to say (v3 delivery tags are not spoken); u
     13: "[quietly] Yes.",
     14: "[friendly, natural, reassuring] You're booked for Saturday at ten.",   # v38: statement, no rising end
     15: "[amazed] ...That took three minutes. What is this?",
-    16: "[casually, quick] Retell AI.",   # v40: one quick natural phrase (user: too stretched)   # v39: natural and easy, said ree-TELL, not "retail"
+    16: "[confident, upbeat, brisk] Ree-tell AI lets AI voice agents listen, think, and speak on every call.",   # v41: user line, no dragging; Ree-tell so it is not heard as retail
     17: "And the first one took...",
     18: "[flatly] Let's not talk about the first one.",
 }
@@ -34,6 +34,7 @@ SAY = {   # what each voice is asked to say (v3 delivery tags are not spoken); u
 # for two rings; "and it's still not right" runs on from the line before; short replies hold their shot >= MIN_SHOT
 START, PAUSE, TAIL, MIN_SHOT = 0.45, 0.45, 1.6, 1.25
 PAUSE_BEFORE = {3: 0.22, 8: 2.25, 16: 0.35, 17: 0.30}
+TEMPO = {16: 1.15}   # v41: the long Retell line at a brisk talking pace (user: "dont drag the sentences"), pitch unchanged
 MAXGAP = {7: 0.55, 8: 0.5, 10: 0.5, 12: 0.5, 14: 0.5}   # keep the beat after "Done." (user: "give it a call too fast")
 os.makedirs('vo', exist_ok=True)
 L = [dict(who=w, text=t, shot=sh, act=ac) for w, t, sh, ac, _ in SCRIPT]
@@ -111,7 +112,7 @@ for i, l in enumerate(L):
     p = tts(i, l['who'], SAY[i])
     heard = stt(p)
     ok = words(heard) == words(l['text']) or (i == 16 and words(heard) in (['retell', 'ai'], ['re', 'tell', 'ai']))
-    a = load(p, phone=l['who'] == 'A', maxgap=MAXGAP.get(i, 0.30))
+    a = load(p, tempo=TEMPO.get(i, 1.0), phone=l['who'] == 'A', maxgap=MAXGAP.get(i, 0.30))
     a = a / (np.sqrt(np.mean(a[np.abs(a) > 0.01] ** 2)) + 1e-9) * 0.10     # level every line the same
     if l['who'] == 'A': a *= 0.9
     takes.append(a)

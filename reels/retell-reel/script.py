@@ -20,7 +20,7 @@ SCRIPT = [   # (who, text, shot, act, unused): the user's script (Dec 17); timin
   ('M', 'Yes.', 'yes', 'flat', 0),                                             # NEW shot: her view of the call, she answers
   ('A', "You're booked for Saturday at ten.", 'screen2', 'flat', 0),
   ('M', 'That took three minutes. What is this?', 'maya', 'surprised', 0),
-  ('C', 'Retell AI.', 'claude', 'bounce', 0),
+  ('C', 'Retell AI lets AI voice agents listen, think, and speak on every call.', 'claude', 'bounce', 0),
   ('C', 'And the first one took…', 'claude', 'bounce', 0),
   ('M', "Let's not talk about the first one.", 'end', 'flat', 0),
 ]
