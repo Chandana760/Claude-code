@@ -114,10 +114,10 @@ CAMS = {
 SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
 # Push-ins on EVERY shot like the reference (it zooms slowly into each shot; the call pushes in hard on the phone).
 # (line, cam, lens from, lens to). The last shot pulls back (CAM_PATH).
-_W, _H, _C, _S = (51, 56), (46, 50), (44, 50), (24, 27)
-CAM_MOVES = [(0, "wide", *_W), (1, "claude", *_C), (2, "phone", 34, 60), (3, "maya", *_H), (4, "claude", *_C),
-             (5, "maya", *_H), (6, "claude", *_C), (7, "screen", *_S), (8, "call", 41, 72), (9, "maya", *_H),
-             (10, "maya", *_H), (11, "maya", *_H), (12, "slot", *_S), (13, "yes", 37, 44), (14, "screen2", *_S),
+_W, _H, _C, _S = (51, 56), (50, 55), (44, 50), (24, 27)
+CAM_MOVES = [(0, "wide", *_W), (1, "claude", *_C), (2, "phone", 26, 50), (3, "maya", *_H), (4, "claude", *_C),
+             (5, "maya", *_H), (6, "claude", *_C), (7, "screen", *_S), (8, "call", 34, 58), (9, "maya", *_H),
+             (10, "maya", *_H), (11, "maya", *_H), (12, "slot", *_S), (13, "yes", 30, 35), (14, "screen2", *_S),
              (15, "maya", *_H), (16, "claude", *_C), (17, "claude", *_C)]
 CUT_EARLY = {8: 2.0}   # reference: cut to her phone right after "Done. Give it a call." -- it rings on screen before the agent answers
 CAM_PATH = {18: (60, (0.50, -3.40, 1.40), (0.72, 0.30, 1.05), 47)}              # end: pulls back to a wider frame (reference)
@@ -130,7 +130,7 @@ _HEAD = ["Human_Head", "Human_HeadMesh", "Human_Hair", "Human_Glasses", "Human_L
          "Human_Pupils", "Human_EyeWhites", "Human_Mouth", "Human_Blush", "Human_Neck"]
 SHOT_HIDE = {"Mug": ["claude", "phone", "call", "yes"], "Monitor": ["maya"], "Mascot_Root": ["phone", "call", "yes"], **{n: ["phone", "call", "yes"] for n in _HEAD}}
 EXPOSURE = -0.40
-POV_CAM_ROLL = {"Cam_PhoneOTS": 5.0, "Cam_CallOTS": -8.0, "Cam_YesOTS": -4.0}   # roll (deg) across each her-view shot
+POV_CAM_ROLL = {}   # no camera roll: straight, level framing like the reference
 
 
 def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
