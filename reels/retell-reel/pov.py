@@ -28,9 +28,9 @@ HANDS = [((-0.030, 0.040, -0.090), (0.000, 0.000, 0.030), 0.030, 0),   # her rig
          ((0.046, 0.060, -0.098), (0.000, 0.000, 0.030), 0.030, 0)]    # her other hand resting ON the desk at the lower left,
                                                                           # its bottom on the desk top (measured), in frame through the zoom (reference)
                                                                           # (user: "add another hand, just rest it on the table")
-ARM_TUBE = ((-0.040, 0.050, -0.098), (-0.080, 0.150, -0.045), 0.029)   # user: the sleeve was a lump -- now a forearm in a
+ARM_TUBE = ((-0.040, 0.050, -0.098), (-0.088, 0.330, -0.099), 0.029)   # user: the sleeve was a lump -- now a forearm in a
 # lilac sleeve running from her fist out of frame, like her arms in the wide shot (start, direction, radius)
-ARM_TUBE_L = ((0.054, 0.070, -0.106), (0.075, 0.150, -0.052), 0.029)   # the other forearm, mirrored, lying on the desk
+ARM_TUBE_L = ((0.054, 0.070, -0.106), (0.083, 0.330, -0.114), 0.029)   # the other forearm, mirrored, lying on the desk
 STICKY = (0.60, -0.40)                 # orange sticky note on the desk, right of the phone (reference)
 GLOW_W = 6.0                          # the screen lights her paws (reference)
 KEY_W = 30.0                          # warm orange key from the lower left, lights her hands (reference)
