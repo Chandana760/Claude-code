@@ -108,7 +108,7 @@ MUG_HELD_UNTIL = 12                   # mug in her hands through line 11 (REF 0-
 SEAT = {"book": ((0.34, 0.24, 0.020), (0.02, 0.12, 0.12)),    # dark teal book
         "box":  ((0.31, 0.21, 0.024), (0.62, 0.10, 0.05))}
 SEAT_FWD = -0.04                       # seat sits a little forward: Claude's feet stand in its middle (REF)
-MUG_HELD_SCALE = 0.46                  # small mug wrapped in both hands (reference; user x3)
+MUG_HELD_SCALE = 0.54                  # held mug a touch bigger, still wrapped by both hands (user)
 EXTRA = {   # (kind, location, size, colour, rot_z): desk dressing from the reference wide
   "Note_Orange2": ("box", (0.70, -0.60, 0.732), (0.15, 0.09, 0.004), (1.0, 0.40, 0.08), 3),
   "Phone_Flat":   ("box", (0.02, -0.50, 0.735), (0.13, 0.065, 0.009), (0.015, 0.015, 0.02), -6),
