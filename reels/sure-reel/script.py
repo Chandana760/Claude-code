@@ -102,7 +102,7 @@ CAMS = {
   "Cam_Mascot": ((0.76, -2.90, 0.95), (0.76, -0.43, 0.95), 130, 2.8),   # REF: long lens from far back -- her body soft at the left, her face above the frame   # from the right: she is soft at the left edge (REF)
 }
 EXTRA_CAMS = {
-  "Cam_Human2": ((0.39, -0.87, 1.36), (0.39, 0.30, 1.30), 45, 2.2, 1.12),   # tighter: her face as large as the reference (eyes read bigger)   # REF her close-up: glasses ~60% of the width, centred
+  "Cam_Human2": ((0.45, -0.87, 1.36), (0.45, 0.30, 1.30), 38, 2.2, 1.12),   # REF her close-up: head centred, all her hair in frame
   "Cam_Wide2":  ((0.45, -1.966, 1.58), (0.182, 0.30, 0.953), 31.5, 2.8, 2.35),
 }
 EXPOSURE = -0.30
