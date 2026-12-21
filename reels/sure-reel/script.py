@@ -9,7 +9,7 @@ SCRIPT = [   # (who, text with ElevenLabs v3 tags, shot, act, unused)  -- refere
   ('M', "[calm, a little suspicious] Claude, are you sure?", 'maya2', 'flat', 0),                                   # 0  REF 0
   ('C', "[eager, agreeable] You're absolutely right. The CTR is one point four percent.", 'claude', 'bounce', 0),   # 1  REF 1
   ('M', "[flat, deadpan] You said one point two percent.", 'maya2', 'flat', 0),                                     # 2  REF 2
-  ('C', "[matter-of-fact] It was one point two percent, then you asked.", 'claude', 'bounce', 0),                    # 3  REF 3
+  ('C', "[matter-of-fact] It was one point two percent... then you asked.", 'claude', 'bounce', 0),                    # 3  REF 3
   ('M', "[patient, flat] I asked if you were sure.", 'maya2', 'flat', 0),                                            # 4  REF 4
   ('C', "[calm, honest] I heard you're wrong.", 'claude', 'bounce', 0),                                              # 5  REF 5
   ('M', "[tired, flat] So which CTR is it?", 'wide', 'flat', 0),                                                    # 6  REF 6 (wide)
@@ -95,16 +95,17 @@ CAMS = {
   "Cam_Mascot": ((0.76, -2.90, 1.08), (0.76, -0.43, 1.00), 130, 2.8),   # REF: long lens from far back -- her body soft at the left, her face above the frame   # from the right: she is soft at the left edge (REF)
 }
 EXTRA_CAMS = {
-  "Cam_Human2": ((0.405, -0.87, 1.37), (0.405, 0.30, 1.32), 38, 2.2, 1.12),   # REF her close-up: glasses ~60% of the width, centred
+  "Cam_Human2": ((0.39, -0.87, 1.36), (0.39, 0.30, 1.30), 45, 2.2, 1.12),   # tighter: her face as large as the reference (eyes read bigger)   # REF her close-up: glasses ~60% of the width, centred
   "Cam_Wide2":  ((0.45, -1.966, 1.58), (0.182, 0.30, 0.953), 31.5, 2.8, 2.35),
 }
 EXPOSURE = -0.30
 SKY_STOPS = [(0.0, (1.0, 0.35, 0.10)), (0.42, (0.95, 0.16, 0.38)), (0.70, (0.48, 0.08, 0.45)), (1.0, (0.16, 0.05, 0.32))]   # orange horizon -> magenta -> purple (REF)
 CAM_PATH = {23: (72, (0.45, -3.29, 2.17), (0.18, 0.30, 0.90), 39.5)}   # end wide pulls back (reference)
 MUG_HELD_UNTIL = 12                   # mug in her hands through line 11 (REF 0-10), back on the desk from line 12
-SEAT = {"book": ((0.24, 0.19, 0.020), (0.02, 0.12, 0.12)),    # dark teal book
-        "box":  ((0.22, 0.17, 0.024), (0.62, 0.10, 0.05))}
-MUG_HELD_SCALE = 0.80                  # the mug in her hands a little smaller (user)
+SEAT = {"book": ((0.34, 0.24, 0.020), (0.02, 0.12, 0.12)),    # dark teal book
+        "box":  ((0.31, 0.21, 0.024), (0.62, 0.10, 0.05))}
+SEAT_FWD = 0.035                       # seat sits a little forward: Claude's feet stand in its middle (REF)
+MUG_HELD_SCALE = 0.62                  # the mug in her hands smaller (user, twice)
 EXTRA = {   # (kind, location, size, colour, rot_z): desk dressing from the reference wide
   "Note_Orange2": ("box", (0.70, -0.60, 0.732), (0.15, 0.09, 0.004), (1.0, 0.40, 0.08), 3),
   "Phone_Flat":   ("box", (0.02, -0.50, 0.735), (0.13, 0.065, 0.009), (0.015, 0.015, 0.02), -6),
@@ -130,7 +131,7 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
     lift = sum(SEAT[k][0][2] for k in ("book", "box"))
     for k, key in enumerate(("book", "box")):
         (w, d, h), col = SEAT[key]
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(base.x, base.y, z - lift + h / 2))
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(base.x, base.y - SEAT_FWD, z - lift + h / 2))
         ob = bpy.context.active_object; ob.name = "Seat_" + key
         ob.scale = (w, d, h)
         bv = ob.modifiers.new("bv", "BEVEL"); bv.width = 0.004; bv.segments = 2
