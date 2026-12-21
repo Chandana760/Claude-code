@@ -85,8 +85,10 @@ TYPING = ((-0.062, -0.534, 1.03), (0.038, -0.534, 1.03))   # both hands level, o
 TYPING_REACH_ARMS = (0.65, 1.0)        # her right forearm is longer: foreshortened (toward camera) so both hands meet on the mug
 HANDS_DOWN = ((-0.07, -0.56, 0.875), (0.09, -0.56, 0.875))   # from line 12: both hands rest on the desk in front of her (REF 18, 23)
 ELBOWS = ((-0.27, -0.22, 0.87), (0.27, -0.21, 0.83))         # animate.py add_arm_poses: E, L0 (root space)
-HEAD_LINE_ROT = {i: (0.0, -0.06, 0.50) for i in range(23)}   # user: face turned toward Claude (screen right) in every shot
-PUPIL_LINE = {i: (0.10, -0.03) for i in range(23)}   # eyes toward Claude (screen right, a touch down)
+HEAD_LINE_ROT = {i: (0.0, -0.06, 0.12) for i in range(23)}   # user: close-ups turned right toward Claude, as much as the old left turn
+HEAD_SHOT_ROT = {"wide": (0.0, 0.0, 0.38), "wide2": (0.0, 0.0, 0.38)}   # wide shots: face turned further, toward Claude on the desk
+PUPIL_LINE = {i: (0.06, -0.02) for i in range(23)}   # eyes toward Claude (screen right)
+PUPIL_SHOT = {"wide": (0.08, -0.14), "wide2": (0.08, -0.14)}   # wide shots: eyes down-right onto Claude
 DESK_PROPS = {
   "DeskFront": ("panel", (0.075, -0.665, 0.34, 2.35, 0.68), 0),
   "GlassBars": ("glasswall", (0.0, 1.30, 0.0, (-1.05, -0.20, 0.85, 1.70), (1.95,), (-1.1, 1.1), (0.95, 2.75), 0.95), 0),

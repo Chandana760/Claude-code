@@ -1233,6 +1233,8 @@ def animate():
         hl = [p + (c - p) * a for p, c in zip(_look(head_line, li - 1, 3), _look(head_line, li, 3))]
         ht = tuple(x + y for x, y in zip(ht, hl))
         pg = [p + (c - p) * a for p, c in zip(_look(pupil_line, li - 1, 2), _look(pupil_line, li, 2))]
+        _psh = (getattr(mod, "PUPIL_SHOT", {}) if os.path.exists(sp) else {}).get(SHOT_AT.get(f), (0.0, 0.0))   # per-shot gaze offset
+        pg = [pg[0] + _psh[0], pg[1] + _psh[1]]
         gaze = Matrix.Rotation(pg[0], 3, "Z") @ Matrix.Rotation(-pg[1], 3, "X")   # eyeball-style: (yaw right, up)
         if static_rig:                                 # head locked straight; pupils only drop while she reads the phone
             pupils.location = pupil_base + Vector((float(bpy.context.scene.get("pupil_dx", 0.0)), 0.0, 0.0)) + (Vector((float(bpy.context.scene.get("pupil_phone_dx", 0.0)), 0.0, pupil_phone_dz))
