@@ -5,3 +5,4 @@ captions/
 screen/
 __pycache__/
 frames/
+render.log
