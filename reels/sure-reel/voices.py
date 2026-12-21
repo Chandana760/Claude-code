@@ -8,10 +8,11 @@ VOICES = {'M': 'dzZghL9aPTcCifX82myZ', 'C': 'K6tqiJ0lVwyTVpsyAgQq'}   # Maya, Cl
 SR, FPS = 44100, 24
 from script import SCRIPT, CAPTIONS
 SAY = {i: t for i, (w, t, sh, ac, _) in enumerate(SCRIPT)}
-START, PAUSE, TAIL, MIN_SHOT = 0.40, 0.40, 1.8, 1.10
-PAUSE_BEFORE = {14: 1.70, 17: 0.30}   # 14: her silent look between "Yes," and "unless you think it isn't" (REF); 17 runs on
-TEMPO = {1: 1.1, 3: 1.1, 12: 1.1, 2: 1.15, 9: 1.1, 11: 1.2, 17: 1.1}   # long lines at a brisker talking pace, pitch unchanged
+START, PAUSE, TAIL, MIN_SHOT = 0.48, 0.55, 1.8, 1.10
+PAUSE_BEFORE = {1: 0.46, 2: 0.61, 3: 0.52, 4: 0.56, 5: 0.63, 6: 0.44, 7: 0.93, 8: 0.42, 9: 0.37, 10: 0.51, 11: 1.17, 12: 0.44, 13: 0.54, 14: 1.93, 15: 0.58, 16: 0.52, 17: 0.33, 18: 0.61, 19: 0.56, 20: 1.11, 21: 0.56, 22: 1.17}   # the reference's beats: its long comic pauses in full, the quick back-and-forth a touch tighter (our lines run longer)
+TEMPO = {1: 1.15, 2: 1.15, 3: 1.15, 9: 1.15, 10: 1.15, 11: 1.2, 12: 1.2, 14: 1.15, 17: 1.1, 18: 1.2, 21: 1.15}   # brisker, like the reference (pitch unchanged, max 1.2)
 MAXGAP = {12: 0.45, 22: 0.40, 18: 0.08}
+BEATS = {0: {1: 0.62}, 12: {0: 0.62, 3: 0.66}}   # REF pauses inside lines: 'Claude, ... are you sure?'  'Okay. ... Don't change your answer. ... Is it'
 os.makedirs('vo', exist_ok=True)
 L = [dict(who=w, text=CAPTIONS[i], shot=sh, act=ac) for i, (w, t, sh, ac, _) in enumerate(SCRIPT)]
 E = {'fps': FPS, 'lines': L}
@@ -72,6 +73,30 @@ def squeeze(a, maxgap=0.30):
     return np.concatenate(out)
 
 
+def runs(a, thr=0.05):
+    """internal quiet runs (start, end) in samples"""
+    hop = 441; e = np.array([np.sqrt(np.mean(a[k:k + hop] ** 2)) for k in range(0, len(a), hop)])
+    q = e < thr * e.max(); out = []; k = 0; n = len(e)
+    while k < n:
+        j = k
+        while j < n and q[j] == q[k]: j += 1
+        if q[k] and 0 < k and j < n and (j - k) * hop / SR >= 0.06: out.append((k * hop, j * hop))
+        k = j
+    return out
+
+
+def widen(a, want):
+    """lengthen the n-th pause inside a line to the reference's beat: want = {n: seconds} (voice untouched)"""
+    rs = runs(a)
+    for n in sorted(want, reverse=True):
+        if n >= len(rs): continue
+        s0, s1 = rs[n]; add = int(want[n] * SR) - (s1 - s0)
+        if add > 0:
+            m = (s0 + s1) // 2
+            a = np.concatenate([a[:m], np.zeros(add, np.float32), a[m:]])
+    return a
+
+
 def load(path, tempo=1.0, phone=False, maxgap=0.30):
     af = [f'atempo={tempo:.4f}'] if tempo != 1.0 else []
     if phone: af += ['highpass=f=200', 'lowpass=f=6000', 'equalizer=f=2500:t=q:w=1.0:g=2']   # v36: lighter phone line, clearer agent voice
@@ -91,6 +116,8 @@ for i, l in enumerate(L):
     heard = stt(p)
     ok = words(heard) == words(SAY[i])
     a = load(p, tempo=TEMPO.get(i, 1.0), maxgap=MAXGAP.get(i, 0.30))
+    if i in BEATS: a = widen(a, BEATS[i])
+    if os.environ.get('SHOW_RUNS'): print(i, [(round(x / SR, 2), round(y / SR, 2)) for x, y in runs(a)], round(len(a) / SR, 2))
     a = a / (np.sqrt(np.mean(a[np.abs(a) > 0.01] ** 2)) + 1e-9) * 0.10     # level every line the same
     takes.append(a)
     report.append((i, heard, ok))

@@ -308,7 +308,8 @@ def add_arm_poses():
         # keyboard (reference) instead of folded across the desk. Sleeves/hands keep their shape.
         trk = float(bpy.context.scene.get("typing_reach", 1.0))   # <1: forearm foreshortened, hands come back toward her
         rest = []
-        for e, h, t in ((E, H, Vector(typing[0])), (L0, L1, Vector(typing[1]))):
+        _arms = list(bpy.context.scene.get("typing_reach_arms", [trk, trk]))
+        for (e, h, t), trk in zip(((E, H, Vector(typing[0])), (L0, L1, Vector(typing[1]))), _arms):
             fv = piece(body, (e + h) / 2, (h - e).normalized())
             hv = piece(hands, h)
             q = (h - e).rotation_difference(t - e)
@@ -321,8 +322,8 @@ def add_arm_poses():
             hc_ = sum((hands.data.vertices[i].co for i in hv), Vector()) / len(hv)
             rest.append((list(hc_), list(ua_t)))
         bpy.context.scene["hand_rest"] = [list(r[0]) + list(r[1]) for r in rest]   # [right, left]: centre + forearm dir (root space)
-        H = E + (Vector(typing[0]) - E).normalized() * (H - E).length * trk
-        L1 = L0 + (Vector(typing[1]) - L0).normalized() * (L1 - L0).length * trk
+        H = E + (Vector(typing[0]) - E).normalized() * (H - E).length * _arms[0]
+        L1 = L0 + (Vector(typing[1]) - L0).normalized() * (L1 - L0).length * _arms[1]
 
     phone_t = bpy.context.scene.get("phone_target")
     slate = None

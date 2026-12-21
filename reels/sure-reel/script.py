@@ -72,14 +72,15 @@ DESK_HIDE = ["DeskLamp", "Window_Frame"]
 SET_ENV = {"HUMAN_ROT_Z": -2}
 STATIC_RIG = True                      # head steady (reference)
 MASCOT_ALIVE = True                    # Claude still moves like the reference: hop as he starts, bounce with the voice, blinks, squint
-PUPIL_SCALE = (1.0, 1.8)               # her pupils tall ovals like the reference (not round dots)
+PUPIL_SCALE = (1.0, 1.0)               # her original eyes (user: keep Maya's eyes as they were)
 DESK_EXTEND_LEFT = 0.25
 DESK_EXTEND_BACK = 0.06
 TORSO_DOWN = 0.44
 DESK_EXTEND_FRONT = 0.30
 DESK_RAISE = -0.02
 DESK_EXTEND_RIGHT = 0.40
-TYPING = ((-0.155, -0.58, 1.06), (-0.065, -0.58, 1.06))   # both hands together in front of her chest, a little to her right: they hold the mug (REF)
+TYPING = ((-0.062, -0.534, 1.03), (0.038, -0.534, 1.03))   # both hands level, one each side of the mug at her centre, wrapping it (REF)
+TYPING_REACH_ARMS = (0.65, 1.0)        # her right forearm is longer: foreshortened (toward camera) so both hands meet on the mug
 HANDS_DOWN = ((-0.07, -0.56, 0.875), (0.09, -0.56, 0.875))   # from line 12: both hands rest on the desk in front of her (REF 18, 23)
 ELBOWS = ((-0.27, -0.22, 0.87), (0.27, -0.21, 0.83))         # animate.py add_arm_poses: E, L0 (root space)
 HEAD_LINE_ROT = {i: (0.0, -0.06, -0.22) for i in range(23)}   # REF: face turned a little to screen-left in every shot
@@ -165,9 +166,14 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
         mid = (hands_w[0] + hands_w[1]) / 2
         desk_loc = mug.location.copy()
         held = mug.matrix_world.translation.copy()
-        held = Vector((mid.x, mid.y - 0.01, mid.z - 0.05))
+        held = Vector((mid.x, mid.y, mid.z - 0.031))      # mug's middle at the hands' middle: the hands wrap its sides (REF)
         f_put = int(round((LINES[MUG_HELD_UNTIL]["t"] - CUT_LEAD) * FPS)) + 1
         sc0 = mug.scale.copy()
+        import math as _m
+        rz0 = mug.rotation_euler.z
+        mug.rotation_euler.z = rz0 + _m.radians(90); mug.keyframe_insert("rotation_euler", index=2, frame=1)   # handle turned away from the camera (REF: no handle seen)
+        mug.keyframe_insert("rotation_euler", index=2, frame=f_put - 1)
+        mug.rotation_euler.z = rz0; mug.keyframe_insert("rotation_euler", index=2, frame=f_put)
         mug.location = held; mug.keyframe_insert("location", frame=1)
         mug.scale = sc0 * MUG_HELD_SCALE; mug.keyframe_insert("scale", frame=1)
         mug.keyframe_insert("location", frame=f_put - 1); mug.keyframe_insert("scale", frame=f_put - 1)
