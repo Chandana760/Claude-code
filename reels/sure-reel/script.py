@@ -88,7 +88,7 @@ ELBOWS = ((-0.27, -0.22, 0.87), (0.27, -0.21, 0.83))         # animate.py add_ar
 HEAD_LINE_ROT = {i: (0.0, -0.06, 0.06) for i in range(23)}   # REF close-ups: face square to the camera (Claude sits just in front of her)
 HEAD_SHOT_ROT = {"wide": (0.06, 0.0, 0.10), "wide2": (0.06, 0.0, 0.10)}   # REF wide: face square to Claude in front of her, a slight nod down
 PUPIL_LINE = {i: (0.10, -0.02) for i in range(23)}   # REF close-ups: eyes a little right, toward Claude
-PUPIL_SHOT = {"wide": (0.04, -0.08), "wide2": (0.04, -0.08)}   # REF wide: eyes a touch down onto Claude
+PUPIL_SHOT = {"wide": (0.10, -0.18), "wide2": (0.10, -0.18)}   # REF wide: eyes down-right onto Claude
 DESK_PROPS = {
   "DeskFront": ("panel", (0.075, -0.665, 0.34, 2.35, 0.68), 0),
   "GlassBars": ("glasswall", (0.0, 1.30, 0.0, (-1.05, -0.20, 0.85, 1.70), (1.95,), (-1.1, 1.1), (0.95, 2.75), 0.95), 0),
