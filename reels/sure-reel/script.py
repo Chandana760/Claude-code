@@ -6,29 +6,29 @@ wide2  end: the same wide, slow pull-back
 Sunset window (purple -> pink -> orange) with dark city blocks and lit windows, like the reference.
 Captions show the user's script exactly."""
 SCRIPT = [   # (who, text with ElevenLabs v3 tags, shot, act, unused)  -- reference shot for each line in the comment
-  ('M', "[calm, a little suspicious] Claude, are you sure?", 'maya2', 'flat', 0),                                   # 0  REF 0
+  ('M', "[calm, a little suspicious] Claude, are you sure?", 'maya2', 'neutral', 0),                                   # 0  REF 0
   ('C', "[eager, agreeable] You're absolutely right. The CTR is one point four percent.", 'claude', 'bounce', 0),   # 1  REF 1
-  ('M', "[flat, deadpan] You said one point two percent.", 'maya2', 'flat', 0),                                     # 2  REF 2
-  ('C', "[matter-of-fact] It was one point two percent... then you asked.", 'claude', 'bounce', 0),                    # 3  REF 3
-  ('M', "[patient, flat] I asked if you were sure.", 'maya2', 'flat', 0),                                            # 4  REF 4
-  ('C', "[calm, honest] I heard you're wrong.", 'claude', 'bounce', 0),                                              # 5  REF 5
-  ('M', "[tired, flat] So which CTR is it?", 'wide', 'flat', 0),                                                    # 6  REF 6 (wide)
-  ('C', "[helpful, eager] Which one do you want?", 'claude', 'bounce', 0),                                           # 7  REF 7
-  ('M', "[firm, flat] The correct one.", 'maya2', 'flat', 0),                                                        # 8  REF 8
-  ('C', "[confident] One point two percent.", 'claude', 'bounce', 0),                                                # 9  REF 9
-  ('M', "[suspicious, slow] Are you sure?", 'maya2', 'flat', 0),                                                     # 10 REF 10
-  ('C', "[short pause, unsure] One point four percent.", 'claude', 'bounce', 0),                                     # 11 REF 11
-  ('M', "[slow, careful, firm] Okay. Don't change your answer. Is it one point two percent?", 'maya2', 'flat', 0),   # 12 REF 12
-  ('C', "[quick, confident] Yes.", 'claude', 'bounce', 0),                                                           # 13 REF 13 (+ her silent reaction, REF 14)
-  ('C', "[hedging, a little unsure] Unless you think it isn't.", 'claude', 'bounce', 0),                            # 14 REF 15
-  ('M', "[calm, settling it] I think it is.", 'maya2', 'flat', 0),                                                   # 15 REF 16
-  ('C', "[relieved, confident] Then I'm sure.", 'claude', 'bounce', 0),                                              # 16 REF 17
-  ('C', "[warm, admiring] You check every metric twice.", 'wide', 'bounce', 0),                                      # 17 REF 18 (wide)
-  ('M', "[flat, a little proud] I know.", 'maya2', 'flat', 0),                                                       # 18 REF 19
-  ('C', "[warm] It's why it works.", 'claude', 'bounce', 0),                                                         # 19 REF 20
-  ('M', "[quiet, agreeing] It works.", 'maya2', 'flat', 0),                                                          # 20 REF 21
-  ('C', "[innocent, curious] Are you sure?", 'claude', 'bounce', 0),                                                 # 21 REF 22
-  ('M', "[sighs, flat] Pull the report again.", 'wide2', 'flat', 0),                                                # 22 REF 23 (end wide)
+  ('M', "[deadpan] You said one point two percent.", 'maya2', 'neutral', 0),                                     # 2  REF 2
+  ('C', "[cheerful, quick] It was one point two percent. Then you asked.", 'claude', 'talk', 0),                    # 3  REF 3
+  ('M', "[patient, flat] I asked if you were sure.", 'maya2', 'neutral', 0),                                            # 4  REF 4
+  ('C', "[calm, honest] I heard you're wrong.", 'claude', 'talk', 0),                                              # 5  REF 5
+  ('M', "[deadpan, quick] So which CTR is it?", 'wide', 'neutral', 0),                                                    # 6  REF 6 (wide)
+  ('C', "[helpful, eager] Which one do you want?", 'claude', 'talk', 0),                                           # 7  REF 7
+  ('M', "[deadpan, quick] The correct one.", 'maya2', 'neutral', 0),                                                        # 8  REF 8
+  ('C', "[cheerful, quick] One point two percent.", 'claude', 'talk', 0),                                                # 9  REF 9
+  ('M', "[deadpan, suspicious] Are you sure?", 'maya2', 'neutral', 0),                                                     # 10 REF 10
+  ('C', "[quick, a little unsure] One point four percent.", 'claude', 'squint', 0),                                     # 11 REF 11
+  ('M', "[slow, careful, firm] Okay. Don't change your answer. Is it one point two percent?", 'maya2', 'neutral', 0),   # 12 REF 12
+  ('C', "[quick, confident] Yes.", 'claude', 'talk', 0),                                                           # 13 REF 13 (+ her silent reaction, REF 14)
+  ('C', "[quick, hedging] Unless you think it isn't.", 'claude', 'squint', 0),                            # 14 REF 15
+  ('M', "[deadpan, quick] I think it is.", 'maya2', 'neutral', 0),                                                   # 15 REF 16
+  ('C', "[cheerful, quick] Then I'm sure.", 'claude', 'talk', 0),                                              # 16 REF 17
+  ('C', "[cheerful, quick] You check every metric twice.", 'wide', 'talk', 0),                                      # 17 REF 18 (wide)
+  ('M', "[deadpan, quick] I know.", 'maya2', 'neutral', 0),                                                       # 18 REF 19
+  ('C', "[cheerful, quick] It's why it works.", 'claude', 'talk', 0),                                                         # 19 REF 20
+  ('M', "[hesitant, quick] It works.", 'maya2', 'neutral', 0),                                                          # 20 REF 21
+  ('C', "[innocent, quick] Are you sure?", 'claude', 'talk', 0),                                                 # 21 REF 22
+  ('M', "[deadpan, quick] Pull the report again.", 'wide2', 'neutral', 0),                                                # 22 REF 23 (end wide)
 ]
 CAPTIONS = {0: "Claude, are you sure?", 1: "You're absolutely right. The CTR is 1.4%.", 2: "You said 1.2%.",
             3: "It was 1.2%, then you asked.", 4: "I asked if you were sure.", 5: "I heard you're wrong.",
@@ -70,14 +70,16 @@ PROP_COLORS = {"M_NoteOrange": (1.0, 0.36, 0.08), "M_Paper": (1.0, 0.80, 0.12), 
                "M_MonitorPlastic": (0.012, 0.012, 0.014)}
 DESK_HIDE = ["DeskLamp", "Window_Frame"]
 SET_ENV = {"HUMAN_ROT_Z": -2}
-STATIC_RIG = True                      # head steady, Claude grounded on his seat (reference)
+STATIC_RIG = True                      # head steady (reference)
+MASCOT_ALIVE = True                    # Claude still moves like the reference: hop as he starts, bounce with the voice, blinks, squint
+PUPIL_SCALE = (1.0, 1.8)               # her pupils tall ovals like the reference (not round dots)
 DESK_EXTEND_LEFT = 0.25
 DESK_EXTEND_BACK = 0.06
 TORSO_DOWN = 0.44
 DESK_EXTEND_FRONT = 0.30
 DESK_RAISE = -0.02
 DESK_EXTEND_RIGHT = 0.40
-TYPING = ((-0.17, -0.58, 1.06), (-0.05, -0.58, 1.06))   # both hands together in front of her chest, a little to her right: they hold the mug (REF)
+TYPING = ((-0.155, -0.58, 1.06), (-0.065, -0.58, 1.06))   # both hands together in front of her chest, a little to her right: they hold the mug (REF)
 HANDS_DOWN = ((-0.07, -0.56, 0.875), (0.09, -0.56, 0.875))   # from line 12: both hands rest on the desk in front of her (REF 18, 23)
 ELBOWS = ((-0.27, -0.22, 0.87), (0.27, -0.21, 0.83))         # animate.py add_arm_poses: E, L0 (root space)
 HEAD_LINE_ROT = {i: (0.0, -0.06, -0.22) for i in range(23)}   # REF: face turned a little to screen-left in every shot
@@ -92,7 +94,7 @@ POST_HIDE = {"Ball_Orange": ["claude"], "Note_Orange2": ["claude"], "Stack_Teal"
 CAMS = {
   "Cam_Wide":   ((0.45, -1.966, 1.58), (0.182, 0.30, 0.953), 31.5, 2.8),
   "Cam_Human":  ((0.462, -0.87, 1.398), (0.462, 0.30, 1.398), 40, 2.2),
-  "Cam_Mascot": ((0.76, -2.90, 1.08), (0.76, -0.43, 1.00), 130, 2.8),   # REF: long lens from far back -- her body soft at the left, her face above the frame   # from the right: she is soft at the left edge (REF)
+  "Cam_Mascot": ((0.76, -2.90, 0.95), (0.76, -0.43, 0.95), 130, 2.8),   # REF: long lens from far back -- her body soft at the left, her face above the frame   # from the right: she is soft at the left edge (REF)
 }
 EXTRA_CAMS = {
   "Cam_Human2": ((0.39, -0.87, 1.36), (0.39, 0.30, 1.30), 45, 2.2, 1.12),   # tighter: her face as large as the reference (eyes read bigger)   # REF her close-up: glasses ~60% of the width, centred
@@ -104,8 +106,8 @@ CAM_PATH = {23: (72, (0.45, -3.29, 2.17), (0.18, 0.30, 0.90), 39.5)}   # end wid
 MUG_HELD_UNTIL = 12                   # mug in her hands through line 11 (REF 0-10), back on the desk from line 12
 SEAT = {"book": ((0.34, 0.24, 0.020), (0.02, 0.12, 0.12)),    # dark teal book
         "box":  ((0.31, 0.21, 0.024), (0.62, 0.10, 0.05))}
-SEAT_FWD = 0.035                       # seat sits a little forward: Claude's feet stand in its middle (REF)
-MUG_HELD_SCALE = 0.62                  # the mug in her hands smaller (user, twice)
+SEAT_FWD = -0.04                       # seat sits a little forward: Claude's feet stand in its middle (REF)
+MUG_HELD_SCALE = 0.46                  # small mug wrapped in both hands (reference; user x3)
 EXTRA = {   # (kind, location, size, colour, rot_z): desk dressing from the reference wide
   "Note_Orange2": ("box", (0.70, -0.60, 0.732), (0.15, 0.09, 0.004), (1.0, 0.40, 0.08), 3),
   "Phone_Flat":   ("box", (0.02, -0.50, 0.735), (0.13, 0.065, 0.009), (0.015, 0.015, 0.02), -6),

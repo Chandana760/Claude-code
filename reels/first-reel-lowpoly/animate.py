@@ -1215,8 +1215,9 @@ def animate():
         lids["Blink"].value = clamp(lid)
         lids["Blink"].keyframe_insert("value", frame=f)
         if dot_eyes:
-            pupils.scale = (1.0, 1.0, 1.0 - 0.85 * clamp(lid))
-            pupils.keyframe_insert("scale", index=2, frame=f)
+            _ps = getattr(mod, "PUPIL_SCALE", (1.0, 1.0)) if os.path.exists(sp) else (1.0, 1.0)         # episode: pupil shape (e.g. tall ovals like the reference)
+            pupils.scale = (_ps[0], 1.0, _ps[1] * (1.0 - 0.85 * clamp(lid)))
+            pupils.keyframe_insert("scale", frame=f)
         if static_rig and _held(f):
             brow_dz += float(bpy.context.scene.get("brow_phone_dz", 0.0))
         brows.location = brow_base + Vector((0, 0, brow_dz))
@@ -1295,7 +1296,7 @@ def animate():
         if cact == "tilt" and last_c:                # brief curious head-tilt, then upright
             w = ease(csince / 0.3) * (1 - ease((csince - 0.9) / 0.4))
             tilt = 0.22 * w
-        if static_rig:                                 # Claude stands still on the desk: no hop, squash, lean or jitter
+        if static_rig and not (os.path.exists(sp) and getattr(mod, "MASCOT_ALIVE", False)):   # Claude stands still on the desk: no hop, squash, lean or jitter
             hop = tilt = squash = 0.0
             jx = jy = jr = 0.0
             rz = root_rz

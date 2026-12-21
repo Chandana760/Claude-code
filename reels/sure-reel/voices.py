@@ -10,8 +10,8 @@ from script import SCRIPT, CAPTIONS
 SAY = {i: t for i, (w, t, sh, ac, _) in enumerate(SCRIPT)}
 START, PAUSE, TAIL, MIN_SHOT = 0.40, 0.40, 1.8, 1.10
 PAUSE_BEFORE = {14: 1.70, 17: 0.30}   # 14: her silent look between "Yes," and "unless you think it isn't" (REF); 17 runs on
-TEMPO = {1: 1.1, 3: 1.08, 12: 1.1}   # long lines at a brisker talking pace, pitch unchanged
-MAXGAP = {12: 0.45, 22: 0.40}
+TEMPO = {1: 1.1, 3: 1.1, 12: 1.1, 2: 1.15, 9: 1.1, 11: 1.2, 17: 1.1}   # long lines at a brisker talking pace, pitch unchanged
+MAXGAP = {12: 0.45, 22: 0.40, 18: 0.08}
 os.makedirs('vo', exist_ok=True)
 L = [dict(who=w, text=CAPTIONS[i], shot=sh, act=ac) for i, (w, t, sh, ac, _) in enumerate(SCRIPT)]
 E = {'fps': FPS, 'lines': L}
