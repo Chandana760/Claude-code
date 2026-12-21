@@ -1244,7 +1244,8 @@ def animate():
                                  math.radians(float(bpy.context.scene.get("head_yaw_phone", bpy.context.scene.get("head_yaw", 0.0)))
                                               if _held(f) else float(bpy.context.scene.get("head_yaw", 0.0))))   # + = toward Claude (screen right)
         else:
-            pupils.location = gaze @ pupil_base
+            _pd = (getattr(mod, "PUPIL_SHOT_SHIFT", {}) if os.path.exists(sp) else {}).get(SHOT_AT.get(f), (0.0, 0.0))   # per-shot parallel shift (both eyes move together)
+            pupils.location = gaze @ pupil_base + Vector((_pd[0], 0.0, _pd[1]))
             pupils.rotation_euler = gaze.to_euler()
             head.rotation_euler = (hx + 0.07 + pose_off[0] + ht[0], hy + 0.06 + pose_off[1] + ht[1], hz - 0.12 + pose_off[2] + ht[2])
         pupils.keyframe_insert("location", frame=f)

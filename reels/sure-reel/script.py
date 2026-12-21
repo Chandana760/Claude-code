@@ -87,8 +87,8 @@ HANDS_DOWN = ((-0.07, -0.56, 0.875), (0.09, -0.56, 0.875))   # from line 12: bot
 ELBOWS = ((-0.27, -0.22, 0.87), (0.27, -0.21, 0.83))         # animate.py add_arm_poses: E, L0 (root space)
 HEAD_LINE_ROT = {i: (0.0, -0.06, 0.06) for i in range(23)}   # REF close-ups: face square to the camera (Claude sits just in front of her)
 HEAD_SHOT_ROT = {"wide": (0.06, 0.0, 0.10), "wide2": (0.06, 0.0, 0.10)}   # REF wide: face square to Claude in front of her, a slight nod down
-PUPIL_LINE = {i: (0.10, -0.02) for i in range(23)}   # REF close-ups: eyes a little right, toward Claude
-PUPIL_SHOT = {"wide": (0.10, -0.18), "wide2": (0.10, -0.18)}   # REF wide: eyes down-right onto Claude
+PUPIL_LINE = {i: (0.0, 0.0) for i in range(23)}   # no eye rotation (it made the eyes look crossed)
+PUPIL_SHOT_SHIFT = {"wide": (0.010, -0.010), "wide2": (0.010, -0.010), "maya2": (0.008, 0.0)}   # both eyes shift together toward Claude (wide: down-right; close-up: right)
 DESK_PROPS = {
   "DeskFront": ("panel", (0.075, -0.665, 0.34, 2.35, 0.68), 0),
   "GlassBars": ("glasswall", (0.0, 1.30, 0.0, (-1.05, -0.20, 0.85, 1.70), (1.95,), (-1.1, 1.1), (0.95, 2.75), 0.95), 0),
