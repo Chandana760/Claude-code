@@ -6,3 +6,7 @@ screen/
 __pycache__/
 frames/
 render.log
+fast/
+fast.log
+mixf/
+new_part.mp4
