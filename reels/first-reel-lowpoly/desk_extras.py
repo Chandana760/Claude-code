@@ -1068,6 +1068,7 @@ def extra_cams(mod):
             sc["brow_phone_dz"] = float(getattr(mod, "BROW_PHONE_DZ", 0.0))
             sc["head_phone_pitch"] = float(getattr(mod, "HEAD_PHONE_PITCH", 0.0))
             sc["head_yaw"] = float(getattr(mod, "HEAD_YAW", 0.0))
+            sc["pupil_dx"] = float(getattr(mod, "PUPIL_DX", 0.0))
             if getattr(mod, "HEAD_YAW_PHONE", None) is not None:
                 sc["head_yaw_phone"] = float(mod.HEAD_YAW_PHONE)
             sc["typing_reach"] = float(getattr(mod, "TYPING_REACH", 1.0))

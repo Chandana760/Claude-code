@@ -1235,8 +1235,8 @@ def animate():
         pg = [p + (c - p) * a for p, c in zip(_look(pupil_line, li - 1, 2), _look(pupil_line, li, 2))]
         gaze = Matrix.Rotation(pg[0], 3, "Z") @ Matrix.Rotation(-pg[1], 3, "X")   # eyeball-style: (yaw right, up)
         if static_rig:                                 # head locked straight; pupils only drop while she reads the phone
-            pupils.location = pupil_base + (Vector((float(bpy.context.scene.get("pupil_phone_dx", 0.0)), 0.0, pupil_phone_dz))
-                                            if _held(f) else Vector())   # eyes on the phone, level after
+            pupils.location = pupil_base + Vector((float(bpy.context.scene.get("pupil_dx", 0.0)), 0.0, 0.0)) + (Vector((float(bpy.context.scene.get("pupil_phone_dx", 0.0)), 0.0, pupil_phone_dz))
+                                            if _held(f) else Vector())   # eyes on the phone, level after; pupil_dx = resting glance (+ = screen right)
             pupils.rotation_euler = (0.0, 0.0, 0.0)
             head.rotation_euler = (math.radians(float(bpy.context.scene.get("head_phone_pitch", 0.0))) if _held(f) else 0.0, 0.0,
                                  math.radians(float(bpy.context.scene.get("head_yaw_phone", bpy.context.scene.get("head_yaw", 0.0)))
