@@ -56,8 +56,8 @@ MONITOR_LIGHT = (8.0, (0.55, 0.65, 1.0), (1.05, 0.45, 1.20))
 MUG_HANDLE_FIX = True
 MONITOR_SCREEN_DROP = 0.08
 RAIN = False
-LIGHT_SET = {"Key_DeskWarm": (170, (-0.25, -1.7, 2.2), (0.45, 0.25, 1.25)),   # soft key from the front-left (Claude's side)
-             "Key_MayaWarm": (90, (0.10, -1.3, 1.75), (0.45, 0.25, 1.25)),
+LIGHT_SET = {"Key_DeskWarm": (150, (-0.25, -1.7, 2.2), (0.45, 0.25, 1.25)),   # soft key from the front-left (Claude's side)
+             "Key_MayaWarm": (78, (0.10, -1.3, 1.75), (0.45, 0.25, 1.25)),
              "Practical_DeskLamp": (0, None, None),
              "Rim_MascotWarm": (35, None, None),
              "Rim_WindowPurple": (0, None, None)}
@@ -108,7 +108,7 @@ CAMS = {
 EXTRA_CAMS = {
   "Cam_Wide2":  ((0.50, -1.95, 1.60), (0.56, 0.22, 0.98), 30, 2.8, 2.35),
 }
-EXPOSURE = 0.45                        # bright morning like the reference (user: was dull, read as night)
+EXPOSURE = 0.22                        # morning daylight like the reference: not dull, not too bright (user)
 SKY_STOPS = [(0.0, (0.55, 0.88, 1.0)), (0.55, (0.30, 0.66, 0.95)), (1.0, (0.15, 0.42, 0.85))]   # clear blue morning sky (REF)   # pale morning blue (REF)
 CAM_PATH = {21: (60, (0.50, -2.55, 1.75), (0.56, 0.22, 0.96), 30.0)}   # end wide pulls back (REF 22)
 MUG_HELD_UNTIL = 14                   # mug in her hands through line 13 (REF 1-14), on the desk from line 14
