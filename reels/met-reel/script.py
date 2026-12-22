@@ -87,10 +87,10 @@ TYPING_REACH_ARMS = (0.65, 1.0)
 HANDS_DOWN = ((-0.07, -0.56, 0.875), (0.09, -0.56, 0.875))   # from line 14: hands rest on the desk (REF 15-22)
 ELBOWS = ((-0.27, -0.22, 0.87), (0.27, -0.21, 0.83))
 HEAD_LINE_ROT = {i: (0.0, -0.06, 0.0) for i in range(22)}
-HEAD_SHOT_ROT = {"maya3q": (0.0, 0.0, 0.06), "mayaf": (0.0, 0.0, -0.05),
-                 "wide": (0.06, 0.0, -0.22), "wide2": (0.06, 0.0, -0.22)}   # face toward Claude at her front-right (screen left)
+HEAD_SHOT_ROT = {"maya3q": (0.14, 0.0, -0.05), "mayaf": (0.14, 0.0, -0.05),
+                 "wide": (0.20, 0.0, -0.06), "wide2": (0.20, 0.0, -0.06)}   # measured: face 12 deg to screen left and nodded down -> toward Claude by her right hand
 PUPIL_LINE = {i: (0.0, 0.0) for i in range(22)}
-PUPIL_SHOT_SHIFT = {"wide": (-0.010, -0.010), "wide2": (-0.010, -0.010), "mayaf": (-0.006, 0.0), "maya3q": (0.005, -0.004)}   # both eyes together toward Claude
+PUPIL_SHOT_SHIFT = {"wide": (-0.006, -0.012), "wide2": (-0.006, -0.012), "mayaf": (-0.006, -0.006), "maya3q": (0.0, -0.006)}   # both eyes together, down toward Claude
 DESK_PROPS = {
   "DeskFront": ("panel", (0.30, -0.665, 0.34, 2.70, 0.68), 0),
   "GlassBars": ("glasswall", (0.0, 1.30, 0.0, (-1.05, -0.20, 0.85, 1.70), (1.95,), (-1.1, 1.1), (0.95, 2.75), 0.95), 0),
@@ -98,19 +98,19 @@ DESK_PROPS = {
 SHOT_HIDE = {"Monitor": ["maya3q", "mayaf"]}
 POST_HIDE = {"Ball_Orange": ["claude", "claude2"], "Stack_Teal": ["claude", "claude2"], "Stack_Yellow": ["claude", "claude2"], "Stack_Red": ["claude", "claude2"]}
 CAMS = {
-  "Cam_Wide":   ((0.50, -1.70, 1.48), (0.56, 0.25, 0.97), 30, 2.8),   # REF: close wide, she fills most of the width, monitor cut at the right
+  "Cam_Wide":   ((0.50, -1.85, 1.60), (0.56, 0.22, 0.90), 33, 2.8),   # REF: desk shown deep -- keyboard, notebook, mug, desk front edge   # REF: close wide, she fills most of the width, monitor cut at the right
   "Cam_Human":  ((0.462, -0.87, 1.398), (0.462, 0.30, 1.398), 40, 2.2),
   "Cam_Mascot": ((0.58, -2.80, 0.90), (0.232, -0.33, 0.90), 130, 2.8),   # REF: long lens from the front-left, her body soft at the right
-  "maya3q":  ("Cam_Human3Q", (-0.06, -0.76, 1.36), (0.47, 0.42, 1.27), 40, 2.0, (0.45, 0.49, 1.35)),   # REF 1-13: three-quarter from her right-front
-  "mayaf":   ("Cam_HumanF", (0.45, -0.87, 1.34), (0.45, 0.30, 1.28), 38, 2.0, (0.45, 0.49, 1.35)),     # REF 15-21: square to her, head centred, all hair in frame
+  "maya3q":  ("Cam_Human3Q", (0.10, -0.80, 1.34), (0.47, 0.42, 1.24), 35, 2.0, (0.45, 0.49, 1.35)),   # REF 1-13: three-quarter from her right-front
+  "mayaf":   ("Cam_HumanF", (0.45, -0.87, 1.36), (0.45, 0.30, 1.31), 35, 2.0, (0.45, 0.49, 1.35)),     # REF 15-21: square to her, head centred, all hair in frame
   "claude2": ("Cam_Mascot2", (0.60, -2.55, 0.95), (0.25, -0.31, 1.00), 105, 2.8, (0.27, -0.33, 0.93)),   # REF 16, 20: wider, her face peeks in at the top right
 }
 EXTRA_CAMS = {
-  "Cam_Wide2":  ((0.50, -1.70, 1.48), (0.56, 0.25, 0.97), 30, 2.8, 2.05),
+  "Cam_Wide2":  ((0.50, -1.85, 1.60), (0.56, 0.22, 0.90), 33, 2.8, 2.25),
 }
 EXPOSURE = 0.0
 SKY_STOPS = [(0.0, (0.62, 0.85, 0.95)), (0.55, (0.38, 0.66, 0.90)), (1.0, (0.20, 0.45, 0.85))]   # pale morning blue (REF)
-CAM_PATH = {21: (60, (0.50, -2.35, 1.62), (0.56, 0.25, 0.95), 30.0)}   # end wide pulls back (REF 22)
+CAM_PATH = {21: (60, (0.50, -2.45, 1.75), (0.56, 0.22, 0.86), 30.0)}   # end wide pulls back (REF 22)
 MUG_HELD_UNTIL = 14                   # mug in her hands through line 13 (REF 1-14), on the desk from line 14
 SEAT = {}                              # REF: Claude stands right on the desk
 SEAT_FWD = 0.0
