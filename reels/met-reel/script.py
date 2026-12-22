@@ -87,8 +87,8 @@ TYPING_REACH_ARMS = (0.65, 1.0)
 HANDS_DOWN = ((-0.07, -0.56, 0.875), (0.09, -0.56, 0.875))   # from line 14: hands rest on the desk (REF 15-22)
 ELBOWS = ((-0.27, -0.22, 0.87), (0.27, -0.21, 0.83))
 HEAD_LINE_ROT = {i: (0.0, -0.06, 0.0) for i in range(22)}
-HEAD_SHOT_ROT = {"maya3q": (0.14, 0.0, -0.05), "mayaf": (0.14, 0.0, -0.05),
-                 "wide": (0.20, 0.0, -0.06), "wide2": (0.20, 0.0, -0.06)}   # measured: face 12 deg to screen left and nodded down -> toward Claude by her right hand
+HEAD_SHOT_ROT = {"maya3q": (0.07, 0.0, -0.05), "mayaf": (0.07, 0.0, -0.05),
+                 "wide": (0.12, 0.0, -0.06), "wide2": (0.12, 0.0, -0.06)}   # user: a softer nod   # measured: face 12 deg to screen left and nodded down -> toward Claude by her right hand
 PUPIL_LINE = {i: (0.0, 0.0) for i in range(22)}
 PUPIL_SHOT_SHIFT = {"wide": (-0.006, -0.012), "wide2": (-0.006, -0.012), "mayaf": (-0.006, -0.006), "maya3q": (0.0, -0.006)}   # both eyes together, down toward Claude
 DESK_PROPS = {
@@ -114,7 +114,7 @@ CAM_PATH = {21: (60, (0.50, -2.45, 1.75), (0.56, 0.22, 0.86), 30.0)}   # end wid
 MUG_HELD_UNTIL = 14                   # mug in her hands through line 13 (REF 1-14), on the desk from line 14
 SEAT = {}                              # REF: Claude stands right on the desk
 SEAT_FWD = 0.0
-MUG_HELD_SCALE = 0.54
+MUG_HELD_SCALE = 0.66                  # user: held cup a little bigger
 EXTRA = {   # (kind, location, size, colour, rot_z): desk dressing from the reference wides
   "Notepad":      ("box", (0.58, -0.54, 0.735), (0.32, 0.22, 0.010), (0.95, 0.95, 0.93), -3),   # white notebook (REF)
   "Notepad_Spine": ("box", (0.58, -0.54, 0.7405), (0.006, 0.22, 0.002), (0.55, 0.55, 0.55), -3),
