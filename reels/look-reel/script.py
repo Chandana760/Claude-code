@@ -17,8 +17,8 @@ SCRIPT = [   # (who, text, shot, act, unused): the user's script (Dec 22); timin
   ('M', "Where's that?", 'maya', 'flat', 0),                                    # 10
   ('M', "You're on my Home Screen.", 'phone', 'flat', 0),                       # 11 her view: Home Screen
   ('C', "I made a widget.", 'phone', 'bounce', 0),                              # 12 the widget appears
-  ('C', "It's connected to your lead tracker.", 'phone2', 'bounce', 0),         # 13 Live
-  ('M', "Wait, now it's a chart.", 'phone2', 'surprised', 0),                   # 14 it turns into a chart
+  ('C', "It's connected to your lead tracker.", 'phone', 'bounce', 0),          # 13 Live (same continuous shot)
+  ('M', "Wait, now it's a chart.", 'phone', 'surprised', 0),                    # 14 it turns into a chart
   ('C', "You got numbers. Numbers get a chart.", 'claude', 'bounce', 0),        # 15
   ('M', "What did you even use?", 'maya', 'flat', 0),                           # 16 (her line, as in the reference)
   ('C', "Glance.", 'claude', 'bounce', 0),                                      # 17
@@ -34,7 +34,8 @@ DESK_LAYOUT = {   # solved from the reference wide (shot 9) through Cam_Wide: ea
   "Keyboard":    ((0.58, 0.04), -8, 1.25),   # dark keyboard across her front, behind the mug
   "Mug":         ((0.62, -0.24), 0, (1.69, 1.69, 1.35)),   # white mug centre-front on the notepad, handle to the left (user spec)
   "StickyNotes": ((0.60, -0.37), 4, (1.85, 1.25, 1.0)),    # white notepad under/in front of the mug, yellow sticky on its right
-  "Mascot_Root": ((0.31, -0.22), None, None),   # forward on the desk like the reference, well clear of the edge
+  "Mascot_Root": ((0.31, -0.22), None, None),
+  "Plant":       ((-0.06, -0.20), 0, None),   # plant at the far left of the desk (seen in the end slide, reference)   # forward on the desk like the reference, well clear of the edge
   "DeskLamp":    ((1.30, 0.40), 200, None),   # small warm lamp behind the monitor (reference)   # Claude right of the mug, in front of her left hand
   "City_Near_Buildings":    ((0.0, 2.0), None, None),   # near city block pushed back ~2 m: no rooftop "box" behind her head,
   "City_Near_LightsBlue":   ((0.0, 2.0), None, None),   # it blurs into the night skyline instead (reference)
@@ -103,38 +104,58 @@ DESK_PROPS = {
   "CityBokeh": ("bokeh", (0.0, 2.6, 0.0, 14, (-1.4, 2.0), (0.9, 2.5), [(1.0, 0.42, 0.054), (0.198, 0.138, 0.855)], 2.5), 0),   # #FFAE42 amber + #7B68EE lavender windows
 }
 # Cameras (1080x1920, 24 fps). Standard desk cameras (4-tuples) + this episode's own angles (6-tuples)
+_POVCAM = ((0.36, 0.32, 0.978), (0.40, -0.10, 0.838))
 CAMS = {
   "Cam_Wide":   ((0.50, -2.80, 1.32), (0.60, 0.30, 1.05), 51, 2.2),          # REF wide: her centre-left, Claude front-left, Codex front-right
   "Cam_Human":  ((0.46, -1.05, 1.30), (0.45, 0.50, 1.36), 46, 2.2),          # REF her close-up: face centre, phone at her chest
   "Cam_Mascot": ((0.30, -1.10, 0.87), (0.20, -0.40, 0.97), 44, 2.2),         # REF Claude close-up at desk level, her soft behind at the right
-  "codex":  ("Cam_CodexCU", (0.96, -1.12, 0.86), (0.90, -0.32, 0.95), 44, 2.2, (0.90, -0.32, 0.86)),   # REF Codex close-up, her + mug soft behind
-  "phone":  ("Cam_PhoneOTS", (0.36, 0.32, 0.978), (0.40, -0.10, 0.838), 30, 2.8, (0.33, 0.035, 0.846)),   # her view: phone in her hand, close
-  "phone2": ("Cam_PhoneOTS2", (0.36, 0.32, 0.978), (0.40, -0.10, 0.838), 30, 2.8, (0.33, 0.035, 0.846)),  # same view, a little wider (reference)
-  "share":  ("Cam_ShareOTS", (0.36, 0.32, 0.978), (0.40, -0.10, 0.838), 30, 2.8, (0.33, 0.035, 0.846)),   # her view: the Glance page
+  # REF Codex close-up: low at his eye line from the front-right, so her body (not the monitor) fills the soft
+  # background behind him, the pink mug at the left edge, an orange sticky in front
+  "codex":   ("Cam_CodexCU", (1.28, -0.95, 0.87), (0.90, -0.30, 0.93), 52, 2.0, (0.90, -0.30, 0.86)),
+  "phone":   ("Cam_PhoneOTS", *_POVCAM, 30, 2.8, (0.33, 0.035, 0.846)),   # her view: one continuous shot, starts close, eases back
+  "phonein": ("Cam_PhoneIns", *_POVCAM, 30, 2.8, (0.33, 0.035, 0.846)),   # her view again after "Glance." (reference)
+  "share":   ("Cam_ShareOTS", *_POVCAM, 30, 2.8, (0.33, 0.035, 0.846)),   # her view: the Glance page, pushes in hard
 }
 SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
-# Slow push-in on every shot like the reference; her phone view pushes in gently, the second phone angle starts wider
-_W, _H, _C, _X = (51, 56), (50, 55), (44, 50), (44, 50)
+# --- cuts and timing: from the voice timeline (lines.json) so they follow the takes
+import json as _json, os as _os
+_LJ = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "lines.json")
+_L = _json.load(open(_LJ))["lines"] if _os.path.exists(_LJ) else None
+_LEAD = 0.2                                  # animate.py CUT_LEAD
+# reference: cut to her phone just after "Where's that?" -- the widget pops in on screen before she reacts
+CUT_EARLY = {11: round(_L[11]["t"] - _LEAD - (_L[10]["t"] + _L[10]["d"] + 0.25), 2)} if _L else {}
+# reference: after "Glance." a short look at the phone before the wide
+INSERT_SHOTS = {18: ("phonein", round((_L[18]["t"] - _LEAD) - (_L[17]["t"] + _L[17]["d"] + 0.30), 2))} if _L else {}
 _SHOTS = [l[2] for l in SCRIPT]
-_LENS = {"wide": _W, "maya": _H, "claude": _C, "codex": _X}
-CAM_MOVES = [(i, sh, *_LENS[sh]) for i, sh in enumerate(_SHOTS) if sh in _LENS] + \
-            [(11, "phone", 34, 37), (12, "phone", 37, 40), (13, "phone2", 26, 28), (14, "phone2", 28, 31), (20, "share", 30, 38)]
-CUT_EARLY = {}
-CAM_PATH = {}
-# Her view of the phone: monitor top-left, keyboard right of the phone (Retell reel set-up the user approved)
+_SEGS = []
+for _i, _sh in enumerate(_SHOTS):            # segment list exactly as animate.py builds it (insert before its line)
+    if _i in INSERT_SHOTS:
+        _SEGS.append(INSERT_SHOTS[_i][0])
+    _SEGS.append(_sh)
+# Slow push-in on every shot like the reference. Her phone view: ONE continuous shot that starts close on the tilted
+# phone and eases back (reference 20.1-31.7 s); the Glance page pushes in hard
+_LENS = {"wide": (51, 56), "maya": (50, 55), "claude": (44, 50), "codex": (52, 58), "phonein": (40, 37), "share": (30, 52)}
+_PHONE_LENS = [(53, 49), (49, 45), (45, 40), (40, 35)]
+_pk = iter(_PHONE_LENS)
+CAM_MOVES = [(k, sh, *(next(_pk) if sh == "phone" else _LENS[sh])) for k, sh in enumerate(_SEGS) if sh in _LENS or sh == "phone"]
+# end: the camera slides left past Claude (he drifts right in frame, the plant comes in at the left) -- reference
+CAM_PATH = {len(_SEGS) - 1: (90, (0.21, -1.13, 0.87), (0.13, -0.40, 0.96), 47)}
 _POV_SET = {"Monitor": ((0.66, -0.52), 162, (1.0, 1.0, 1.0)), "Keyboard": ((0.25, -0.30), -30, (1.0, 1.0, 0.5))}
-_POV = ["phone", "phone2", "share"]
+_POV = ["phone", "phonein", "share"]
 SHOT_XFORM = {sh: _POV_SET for sh in _POV}
 _HEAD = ["Human_Head", "Human_HeadMesh", "Human_Hair", "Human_Glasses", "Human_Lashes", "Human_Eyebrows", "Human_Eyelids",
          "Human_Pupils", "Human_EyeWhites", "Human_Mouth", "Human_Blush", "Human_Neck"]
 SHOT_HIDE = {"Mug": ["claude"] + _POV, "Monitor": ["maya"], "Mascot_Root": _POV, **{n: _POV for n in _HEAD}}
 EXPOSURE = -0.40
-POV_CAM_ROLL = {}
+POV_CAMS = ("Cam_PhoneOTS", "Cam_PhoneIns", "Cam_ShareOTS")
+POV_DOLLY = ("Cam_PhoneOTS", 0.05, -4.0)     # across the whole phone shot: eases back 5 cm and rolls 4 deg (reference)
 CODEX_AT = (0.90, -0.30)     # Codex front-right on the desk, in front of the monitor (reference wide)
 CODEX_ROT_Z = -12            # turned a little toward the wide camera
+CODEX_CU_ROT = 31            # close-up: square to its camera (reference)
+BALL = ((0.00, -0.44), 0.055, (1.0, 0.36, 0.08))   # small orange ball at the far left, seen as the end shot slides (reference)
 MUG_COLOR = (0.95, 0.52, 0.62)   # light pink mug (reference)
 STICKIES = [((0.47, -0.55), (1.0, 0.82, 0.16), -6), ((0.93, -0.58), (1.0, 0.48, 0.14), 5)]   # yellow + orange notes at the desk front
-PHONE_STATES = [(12, 0.10, "widget"), (13, 0.10, "live"), (14, 0.70, "chart"), (20, 0.30, "share")]
+PHONE_STATES = [(11, 1.40, "widget"), (13, 0.10, "live"), (13, -0.60, "live4"), (13, -1.20, "live5"), (14, 0.80, "chart"), (20, 0.50, "share")]
 
 
 def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
@@ -167,8 +188,8 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
     screens.install(bpy, LINES, FPS, here, sc.frame_end, PHONE_STATES)
     import pov                                       # her view of the phone: phone in her hand, thumb on the screen
     obs = pov.build(bpy, "Cam_PhoneOTS")
-    pov.keyframe(bpy, obs, pov_cams=("Cam_PhoneOTS", "Cam_PhoneOTS2", "Cam_ShareOTS"), also_hide=())
-    for cn in ("Cam_PhoneOTS", "Cam_PhoneOTS2", "Cam_ShareOTS"):
+    pov.keyframe(bpy, obs, pov_cams=POV_CAMS, also_hide=())
+    for cn in POV_CAMS:
         c = bpy.data.objects[cn].data
         c.dof.focus_object = obs[0]; c.dof.aperture_fstop = 5.6
     # desk top height: where Claude stands
@@ -207,6 +228,55 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
         croot["hop"], croot["squash"], croot["glow"], croot["cursor"] = hop, sq, glow, 1.0
         for p in ("hop", "squash", "glow", "cursor"):
             croot.keyframe_insert(f'["{p}"]', frame=f)
+    from mathutils import Quaternion, Vector
+    marks = sorted((m.frame, m.camera.name if m.camera else "") for m in sc.timeline_markers)
+    # Codex turns square to his own close-up camera only in that shot (reference); otherwise toward the wide camera
+    for f, cn in marks:
+        croot.rotation_euler.z = math.radians(CODEX_CU_ROT if cn == "Cam_CodexCU" else CODEX_ROT_Z)
+        croot.keyframe_insert("rotation_euler", index=2, frame=f)
+    # orange ball at the far left of the desk (reference end shot)
+    (bx, by), br, bc = BALL
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=br, location=(bx, by, top + br))
+    ball = bpy.context.active_object; ball.name = "Ball_Orange"
+    bm_ = bpy.data.materials.new("M_BallOrange"); bm_.use_nodes = True
+    bm_.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*bc, 1.0)
+    bm_.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.7
+    ball.data.materials.append(bm_)
+    # her phone view: one continuous shot that eases back and rolls a little across all its lines (reference)
+    cn, back, roll = POV_DOLLY
+    cam = bpy.data.objects[cn]
+    fr = [f for f, c in marks if c == cn]
+    if fr:
+        f0 = fr[0]
+        nxt = [f for f, c in marks if f > fr[-1]]
+        f1 = (nxt[0] - 1) if nxt else sc.frame_end
+        loc0, rot0 = cam.location.copy(), cam.rotation_euler.copy()
+        cam.keyframe_insert("location", frame=f0); cam.keyframe_insert("rotation_euler", frame=f0)
+        axis = rot0.to_matrix() @ Vector((0, 0, 1))              # camera's backward axis
+        cam.location = loc0 + axis * back
+        cam.rotation_euler = (rot0.to_quaternion() @ Quaternion((0, 0, 1), math.radians(roll))).to_euler()
+        cam.keyframe_insert("location", frame=f1); cam.keyframe_insert("rotation_euler", frame=f1)
+        cam.location, cam.rotation_euler = loc0, rot0
+    def _fcurves(idb):
+        out = []
+        for ad in (idb.animation_data,):
+            if ad and ad.action:
+                out += list(getattr(ad.action, "fcurves", []) or [])
+                for layer in getattr(ad.action, "layers", []):
+                    for strip in layer.strips:
+                        for cb in getattr(strip, "channelbags", []):
+                            out += list(cb.fcurves)
+        return out
+    for idb in (cam,):                                           # the phone shot eases: smooth start and settle (lens stays linear)
+        for fc in _fcurves(idb):
+            if fc.data_path in ("location", "rotation_euler", "lens"):
+                for kp in fc.keyframe_points:
+                    if kp.interpolation != "CONSTANT":
+                        kp.interpolation = "SINE"; kp.easing = "EASE_IN_OUT"
+    for fc in _fcurves(bpy.data.objects["Cam_ShareOTS"].data):    # the Glance page: push-in speeds up (reference)
+        if fc.data_path == "lens":
+            for kp in fc.keyframe_points:
+                kp.interpolation = "QUAD"; kp.easing = "EASE_IN"
     ng = bpy.data.node_groups.new("RefBloom", "CompositorNodeTree")   # lit screens and Codex's ">_" bloom softly
     ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
     gi, go, gl = ng.nodes.new("CompositorNodeRLayers"), ng.nodes.new("NodeGroupOutput"), ng.nodes.new("CompositorNodeGlare")

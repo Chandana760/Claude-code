@@ -43,6 +43,7 @@ def _status(d, dark=True):
     c = INK if dark else (255, 255, 255)
     d.text((58, 46), "9:41", font=F("SemiBold", 28), fill=c, anchor="lm")
     d.rounded_rectangle((PW // 2 - 92, 26, PW // 2 + 92, 68), 21, fill=(8, 8, 10))     # island
+    d.ellipse((PW // 2 - 76, 40, PW // 2 - 62, 54), fill=(255, 59, 48))                  # red dot: screen recording on (reference)
     x = PW - 150                                                                      # signal bars, wifi, battery
     for k in range(4):
         d.rectangle((x + k * 9, 54 - 6 - k * 4, x + k * 9 + 5, 54), fill=c)
@@ -67,6 +68,11 @@ def _icon(im, d, x, y, kind, s=104):
         d.rounded_rectangle((x, y, x + s, y + 30), r, fill=(252, 204, 60)); d.rectangle((x, y + 18, x + s, y + 30), fill=(252, 204, 60))
         for k in range(3):
             d.line((x + 18, y + 50 + k * 16, x + s - 18, y + 50 + k * 16), fill=(205, 205, 210), width=3)
+    elif kind == "eyes":
+        d.rounded_rectangle((x, y, x + s, y + s), r, fill="white")
+        for ex in (x + s // 2 - 20, x + s // 2 + 20):
+            d.ellipse((ex - 17, y + 30, ex + 17, y + 74), fill="white", outline=INK, width=4)
+            d.ellipse((ex - 9, y + 46, ex + 7, y + 66), fill=INK)
     elif kind == "camera":
         d.rounded_rectangle((x, y, x + s, y + s), r, fill=(60, 62, 68))
         d.rounded_rectangle((x + 18, y + 32, x + s - 18, y + s - 24), 10, fill=(200, 202, 208))
@@ -77,7 +83,7 @@ def _icon(im, d, x, y, kind, s=104):
 def _icons(im, d, y):
     s, gap = 104, 30
     x0 = (PW - 4 * s - 3 * gap) // 2
-    for k, kind in enumerate(("mail", "cal", "notes", "camera")):
+    for k, kind in enumerate(("mail", "cal", "eyes", "camera")):
         _icon(im, d, x0 + k * (s + gap), y, kind, s)
     for k in range(5):                                    # page dots
         d.ellipse((PW // 2 - 44 + k * 18, PH - 196, PW // 2 - 36 + k * 18, PH - 188),
@@ -91,8 +97,9 @@ def _card(d, box):
     d.rounded_rectangle(box, 44, fill=CARD)
 
 
-def _widget_numbers(d, box, live):
+def _widget_numbers(d, box, live, today=None):
     x0, y0, x1, y1 = box
+    d.ellipse((x1 - 46, y0 + 26, x1 - 26, y0 + 46), fill=(90, 92, 100))          # small grey dot top-right (reference)
     d.text((x0 + 34, y0 + 34), "Yesterday", font=F("SemiBold", 22), fill=(170, 174, 184))
     d.text((x0 + 30, y0 + 66), "42", font=F("Bold", 112), fill="white")
     d.text((x0 + 36, y0 + 196), "leads", font=F("SemiBold", 30), fill=GREEN)
@@ -104,15 +111,18 @@ def _widget_numbers(d, box, live):
         d.text((xm, yy), lab, font=F("Medium", 22), fill=(150, 154, 164))
         d.text((xm, yy + 26), val, font=F("Bold", 36), fill=col)
     if live:
-        d.ellipse((x1 - 112, y0 + 34, x1 - 98, y0 + 48), fill=GREEN)
-        d.text((x1 - 90, y0 + 41), "Live", font=F("SemiBold", 22), fill=GREEN, anchor="lm")
+        d.ellipse((x1 - 140, y0 + 30, x1 - 126, y0 + 44), fill=GREEN)
+        d.text((x1 - 118, y0 + 37), "Live", font=F("SemiBold", 22), fill=GREEN, anchor="lm")
+    if today is not None:
+        d.text((x0 + 36, y0 + 236), f"+{today} today", font=F("SemiBold", 24), fill=(170, 174, 184))
 
 
 def _widget_chart(d, box):
     x0, y0, x1, y1 = box
     d.text((x0 + 34, y0 + 32), "42 leads yesterday", font=F("Bold", 32), fill="white")
-    d.ellipse((x1 - 112, y0 + 40, x1 - 98, y0 + 54), fill=GREEN)
-    d.text((x1 - 90, y0 + 47), "Live", font=F("SemiBold", 22), fill=GREEN, anchor="lm")
+    d.ellipse((x1 - 140, y0 + 40, x1 - 126, y0 + 54), fill=GREEN)
+    d.text((x1 - 118, y0 + 47), "Live", font=F("SemiBold", 22), fill=GREEN, anchor="lm")
+    d.ellipse((x1 - 46, y0 + 26, x1 - 26, y0 + 46), fill=(90, 92, 100))
     vals = [18, 22, 21, 27, 31, 36, 42]
     cx0, cx1, cy0, cy1 = x0 + 40, x1 - 40, y0 + 96, y1 - 66
     pts = [(cx0 + (cx1 - cx0) * k / 6, cy1 - (cy1 - cy0) * (v - 14) / 30) for k, v in enumerate(vals)]
@@ -126,14 +136,14 @@ def _widget_chart(d, box):
 WBOX = (36, 132, PW - 36, 432)
 
 
-def phone_home(widget=None):
+def phone_home(widget=None, today=None):
     im, d = _wall(); _status(d)
     if widget:
         _card(d, WBOX)
         if widget == "chart":
             _widget_chart(d, WBOX)
         else:
-            _widget_numbers(d, WBOX, widget == "live")
+            _widget_numbers(d, WBOX, widget == "live", today)
         _icons(im, d, 472)
     else:
         _icons(im, d, 472)
@@ -211,7 +221,7 @@ def _sequence(ep, sub, states, last_frame, fps):
 
 
 STATES = None   # set by script.py: [(line_index, lead_s, key)]
-DRAW = {"home": phone_home, "widget": lambda: phone_home("widget"), "live": lambda: phone_home("live"),
+DRAW = {"home": phone_home, "widget": lambda: phone_home("widget"), "live": lambda: phone_home("live", 3), "live4": lambda: phone_home("live", 4), "live5": lambda: phone_home("live", 5),
         "chart": lambda: phone_home("chart"), "share": phone_share}
 
 
@@ -227,7 +237,7 @@ def install(bpy, LINES, FPS, ep, last_frame, states):
 
 if __name__ == "__main__":
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "screens", "preview"); os.makedirs(out, exist_ok=True)
-    ims = [DRAW[k]() for k in ("home", "widget", "live", "chart", "share")]
+    ims = [DRAW[k]() for k in ("home", "widget", "live5", "chart", "share")]
     sheet = Image.new("RGB", (PW * 5 + 40, PH), (40, 40, 44))
     for k, im in enumerate(ims):
         sheet.paste(im, (k * (PW + 10), 0))

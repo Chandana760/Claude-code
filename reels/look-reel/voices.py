@@ -13,32 +13,37 @@ SAY = {   # what each voice is asked to say (v3 delivery tags are not spoken)
     0: "[curious] Claude, how many leads came in yesterday?",
     1: "[cheerfully] You had forty-two—",
     2: "[brisk] How much did we spend on ads?",
-    3: "[cheerfully] Eight thousand five hun—",
+    3: "[quickly] Eight thousand five hund—",
     4: "[quickly] How many converted?",
     5: "[cheerfully] Sev—",
     6: "[brisk] When's my next call?",
     7: "[dryly] You ask me the same four things every morning.",
     8: "[sheepishly] And every morning I forget to open you.",
-    9: "[dryly] I noticed. Fine, I'll go where you actually look.",
+    9: "[matter-of-fact] I noticed. Fine, I'll go where you actually look.",
     10: "[curious] Where's that?",
     11: "[teasing] You're on my home screen.",
     12: "[proudly] I made a widget.",
     13: "[cheerfully] It's connected to your lead tracker.",
-    14: "[surprised] Wait, now it's a chart.",
+    14: "[surprised] Wait... now it's a chart.",
     15: "[matter-of-fact] You got numbers. Numbers get a chart.",
     16: "[curious] What did you even use?",
-    17: "[proudly] Glance.",
+    17: "[simply] Glance.",
     18: "[delighted] Oh, I love this already!",
     19: "[deadpan] Can I have that widget?",
-    20: "[cheerfully] Shared it. Subscribe.",
+    20: "[quickly, upbeat] Shared it. Subscribe.",
     21: "[playfully] So now I'll look at you more than Instagram.",
-    22: "[smugly] That was the plan.",
+    22: "[casually] That was the plan.",
 }
 # brisk morning back-and-forth: her next question cuts in right after each cut-off answer (reference)
-START, PAUSE, TAIL, MIN_SHOT = 0.40, 0.34, 1.8, 1.0
-PAUSE_BEFORE = {2: 0.05, 4: 0.05, 6: 0.05, 11: 0.15, 17: 0.45, 19: 0.5}
-TEMPO = {}
-MAXGAP = {9: 0.45}
+START, PAUSE, TAIL, MIN_SHOT = 0.44, 0.58, 1.8, 0.45
+SKIP = {17: 0.42}   # a breath before "Glance." left out
+# reference timing (its own audio, transcribed): cut-off answers are clipped short and her next question comes right in;
+# a 2.6 s silent beat on the phone while the widget pops in before "You're on my home screen"; "I made a widget" runs
+# straight on into "It's connected..."; a beat while it turns into a chart; a beat on the phone after "Glance."
+PAUSE_BEFORE = {2: 0.12, 4: 0.12, 6: 0.12, 11: 2.6, 13: 0.18, 14: 1.3, 17: 0.5, 18: 1.75, 19: 0.95, 21: 1.2}
+CUT = {1: 1.32, 3: 1.38, 5: 0.42}   # cut-off answers: seconds kept from the take (clipped right after the cut word, from word timings)
+TEMPO = {9: 1.12, 20: 1.12}
+MAXGAP = {9: 0.35}
 os.makedirs('vo', exist_ok=True)
 L = [dict(who=w, text=t, shot=sh, act=ac) for w, t, sh, ac, _ in SCRIPT]
 E = {'fps': FPS, 'lines': L}
@@ -116,6 +121,10 @@ for i, l in enumerate(L):
     heard = stt(p)
     ok = words(heard) == words(l['text'])
     a = load(p, tempo=TEMPO.get(i, 1.0), phone=False, maxgap=MAXGAP.get(i, 0.30))
+    if i in SKIP:
+        a = a[int(SKIP[i] * SR):].copy(); a[:200] *= np.linspace(0, 1, 200)
+    if i in CUT:                                   # clipped mid-word: she cuts in (reference)
+        n = int(CUT[i] * SR); a = a[:n].copy(); a[-int(0.03 * SR):] *= np.linspace(1, 0, int(0.03 * SR))
     a = a / (np.sqrt(np.mean(a[np.abs(a) > 0.01] ** 2)) + 1e-9) * 0.10     # level every line the same
     takes.append(a)
     report.append((i, heard, ok))

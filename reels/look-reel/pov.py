@@ -9,8 +9,8 @@ from mathutils import Matrix, Vector, Euler
 DIST = 0.44                 # metres in front of the lens
 SHIFT = (-0.022, -0.0085)    # raised 11 mm: the phone's bottom rests ON the desk, not inside it (user)     # x (right), y (up) at that distance
 TILT = 0                   # top of the phone tipped away from her (deg)
-YAW = -6                     # turned to face her (user: "like the phone looking at her"), only a sliver of the side shows
-ROLL = -6                   # nearly upright, screen facing her (user: "tilted to right side")
+YAW = 8                     # turned to face her (user: "like the phone looking at her"), only a sliver of the side shows
+ROLL = -12                   # nearly upright, screen facing her (user: "tilted to right side")
 PHONE_W, PHONE_T, PHONE_H = 0.120, 0.012, 0.204   # her phone's proportions (reference)
 CASE_COLOR = (0.012, 0.0055, 0.0035)   # very dark warm-brown case: no lit copper band on its sides (reference)
 CASE_RIM = 0.008                     # thick case border round the screen (reference)
