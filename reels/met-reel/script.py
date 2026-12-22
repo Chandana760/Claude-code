@@ -56,19 +56,19 @@ MONITOR_LIGHT = (8.0, (0.55, 0.65, 1.0), (1.05, 0.45, 1.20))
 MUG_HANDLE_FIX = True
 MONITOR_SCREEN_DROP = 0.08
 RAIN = False
-LIGHT_SET = {"Key_DeskWarm": (110, (-0.25, -1.7, 2.2), (0.45, 0.25, 1.25)),   # soft key from the front-left (Claude's side)
-             "Key_MayaWarm": (55, (0.10, -1.3, 1.75), (0.45, 0.25, 1.25)),
+LIGHT_SET = {"Key_DeskWarm": (170, (-0.25, -1.7, 2.2), (0.45, 0.25, 1.25)),   # soft key from the front-left (Claude's side)
+             "Key_MayaWarm": (90, (0.10, -1.3, 1.75), (0.45, 0.25, 1.25)),
              "Practical_DeskLamp": (0, None, None),
              "Rim_MascotWarm": (35, None, None),
              "Rim_WindowPurple": (0, None, None)}
-LIGHT_COLORS = {"Key_DeskWarm": (1.0, 0.95, 0.88), "Key_MayaWarm": (1.0, 0.94, 0.90)}   # clean morning light (reference)
+LIGHT_COLORS = {"Key_DeskWarm": (1.0, 0.88, 0.74), "Key_MayaWarm": (1.0, 0.86, 0.74)}   # warm sun on her face and the desk (REF)   # clean morning light (reference)
 LIGHT_SIZE = {"Key_DeskWarm": 2.4, "Key_MayaWarm": 1.8}
 MASCOT_ROT_Z = 12                      # Claude turned a little toward the wide camera / her (REF)
 MASCOT_SHOT_ROT = {"claude": -2, "claude2": -2}   # close-up: Claude square to the camera from the front-left (REF)
 PROP_COLORS = {"M_NoteOrange": (1.0, 0.78, 0.12), "M_Paper": (0.92, 0.92, 0.90),   # yellow sticky notes, white notepad (reference)
                "M_Keycaps": (0.028, 0.028, 0.045), "M_KeycapsAccent": (0.05, 0.05, 0.08),
                "M_WarmWood": (0.20, 0.14, 0.11), "M_WarmWoodDark": (0.09, 0.065, 0.055), "M_DeskFront": (0.05, 0.036, 0.03),
-               "M_MonitorPlastic": (0.012, 0.012, 0.014)}
+               "M_MonitorPlastic": (0.012, 0.012, 0.014), "M_Wall": (0.16, 0.18, 0.22)}   # wall: soft grey-blue in daylight, not night purple
 DESK_HIDE = ["DeskLamp", "Window_Frame", "Desk_Paper", "City_Far_LightsBlue", "City_Far_LightsYellow", "City_Near_LightsBlue", "City_Near_LightsYellow"]   # daytime: no lit windows
 SET_ENV = {"HUMAN_ROT_Z": -2}
 STATIC_RIG = True
@@ -98,19 +98,19 @@ DESK_PROPS = {
 SHOT_HIDE = {"Monitor": ["maya3q", "mayaf"]}
 POST_HIDE = {"Ball_Orange": ["claude", "claude2"], "Stack_Teal": ["claude", "claude2"], "Stack_Yellow": ["claude", "claude2"], "Stack_Red": ["claude", "claude2"]}
 CAMS = {
-  "Cam_Wide":   ((0.50, -1.85, 1.60), (0.56, 0.22, 0.90), 33, 2.8),   # REF: desk shown deep -- keyboard, notebook, mug, desk front edge   # REF: close wide, she fills most of the width, monitor cut at the right
+  "Cam_Wide":   ((0.50, -1.95, 1.60), (0.56, 0.22, 0.98), 30, 2.8),   # REF: desk shown deep -- keyboard, notebook, mug, desk front edge   # REF: close wide, she fills most of the width, monitor cut at the right
   "Cam_Human":  ((0.462, -0.87, 1.398), (0.462, 0.30, 1.398), 40, 2.2),
   "Cam_Mascot": ((0.58, -2.80, 0.90), (0.232, -0.33, 0.90), 130, 2.8),   # REF: long lens from the front-left, her body soft at the right
-  "maya3q":  ("Cam_Human3Q", (0.10, -0.80, 1.34), (0.47, 0.42, 1.24), 35, 2.0, (0.45, 0.49, 1.35)),   # REF 1-13: three-quarter from her right-front
-  "mayaf":   ("Cam_HumanF", (0.45, -0.87, 1.36), (0.45, 0.30, 1.31), 35, 2.0, (0.45, 0.49, 1.35)),     # REF 15-21: square to her, head centred, all hair in frame
+  "maya3q":  ("Cam_Human3Q", (0.10, -0.84, 1.36), (0.47, 0.42, 1.30), 33, 2.0, (0.45, 0.49, 1.35)),   # REF 1-13: three-quarter from her right-front
+  "mayaf":   ("Cam_HumanF", (0.45, -0.90, 1.38), (0.45, 0.30, 1.38), 33, 2.0, (0.45, 0.49, 1.35)),     # REF 15-21: square to her, head centred, all hair in frame
   "claude2": ("Cam_Mascot2", (0.60, -2.55, 0.95), (0.25, -0.31, 1.00), 105, 2.8, (0.27, -0.33, 0.93)),   # REF 16, 20: wider, her face peeks in at the top right
 }
 EXTRA_CAMS = {
-  "Cam_Wide2":  ((0.50, -1.85, 1.60), (0.56, 0.22, 0.90), 33, 2.8, 2.25),
+  "Cam_Wide2":  ((0.50, -1.95, 1.60), (0.56, 0.22, 0.98), 30, 2.8, 2.35),
 }
-EXPOSURE = 0.0
-SKY_STOPS = [(0.0, (0.62, 0.85, 0.95)), (0.55, (0.38, 0.66, 0.90)), (1.0, (0.20, 0.45, 0.85))]   # pale morning blue (REF)
-CAM_PATH = {21: (60, (0.50, -2.45, 1.75), (0.56, 0.22, 0.86), 30.0)}   # end wide pulls back (REF 22)
+EXPOSURE = 0.45                        # bright morning like the reference (user: was dull, read as night)
+SKY_STOPS = [(0.0, (0.55, 0.88, 1.0)), (0.55, (0.30, 0.66, 0.95)), (1.0, (0.15, 0.42, 0.85))]   # clear blue morning sky (REF)   # pale morning blue (REF)
+CAM_PATH = {21: (60, (0.50, -2.55, 1.75), (0.56, 0.22, 0.96), 30.0)}   # end wide pulls back (REF 22)
 MUG_HELD_UNTIL = 14                   # mug in her hands through line 13 (REF 1-14), on the desk from line 14
 SEAT = {}                              # REF: Claude stands right on the desk
 SEAT_FWD = 0.0
