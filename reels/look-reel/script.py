@@ -111,7 +111,7 @@ CAMS = {
   "Cam_Mascot": ((0.30, -1.10, 0.87), (0.20, -0.40, 0.97), 44, 2.2),         # REF Claude close-up at desk level, her soft behind at the right
   # REF Codex close-up: low at his eye line from the front-right, so her body (not the monitor) fills the soft
   # background behind him, the pink mug at the left edge, an orange sticky in front
-  "codex":   ("Cam_CodexCU", (1.28, -0.95, 0.87), (0.90, -0.30, 0.93), 52, 2.0, (0.90, -0.30, 0.86)),
+  "codex":   ("Cam_CodexCU", (1.28, -0.95, 0.88), (0.93, -0.32, 0.875), 48, 2.0, (0.90, -0.30, 0.86)),
   "phone":   ("Cam_PhoneOTS", *_POVCAM, 30, 2.8, (0.33, 0.035, 0.846)),   # her view: one continuous shot, starts close, eases back
   "phonein": ("Cam_PhoneIns", *_POVCAM, 30, 2.8, (0.33, 0.035, 0.846)),   # her view again after "Glance." (reference)
   "share":   ("Cam_ShareOTS", *_POVCAM, 30, 2.8, (0.33, 0.035, 0.846)),   # her view: the Glance page, pushes in hard
@@ -134,7 +134,7 @@ for _i, _sh in enumerate(_SHOTS):            # segment list exactly as animate.p
     _SEGS.append(_sh)
 # Slow push-in on every shot like the reference. Her phone view: ONE continuous shot that starts close on the tilted
 # phone and eases back (reference 20.1-31.7 s); the Glance page pushes in hard
-_LENS = {"wide": (51, 56), "maya": (50, 55), "claude": (44, 50), "codex": (52, 58), "phonein": (40, 37), "share": (30, 52)}
+_LENS = {"wide": (51, 56), "maya": (50, 55), "claude": (44, 50), "codex": (48, 53), "phonein": (40, 37), "share": (30, 52)}
 _PHONE_LENS = [(53, 49), (49, 45), (45, 40), (40, 35)]
 _pk = iter(_PHONE_LENS)
 CAM_MOVES = [(k, sh, *(next(_pk) if sh == "phone" else _LENS[sh])) for k, sh in enumerate(_SEGS) if sh in _LENS or sh == "phone"]
@@ -148,7 +148,8 @@ _HEAD = ["Human_Head", "Human_HeadMesh", "Human_Hair", "Human_Glasses", "Human_L
 SHOT_HIDE = {"Mug": ["claude"] + _POV, "Monitor": ["maya"], "Mascot_Root": _POV, **{n: _POV for n in _HEAD}}
 EXPOSURE = -0.40
 POV_CAMS = ("Cam_PhoneOTS", "Cam_PhoneIns", "Cam_ShareOTS")
-POV_DOLLY = ("Cam_PhoneOTS", 0.05, -4.0)     # across the whole phone shot: eases back 5 cm and rolls 4 deg (reference)
+POV_DOLLY = ("Cam_PhoneOTS", 0.05, -4.0)
+PHONE_LENS_PATH = (53, 35)                   # lens over the whole phone shot: close on the phone -> eased back (reference)     # across the whole phone shot: eases back 5 cm and rolls 4 deg (reference)
 CODEX_AT = (0.90, -0.30)     # Codex front-right on the desk, in front of the monitor (reference wide)
 CODEX_ROT_Z = -12            # turned a little toward the wide camera
 CODEX_CU_ROT = 31            # close-up: square to its camera (reference)
@@ -273,6 +274,23 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
                 for kp in fc.keyframe_points:
                     if kp.interpolation != "CONSTANT":
                         kp.interpolation = "SINE"; kp.easing = "EASE_IN_OUT"
+    if fr:                                                       # phone lens: ONE ease-back over the whole shot (no
+        ad = cam.data.animation_data                             # per-line keys pulling it back and forth)
+        if ad and ad.action:                                     # (object + lens share one slotted action: drop the lens curve)
+            for layer in ad.action.layers:
+                for st in layer.strips:
+                    for cb in st.channelbags:
+                        for fc in [fc for fc in cb.fcurves if fc.data_path == "lens"]:
+                            cb.fcurves.remove(fc)
+        cam.data.lens = PHONE_LENS_PATH[0]; cam.data.keyframe_insert("lens", frame=f0)
+        cam.data.lens = PHONE_LENS_PATH[1]; cam.data.keyframe_insert("lens", frame=f1)
+        for fc in _fcurves(cam.data):
+            for kp in fc.keyframe_points:
+                kp.interpolation = "SINE"; kp.easing = "EASE_IN_OUT"
+    for fc in _fcurves(croot):                                   # Codex's turn switches on the cut (no slide)
+        if fc.data_path == "rotation_euler":
+            for kp in fc.keyframe_points:
+                kp.interpolation = "CONSTANT"
     for fc in _fcurves(bpy.data.objects["Cam_ShareOTS"].data):    # the Glance page: push-in speeds up (reference)
         if fc.data_path == "lens":
             for kp in fc.keyframe_points:
