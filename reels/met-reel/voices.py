@@ -8,9 +8,9 @@ VOICES = {'M': 'dzZghL9aPTcCifX82myZ', 'C': 'K6tqiJ0lVwyTVpsyAgQq'}   # Maya, Cl
 SR, FPS = 44100, 24
 from script import SCRIPT, CAPTIONS
 SAY = {i: t for i, (w, t, sh, ac, _) in enumerate(SCRIPT)}
-START, PAUSE, TAIL, MIN_SHOT = 0.48, 0.45, 1.8, 1.10
-PAUSE_BEFORE = {16: 0.85, 18: 0.6, 20: 0.95, 21: 0.6}   # REF beats: a held look before "No." and before the last "Good morning"
-TEMPO = {}
+START, PAUSE, TAIL, MIN_SHOT = 0.40, 0.32, 1.8, 1.10
+PAUSE_BEFORE = {16: 0.7, 18: 0.45, 20: 0.8, 21: 0.45}   # REF beats: a held look before "No." and before the last "Good morning"
+TEMPO = {6: 1.1, 9: 1.12, 14: 1.08}   # a touch brisker, like the reference (pitch unchanged)
 MAXGAP = {}
 BEATS = {}
 os.makedirs('vo', exist_ok=True)

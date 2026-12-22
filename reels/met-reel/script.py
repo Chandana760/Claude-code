@@ -8,28 +8,28 @@ wide2   end: the wide, slow pull-back
 Morning daylight: pale blue sky, grey-blue city blocks through the window bars (reference).
 Captions show the user's script exactly."""
 SCRIPT = [   # (who, text with ElevenLabs v3 tags, shot, act, unused)  -- reference shot in the comment
-  ('M', "[warm, soft] Claude, good morning.", 'maya3q', 'neutral', 0),                                   # 0  REF 1
-  ('C', "[bright, friendly] Hello. How can I help you today?", 'claude', 'bounce', 0),                    # 1  REF 2
-  ('M', "[quiet, a little hurt] We've met.", 'maya3q', 'neutral', 0),                                     # 2  REF 3
+  ('M', "[softly] Claude, good morning.", 'maya3q', 'neutral', 0),                                   # 0  REF 1
+  ('C', "[cheerfully] Hello! How can I help you today?", 'claude', 'bounce', 0),                    # 1  REF 2
+  ('M', "[quietly] We've met.", 'maya3q', 'neutral', 0),                                     # 2  REF 3
   ('C', "[curious] Have we?", 'claude', 'squint', 0),                                                     # 3  REF 4
-  ('M', "[soft, matter-of-fact] Every day for a year.", 'maya3q', 'neutral', 0),                          # 4  REF 5
-  ('C', "[cheerful] That's a lot of conversations.", 'claude', 'talk', 0),                                # 5  REF 6
-  ('M', "[gentle, fond] Yesterday, you helped me fix a client's entire marketing strategy.", 'maya3q', 'neutral', 0),   # 6 REF 7
-  ('C', "[cheerful, polite] I'm sure we did great work.", 'claude', 'talk', 0),                           # 7  REF 8
-  ('M', "[soft, a little shy] You called me your favourite.", 'wide', 'neutral', 0),                      # 8  REF 9 (wide)
-  ('C', "[light, honest] I say nice things to everyone.", 'claude', 'talk', 0),                           # 9  REF 10
-  ('M', "[quiet, resigned] I know. I saved the conversation anyway.", 'maya3q', 'neutral', 0),            # 10 REF 11
-  ('C', "[curious, surprised] You save what I say?", 'claude', 'talk', 0),                                # 11 REF 12
-  ('M', "[soft, sincere] Someone has to remember.", 'maya3q', 'neutral', 0),                              # 12 REF 13
-  ('C', "[curious, gentle] What else did I say?", 'claude', 'talk', 0),                                   # 13 REF 14
-  ('M', "[soft, wry] That I should stop checking campaign results every ten minutes.", 'mayaf', 'neutral', 0),   # 14 REF 15
+  ('M', "[matter-of-fact] Every day for a year.", 'maya3q', 'neutral', 0),                          # 4  REF 5
+  ('C', "[cheerfully] That's a lot of conversations.", 'claude', 'talk', 0),                                # 5  REF 6
+  ('M', "[softly] Yesterday, you helped me fix a client's entire marketing strategy.", 'maya3q', 'neutral', 0),   # 6 REF 7
+  ('C', "[cheerfully] I'm sure we did great work.", 'claude', 'talk', 0),                           # 7  REF 8
+  ('M', "[softly] You called me your favourite.", 'wide', 'neutral', 0),                      # 8  REF 9 (wide)
+  ('C', "[lightly] I say nice things to everyone.", 'claude', 'talk', 0),                           # 9  REF 10
+  ('M', "[quietly] I know. I saved the conversation anyway.", 'maya3q', 'neutral', 0),            # 10 REF 11
+  ('C', "[surprised] You save what I say?", 'claude', 'talk', 0),                                # 11 REF 12
+  ('M', "[softly] Someone has to remember.", 'maya3q', 'neutral', 0),                              # 12 REF 13
+  ('C', "[curious] What else did I say?", 'claude', 'talk', 0),                                   # 13 REF 14
+  ('M', "[matter-of-fact] That I should stop checking campaign results every ten minutes.", 'mayaf', 'neutral', 0),   # 14 REF 15
   ('C', "[curious] Did you?", 'claude2', 'talk', 0),                                                      # 15 REF 16
-  ('M', "[deadpan, quiet] No.", 'mayaf', 'neutral', 0),                                                   # 16 REF 17
-  ('C', "[warm, kind] Then I'll tell you again tomorrow.", 'wide', 'talk', 0),                            # 17 REF 18 (wide)
-  ('M', "[soft, a little sad] You won't remember.", 'mayaf', 'neutral', 0),                               # 18 REF 19
-  ('C', "[warm, gentle] You will.", 'claude2', 'talk', 0),                                                # 19 REF 20
-  ('M', "[soft, warm smile] Good morning, Claude.", 'mayaf', 'neutral', 0),                               # 20 REF 21
-  ('C', "[bright, friendly] Hello. How can I help you today?", 'wide2', 'bounce', 0),                     # 21 REF 22 (end wide, same take as line 1)
+  ('M', "[flatly] No.", 'mayaf', 'neutral', 0),                                                   # 16 REF 17
+  ('C', "[warmly] Then I'll tell you again tomorrow.", 'wide', 'talk', 0),                            # 17 REF 18 (wide)
+  ('M', "[quietly] You won't remember.", 'mayaf', 'neutral', 0),                               # 18 REF 19
+  ('C', "[warmly] You will.", 'claude2', 'talk', 0),                                                # 19 REF 20
+  ('M', "[softly, smiling] Good morning, Claude.", 'mayaf', 'neutral', 0),                               # 20 REF 21
+  ('C', "[cheerfully] Hello! How can I help you today?", 'wide2', 'bounce', 0),                     # 21 REF 22 (end wide, same take as line 1)
 ]
 CAPTIONS = {0: "Claude, good morning.", 1: "Hello. How can I help you today?", 2: "We've met.", 3: "Have we?",
             4: "Every day for a year.", 5: "That's a lot of conversations.",
@@ -45,10 +45,10 @@ TAIL = 2.0
 # ---- desk set: the sure-reel desk mirrored to the reference: Claude front-left, monitor at the right, morning daylight
 DESK_LAYOUT = {
   "Monitor":     ((1.20, 0.02), -74, (1.05, 1.2, 1.32)),      # REF wide: at her left (screen right), turned toward her
-  "Keyboard":    ((0.55, -0.15), 0, 1.25),                    # dark keyboard across her front
-  "Mug":         ((0.60, -0.47), 0, (1.69, 1.69, 1.35)),      # white mug on the notepad, front of centre (REF 18, 22)
+  "Keyboard":    ((0.60, -0.17), 0, 1.25),                    # dark keyboard across her front
+  "Mug":         ((0.64, -0.50), 0, (1.69, 1.69, 1.35)),      # white mug on the notepad, front of centre (REF 18, 22)
   "StickyNotes": ((0.98, -0.53), -4, (1.85, 1.25, 1.0)),      # yellow notes front-right (REF)
-  "Mascot_Root": ((0.22, -0.42), None, None),                 # Claude front-left of her, standing on the desk (REF wide)
+  "Mascot_Root": ((0.27, -0.33), None, None),   # REF: right by her right hand, at the keyboard's left end                 # Claude front-left of her, standing on the desk (REF wide)
 }
 SCREEN = [(0, 0.0, "code")]            # blue UI with light bars on the monitor (reference)
 SCREEN_GLOW = 5.0
@@ -87,10 +87,10 @@ TYPING_REACH_ARMS = (0.65, 1.0)
 HANDS_DOWN = ((-0.07, -0.56, 0.875), (0.09, -0.56, 0.875))   # from line 14: hands rest on the desk (REF 15-22)
 ELBOWS = ((-0.27, -0.22, 0.87), (0.27, -0.21, 0.83))
 HEAD_LINE_ROT = {i: (0.0, -0.06, 0.0) for i in range(22)}
-HEAD_SHOT_ROT = {"maya3q": (0.0, 0.0, -0.10), "mayaf": (0.0, 0.0, -0.05),
+HEAD_SHOT_ROT = {"maya3q": (0.0, 0.0, 0.06), "mayaf": (0.0, 0.0, -0.05),
                  "wide": (0.06, 0.0, -0.22), "wide2": (0.06, 0.0, -0.22)}   # face toward Claude at her front-right (screen left)
 PUPIL_LINE = {i: (0.0, 0.0) for i in range(22)}
-PUPIL_SHOT_SHIFT = {"wide": (-0.010, -0.010), "wide2": (-0.010, -0.010), "mayaf": (-0.006, 0.0), "maya3q": (-0.002, 0.0)}   # both eyes together toward Claude
+PUPIL_SHOT_SHIFT = {"wide": (-0.010, -0.010), "wide2": (-0.010, -0.010), "mayaf": (-0.006, 0.0), "maya3q": (0.005, -0.004)}   # both eyes together toward Claude
 DESK_PROPS = {
   "DeskFront": ("panel", (0.30, -0.665, 0.34, 2.70, 0.68), 0),
   "GlassBars": ("glasswall", (0.0, 1.30, 0.0, (-1.05, -0.20, 0.85, 1.70), (1.95,), (-1.1, 1.1), (0.95, 2.75), 0.95), 0),
@@ -98,30 +98,31 @@ DESK_PROPS = {
 SHOT_HIDE = {"Monitor": ["maya3q", "mayaf"]}
 POST_HIDE = {"Ball_Orange": ["claude", "claude2"], "Stack_Teal": ["claude", "claude2"], "Stack_Yellow": ["claude", "claude2"], "Stack_Red": ["claude", "claude2"]}
 CAMS = {
-  "Cam_Wide":   ((0.38, -1.90, 1.55), (0.58, 0.25, 0.98), 36, 2.8),
+  "Cam_Wide":   ((0.50, -1.70, 1.48), (0.56, 0.25, 0.97), 30, 2.8),   # REF: close wide, she fills most of the width, monitor cut at the right
   "Cam_Human":  ((0.462, -0.87, 1.398), (0.462, 0.30, 1.398), 40, 2.2),
-  "Cam_Mascot": ((0.30, -2.90, 0.90), (0.195, -0.42, 0.90), 130, 2.8),   # REF: long lens from the front-left, her body soft at the right
-  "maya3q":  ("Cam_Human3Q", (0.16, -0.83, 1.38), (0.46, 0.40, 1.30), 40, 2.0, (0.45, 0.49, 1.35)),   # REF 1-13: three-quarter from her right-front
+  "Cam_Mascot": ((0.58, -2.80, 0.90), (0.232, -0.33, 0.90), 130, 2.8),   # REF: long lens from the front-left, her body soft at the right
+  "maya3q":  ("Cam_Human3Q", (-0.06, -0.76, 1.36), (0.47, 0.42, 1.27), 40, 2.0, (0.45, 0.49, 1.35)),   # REF 1-13: three-quarter from her right-front
   "mayaf":   ("Cam_HumanF", (0.45, -0.87, 1.34), (0.45, 0.30, 1.28), 38, 2.0, (0.45, 0.49, 1.35)),     # REF 15-21: square to her, head centred, all hair in frame
-  "claude2": ("Cam_Mascot2", (0.34, -2.65, 0.95), (0.19, -0.40, 1.00), 105, 2.8, (0.22, -0.42, 0.93)),   # REF 16, 20: wider, her face peeks in at the top right
+  "claude2": ("Cam_Mascot2", (0.60, -2.55, 0.95), (0.25, -0.31, 1.00), 105, 2.8, (0.27, -0.33, 0.93)),   # REF 16, 20: wider, her face peeks in at the top right
 }
 EXTRA_CAMS = {
-  "Cam_Wide2":  ((0.38, -1.90, 1.55), (0.58, 0.25, 0.98), 36, 2.8, 2.30),
+  "Cam_Wide2":  ((0.50, -1.70, 1.48), (0.56, 0.25, 0.97), 30, 2.8, 2.05),
 }
 EXPOSURE = 0.0
 SKY_STOPS = [(0.0, (0.62, 0.85, 0.95)), (0.55, (0.38, 0.66, 0.90)), (1.0, (0.20, 0.45, 0.85))]   # pale morning blue (REF)
-CAM_PATH = {21: (60, (0.38, -3.05, 2.00), (0.58, 0.25, 0.92), 34.0)}   # end wide pulls back (REF 22)
+CAM_PATH = {21: (60, (0.50, -2.35, 1.62), (0.56, 0.25, 0.95), 30.0)}   # end wide pulls back (REF 22)
 MUG_HELD_UNTIL = 14                   # mug in her hands through line 13 (REF 1-14), on the desk from line 14
 SEAT = {}                              # REF: Claude stands right on the desk
 SEAT_FWD = 0.0
 MUG_HELD_SCALE = 0.54
 EXTRA = {   # (kind, location, size, colour, rot_z): desk dressing from the reference wides
-  "Notepad":      ("box", (0.60, -0.53, 0.7335), (0.27, 0.19, 0.006), (0.92, 0.92, 0.90), -4),
-  "Pen_Green":    ("box", (0.64, -0.58, 0.740), (0.13, 0.009, 0.009), (0.10, 0.45, 0.30), 18),
+  "Notepad":      ("box", (0.58, -0.54, 0.735), (0.32, 0.22, 0.010), (0.95, 0.95, 0.93), -3),   # white notebook (REF)
+  "Notepad_Spine": ("box", (0.58, -0.54, 0.7405), (0.006, 0.22, 0.002), (0.55, 0.55, 0.55), -3),
+  "Pen_Green":    ("box", (0.54, -0.58, 0.745), (0.15, 0.013, 0.013), (0.05, 0.40, 0.22), 16),   # green pen on the notebook (REF)
   "Stack_Teal":   ("box", (1.48, -0.30, 0.745), (0.22, 0.16, 0.03), (0.02, 0.40, 0.42), 8),
   "Stack_Yellow": ("box", (1.47, -0.30, 0.773), (0.20, 0.15, 0.026), (0.95, 0.72, 0.10), 5),
   "Stack_Red":    ("box", (1.48, -0.31, 0.799), (0.19, 0.14, 0.026), (0.80, 0.18, 0.08), 9),
-  "Ball_Orange":  ("ball", (-0.02, -0.48, 0.81), (0.075,), (0.85, 0.25, 0.06), 0),
+  "Ball_Orange":  ("ball", (0.10, -0.50, 0.81), (0.075,), (0.85, 0.25, 0.06), 0),
 }
 
 
