@@ -228,9 +228,9 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
                 k = min(len(l["env"]) - 1, max(0, int(s0 * FPS)))
                 env = l["env"][k] if 0 <= s0 <= l["d"] else 0.0
                 start = max(0.0, math.sin(math.pi * (s0 + 0.15) / 0.45)) if s0 < 0.30 else 0.0   # hop up as he starts
-                hop = 0.65 * start + 0.38 * env
+                hop = 0.12 * start + 0.06 * env   # small lift only (user: Codex jumped too much; reference barely bobs)
                 sq = -0.10 * start + 0.12 * env - 0.06 * max(0.0, 1 - abs(s0 - l["d"] - 0.1) / 0.15)   # tiny squash only: his shape stays true (user: Codex looked stretched)
-                tilt = 0.30 * math.sin(s0 * 7.0) * min(1.0, env * 2)
+                tilt = 0.10 * math.sin(s0 * 7.0) * min(1.0, env * 2)
                 glow = 1.0 + 0.8 * env
         croot["hop"], croot["squash"], croot["tilt"], croot["glow"], croot["cursor"] = hop, sq, tilt, glow, 1.0
         for p in ("hop", "squash", "tilt", "glow", "cursor"):
@@ -241,6 +241,15 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
     for f, cn in marks:
         croot.rotation_euler.z = math.radians(CODEX_CU_ROT if cn == "Cam_CodexCU" else CODEX_ROT_Z)
         croot.keyframe_insert("rotation_euler", index=2, frame=f)
+    # her hands in the phone POV shots: a soft warm fill from behind the camera, on only in those shots
+    # (user: "why her hands are black" - after the face light was softened the fists went dark)
+    ld = bpy.data.lights.new("POV_HandFill", "AREA"); ld.energy = 14.0; ld.size = 0.5; ld.color = (1.0, 0.80, 0.66)
+    hf = bpy.data.objects.new("POV_HandFill", ld); sc.collection.objects.link(hf)
+    cp = Vector(_POVCAM[0]); hf.location = cp + Vector((0.0, -0.10, 0.14))
+    hf.rotation_euler = (Vector(_POVCAM[1]) - hf.location).to_track_quat('-Z', 'Y').to_euler()
+    for f, cn in marks:
+        hf.hide_render = cn not in POV_CAMS
+        hf.keyframe_insert("hide_render", frame=f)
     # orange ball at the far left of the desk (reference end shot)
     (bx, by), br, bc = BALL
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=br, location=(bx, by, top + br))
