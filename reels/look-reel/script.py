@@ -52,7 +52,7 @@ RAIN_OPACITY = 0.9
 RAIN_STREAKS = (85, 90, 200, 3)    # fewer, longer, thicker streaks like the reference
 SKY_STOPS = [(0.0, (1.0, 0.36, 0.28)), (0.63, (1.0, 0.20, 0.42)), (0.68, (0.82, 0.10, 0.60)), (0.74, (0.36, 0.04, 0.56)), (1.0, (0.08, 0.02, 0.24))]   # dusk: hot pink horizon -> magenta -> deep purple (reference)
 LIGHT_SET = {"Key_DeskWarm": (60, (1.15, -1.7, 2.2), (0.45, 0.25, 1.25)),
-             "Key_MayaWarm": (190, (-0.45, -1.3, 1.75), (0.45, 0.25, 1.25)),   # warm sunset key on her face (reference)
+             "Key_MayaWarm": (70,  (-0.45, -1.3, 1.75), (0.45, 0.25, 1.25)),   # warm sunset key on her face (reference)
              "Practical_DeskLamp": (0, None, None),                         # small lamp glowing behind the monitor (reference)
              "Rim_MascotWarm": (45, None, None),
              "Rim_WindowPurple": (70, None, None)}
@@ -83,7 +83,7 @@ SET_ENV = {"HUMAN_ROT_Z": -2}   # her own look and the original boxy Claude; bod
 STATIC_RIG = True                      # head locked straight, Claude grounded and still (no hops)
 PUPIL_PHONE_DZ = -0.022                # eyes near the middle of the glasses, a touch down (reference)
 PUPIL_PHONE_DX = -0.010                # ...and a touch toward the phone (screen left)
-PHONE_GLOW = (1.0, 0.86, 0.80, 20.0)   # pale screen glow on her face from below (reference: near-white, slightly warm)
+PHONE_GLOW = (1.0, 0.74, 0.58, 11.0)   # pale screen glow on her face from below (reference: near-white, slightly warm)
 PHONE_GLOW_LOC = (0.0, 0.14, 0.03)     # above the phone's top edge, clear of her sleeve, facing her face
 DESK_EXTEND_LEFT = 0.40            # room on the left for Claude at the desk front
 PHONE_FROM = 0                     # phone in her hand the whole reel (reference)
@@ -148,7 +148,7 @@ _HEAD = ["Human_Head", "Human_HeadMesh", "Human_Hair", "Human_Glasses", "Human_L
 SHOT_HIDE = {"Mug": ["claude"] + _POV, "Monitor": ["maya"], "Mascot_Root": _POV, **{n: _POV for n in _HEAD}}
 EXPOSURE = -0.40
 POV_CAMS = ("Cam_PhoneOTS", "Cam_PhoneIns", "Cam_ShareOTS")
-POV_DOLLY = ("Cam_PhoneOTS", 0.05, -4.0)
+POV_DOLLY = ("Cam_PhoneOTS", 0.05, 0.0) 
 PHONE_LENS_PATH = (53, 35)                   # lens over the whole phone shot: close on the phone -> eased back (reference)     # across the whole phone shot: eases back 5 cm and rolls 4 deg (reference)
 CODEX_AT = (0.90, -0.30)     # Codex front-right on the desk, in front of the monitor (reference wide)
 CODEX_ROT_Z = -12            # turned a little toward the wide camera
@@ -217,17 +217,23 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
     bpy.data.objects["Cam_CodexCU"].data.dof.focus_object = _focus
     # Codex talks like in the earlier reels: a small dry hop as he starts, ">_" brightens with his voice, idle breathing
     xi = [i for i, l in enumerate(LINES) if l["who"] == "X"]
-    for f in range(1, sc.frame_end + 1, 2):
+    # Codex talks visibly (user: "movement of codex"): a hop as he starts, a little bounce + squash on every syllable,
+    # a side-to-side sway while he speaks; gentle breathing when he is quiet (same feel as Claude's talking)
+    for f in range(1, sc.frame_end + 1):
         t = (f - 1) / FPS
-        hop, sq, glow = 0.0, 0.03 * math.sin(t * 1.9 + 1.3), 1.0
+        hop, sq, tilt, glow = 0.0, 0.10 * math.sin(t * 2.1 + 1.3), 0.0, 1.0
         for i in xi:
             l = LINES[i]; s0 = t - l["t"]
-            if 0 <= s0 <= l["d"]:
-                env = l["env"][min(len(l["env"]) - 1, int(s0 * FPS))]
-                hop = 0.14 * max(0.0, math.sin(math.pi * min(1.0, s0 / 0.30))) if s0 < 0.30 else 0.0
-                sq += -0.08 * env; glow = 1.0 + 0.7 * env
-        croot["hop"], croot["squash"], croot["glow"], croot["cursor"] = hop, sq, glow, 1.0
-        for p in ("hop", "squash", "glow", "cursor"):
+            if -0.15 <= s0 <= l["d"] + 0.25:
+                k = min(len(l["env"]) - 1, max(0, int(s0 * FPS)))
+                env = l["env"][k] if 0 <= s0 <= l["d"] else 0.0
+                start = max(0.0, math.sin(math.pi * (s0 + 0.15) / 0.45)) if s0 < 0.30 else 0.0   # hop up as he starts
+                hop = 0.65 * start + 0.38 * env
+                sq = -0.45 * start + 0.40 * env - 0.20 * max(0.0, 1 - abs(s0 - l["d"] - 0.1) / 0.15)   # lands soft at the end
+                tilt = 0.30 * math.sin(s0 * 7.0) * min(1.0, env * 2)
+                glow = 1.0 + 0.8 * env
+        croot["hop"], croot["squash"], croot["tilt"], croot["glow"], croot["cursor"] = hop, sq, tilt, glow, 1.0
+        for p in ("hop", "squash", "tilt", "glow", "cursor"):
             croot.keyframe_insert(f'["{p}"]', frame=f)
     from mathutils import Quaternion, Vector
     marks = sorted((m.frame, m.camera.name if m.camera else "") for m in sc.timeline_markers)
