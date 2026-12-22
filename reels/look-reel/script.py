@@ -111,7 +111,7 @@ CAMS = {
   "Cam_Mascot": ((0.30, -1.10, 0.87), (0.20, -0.40, 0.97), 44, 2.2),         # REF Claude close-up at desk level, her soft behind at the right
   # REF Codex close-up: low at his eye line from the front-right, so her body (not the monitor) fills the soft
   # background behind him, the pink mug at the left edge, an orange sticky in front
-  "codex":   ("Cam_CodexCU", (1.28, -0.95, 0.88), (0.93, -0.32, 0.875), 48, 2.0, (0.90, -0.30, 0.86)),
+  "codex":   ("Cam_CodexCU", (1.455, -1.265, 0.883), (0.93, -0.32, 0.875), 72, 2.0, (0.90, -0.30, 0.86)),
   "phone":   ("Cam_PhoneOTS", *_POVCAM, 30, 2.8, (0.33, 0.035, 0.846)),   # her view: one continuous shot, starts close, eases back
   "phonein": ("Cam_PhoneIns", *_POVCAM, 30, 2.8, (0.33, 0.035, 0.846)),   # her view again after "Glance." (reference)
   "share":   ("Cam_ShareOTS", *_POVCAM, 30, 2.8, (0.33, 0.035, 0.846)),   # her view: the Glance page, pushes in hard
@@ -134,7 +134,7 @@ for _i, _sh in enumerate(_SHOTS):            # segment list exactly as animate.p
     _SEGS.append(_sh)
 # Slow push-in on every shot like the reference. Her phone view: ONE continuous shot that starts close on the tilted
 # phone and eases back (reference 20.1-31.7 s); the Glance page pushes in hard
-_LENS = {"wide": (51, 56), "maya": (50, 55), "claude": (44, 50), "codex": (48, 53), "phonein": (40, 37), "share": (30, 52)}
+_LENS = {"wide": (51, 56), "maya": (50, 55), "claude": (44, 50), "codex": (72, 78), "phonein": (40, 37), "share": (30, 52)}
 _PHONE_LENS = [(53, 49), (49, 45), (45, 40), (40, 35)]
 _pk = iter(_PHONE_LENS)
 CAM_MOVES = [(k, sh, *(next(_pk) if sh == "phone" else _LENS[sh])) for k, sh in enumerate(_SEGS) if sh in _LENS or sh == "phone"]
@@ -221,7 +221,7 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
     # a side-to-side sway while he speaks; gentle breathing when he is quiet (same feel as Claude's talking)
     for f in range(1, sc.frame_end + 1):
         t = (f - 1) / FPS
-        hop, sq, tilt, glow = 0.0, 0.10 * math.sin(t * 2.1 + 1.3), 0.0, 1.0
+        hop, sq, tilt, glow = 0.0, 0.04 * math.sin(t * 2.1 + 1.3), 0.0, 1.0
         for i in xi:
             l = LINES[i]; s0 = t - l["t"]
             if -0.15 <= s0 <= l["d"] + 0.25:
@@ -229,7 +229,7 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
                 env = l["env"][k] if 0 <= s0 <= l["d"] else 0.0
                 start = max(0.0, math.sin(math.pi * (s0 + 0.15) / 0.45)) if s0 < 0.30 else 0.0   # hop up as he starts
                 hop = 0.65 * start + 0.38 * env
-                sq = -0.45 * start + 0.40 * env - 0.20 * max(0.0, 1 - abs(s0 - l["d"] - 0.1) / 0.15)   # lands soft at the end
+                sq = -0.10 * start + 0.12 * env - 0.06 * max(0.0, 1 - abs(s0 - l["d"] - 0.1) / 0.15)   # tiny squash only: his shape stays true (user: Codex looked stretched)
                 tilt = 0.30 * math.sin(s0 * 7.0) * min(1.0, env * 2)
                 glow = 1.0 + 0.8 * env
         croot["hop"], croot["squash"], croot["tilt"], croot["glow"], croot["cursor"] = hop, sq, tilt, glow, 1.0
