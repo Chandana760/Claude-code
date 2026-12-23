@@ -108,10 +108,10 @@ _POVCAM = ((0.36, 0.32, 0.978), (0.40, -0.10, 0.838))
 CAMS = {
   "Cam_Wide":   ((0.50, -2.80, 1.32), (0.60, 0.30, 1.05), 51, 2.2),          # REF wide: her centre-left, Claude front-left, Codex front-right
   "Cam_Human":  ((0.46, -1.05, 1.30), (0.45, 0.50, 1.39), 46, 2.2),          # REF her close-up: face centre, phone at her chest
-  "Cam_Mascot": ((0.30, -1.10, 0.87), (0.20, -0.40, 0.97), 44, 2.2),         # REF Claude close-up at desk level, her soft behind at the right
+  "Cam_Mascot": ((0.30, -1.10, 0.80), (0.20, -0.40, 0.94), 44, 2.2),         # REF Claude close-up at desk level, her soft behind at the right
   # REF Codex close-up: low at his eye line from the front-right, so her body (not the monitor) fills the soft
   # background behind him, the pink mug at the left edge, an orange sticky in front
-  "codex":   ("Cam_CodexCU", (1.455, -1.265, 0.883), (0.93, -0.32, 0.875), 72, 2.0, (0.90, -0.30, 0.86)),
+  "codex":   ("Cam_CodexCU", (1.455, -1.265, 0.883), (0.93, -0.32, 0.83), 72, 2.0, (0.90, -0.30, 0.86)),
   "phone":   ("Cam_PhoneOTS", *_POVCAM, 30, 2.8, (0.33, 0.035, 0.846)),   # her view: one continuous shot, starts close, eases back
   "phonein": ("Cam_PhoneIns", *_POVCAM, 30, 2.8, (0.33, 0.035, 0.846)),   # her view again after "Glance." (reference)
   "share":   ("Cam_ShareOTS", *_POVCAM, 30, 2.8, (0.33, 0.035, 0.846)),   # her view: the Glance page, pushes in hard

@@ -41,7 +41,7 @@ SAY = {   # what each voice is asked to say (v3 delivery tags are not spoken)
 }
 # brisk morning back-and-forth: her next question cuts in right after each cut-off answer (reference)
 START, PAUSE, TAIL, MIN_SHOT = 0.44, 0.58, 1.8, 0.45
-SKIP = {11: 0.17, 16: 0.28}   # a breath before "Glance." left out
+SKIP = {16: 0.28}   # a breath before "Glance." left out
 # reference timing (its own audio, transcribed): cut-off answers are clipped short and her next question comes right in;
 # a 2.6 s silent beat on the phone while the widget pops in before "You're on my home screen"; "I made a widget" runs
 # straight on into "It's connected..."; a beat while it turns into a chart; a beat on the phone after "Glance."
