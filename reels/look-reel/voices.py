@@ -43,9 +43,9 @@ SKIP = {}   # a breath before "Glance." left out
 # a 2.6 s silent beat on the phone while the widget pops in before "You're on my home screen"; "I made a widget" runs
 # straight on into "It's connected..."; a beat while it turns into a chart; a beat on the phone after "Glance."
 PAUSE_BEFORE = {1: 0.76, 2: 0.12, 4: 0.12, 6: 0.12, 7: 1.0, 8: 0.66, 9: 1.0, 10: 0.62, 11: 2.6, 12: 0.62, 13: 0.3, 14: 1.4, 15: 0.58, 16: 0.95, 17: 0.58, 18: 1.75, 19: 0.98, 20: 0.64, 21: 1.2, 22: 0.6}   # gaps measured from the reference audio
-CUT = {1: 0.76, 3: 0.84, 5: 0.27}   # cut-off answers: seconds kept from the take (clipped right after the cut word, from word timings)
+CUT = {1: 0.82, 3: 0.97, 5: 0.26}   # cut-off answers: seconds kept from the take (clipped right after the cut word, from word timings)
 TEMPO = {}
-MAXGAP = {7: 0.5, 8: 0.3, 9: 0.6, 14: 0.6, 15: 0.4, 20: 0.5}
+MAXGAP = {7: 0.5, 8: 0.3, 9: 0.6, 14: 0.6, 15: 0.4, 20: 0.35}
 os.makedirs('vo', exist_ok=True)
 L = [dict(who=w, text=t, shot=sh, act=ac) for w, t, sh, ac, _ in SCRIPT]
 E = {'fps': FPS, 'lines': L}

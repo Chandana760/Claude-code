@@ -26,9 +26,12 @@ C_TEXT = {1: "You had forty-two", 3: "Eight thousand five hundred", 5: "Seven",
           12: "I made a widget.", 13: "It's connected to your lead tracker.",
           15: 'You got numbers. <break time="0.3s"/> Numbers get a chart.',
           17: "Glance.", 20: 'Shared it. <break time="0.45s"/> Subscribe.', 22: "That was the plan."}
-C_SET = {'stability': 0.75, 'similarity_boost': 0.85, 'style': 0.0, 'use_speaker_boost': True, 'speed': 1.0}
-C_RETRY = (9, 20, 22)
-X_TAKE = {19: "vo/pt/19.mp3"}
+C_SET = {'stability': 0.75, 'similarity_boost': 0.85, 'style': 0.0, 'use_speaker_boost': True, 'speed': 0.9}   # a touch slower (user: Claude going fast)
+C_RETRY = (7, 9, 12, 20, 22)
+X_TAKE = {19: "vo/pt/19.mp3",
+          # 'Oh, I love this already!' read like the reference's excited 'She said, Ship it!' (high ~400-590 Hz):
+          # of six excited takes, the one closest to it ([squeals excitedly], median 376 Hz, peaks 451 Hz)
+          18: "vo/v7/M_d79df7512c.mp3"}
 
 
 def tts(who, body):

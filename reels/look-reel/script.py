@@ -107,7 +107,7 @@ DESK_PROPS = {
 _POVCAM = ((0.36, 0.32, 0.978), (0.40, -0.10, 0.838))
 CAMS = {
   "Cam_Wide":   ((0.50, -2.80, 1.32), (0.60, 0.30, 1.05), 51, 2.2),          # REF wide: her centre-left, Claude front-left, Codex front-right
-  "Cam_Human":  ((0.46, -1.05, 1.30), (0.45, 0.50, 1.36), 46, 2.2),          # REF her close-up: face centre, phone at her chest
+  "Cam_Human":  ((0.46, -1.05, 1.30), (0.45, 0.50, 1.39), 46, 2.2),          # REF her close-up: face centre, phone at her chest
   "Cam_Mascot": ((0.30, -1.10, 0.87), (0.20, -0.40, 0.97), 44, 2.2),         # REF Claude close-up at desk level, her soft behind at the right
   # REF Codex close-up: low at his eye line from the front-right, so her body (not the monitor) fills the soft
   # background behind him, the pink mug at the left edge, an orange sticky in front
@@ -134,7 +134,7 @@ for _i, _sh in enumerate(_SHOTS):            # segment list exactly as animate.p
     _SEGS.append(_sh)
 # Slow push-in on every shot like the reference. Her phone view: ONE continuous shot that starts close on the tilted
 # phone and eases back (reference 20.1-31.7 s); the Glance page pushes in hard
-_LENS = {"wide": (51, 56), "maya": (50, 55), "claude": (44, 50), "codex": (72, 78), "phonein": (40, 37), "share": (30, 52)}
+_LENS = {"wide": (51, 56), "maya": (46, 49), "claude": (44, 50), "codex": (72, 78), "phonein": (40, 37), "share": (30, 52)}
 _PHONE_LENS = [(53, 49), (49, 45), (45, 40), (40, 35)]
 _pk = iter(_PHONE_LENS)
 CAM_MOVES = [(k, sh, *(next(_pk) if sh == "phone" else _LENS[sh])) for k, sh in enumerate(_SEGS) if sh in _LENS or sh == "phone"]
