@@ -81,6 +81,11 @@ for i, l in enumerate(lines):
                 if len(ws) in best:
                     cuts = [0] + best[len(ws)][1]; rows = [" ".join(ws[a:b]) for a, b in zip(cuts, cuts[1:])]; break
         pages = [rows[j:j + MAXL] for j in range(0, len(rows), MAXL)]   # never more than two lines on screen (reference)
+        if len(pages) > 1 and MAXL > 1:                           # too long for one page: page at sentence ends instead,
+            sp = []                                               # so no page breaks mid-sentence ("...with the / campaign goals.")
+            for sent in re.split(r"(?<=[!?.])\s+", l["text"].strip()):
+                sr = wrap(probe, sent, MAXW); sp += [sr[j:j + MAXL] for j in range(0, len(sr), MAXL)]
+            pages = sp
     else:                                                         # narrow side caption: page at sentence ends
         pages = []
         for sent in re.split(r"(?<=[!?.])\s+", l["text"].strip()):

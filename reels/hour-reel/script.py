@@ -75,7 +75,7 @@ DESK_PROPS = {
                 [(1.0, 0.62, 0.20), (1.0, 0.85, 0.55), (1.0, 0.72, 0.36), (0.35, 0.60, 1.0), (1.0, 0.62, 0.20), (0.80, 0.30, 0.30)], 2.4), 0),   # warm yellow, white, red, blue (reference)
 }
 CAMS = {
-  "Cam_Wide":   ((0.36, -2.05, 1.22), (0.40, 0.30, 0.98), 38, 1.4),          # REF wide: her centre, monitor at the left, Claude right
+  "Cam_Wide":   ((0.36, -2.05, 1.26), (0.40, 0.30, 1.05), 38, 1.4),          # REF wide: her centre, monitor at the left, Claude right
   "Cam_Human":  ((0.40, -1.05, 1.34), (0.45, 0.50, 1.43), 46, 2.2),          # REF her close-up: face centre, headroom for the caption
   "Cam_Mascot": ((0.84, -1.45, 1.00), (0.86, -0.22, 0.87), 70, 1.6),         # REF Claude close-up: her soft shoulder at the left
 }
