@@ -20,7 +20,7 @@ SCRIPT = [   # (who, text, shot, act, unused): the user's script (Dec 22); timin
   ('C', "It's connected to your lead tracker.", 'phone', 'bounce', 0),          # 13 Live (same continuous shot)
   ('M', "Wait, now it's a chart.", 'phone', 'surprised', 0),                    # 14 it turns into a chart
   ('C', "You got numbers. Numbers get a chart.", 'claude', 'bounce', 0),        # 15
-  ('M', "What did you even use?", 'maya', 'flat', 0),                           # 16 (her line, as in the reference)
+  ('C', "What did you even use?", 'claude', 'flat', 0),                         # 16 Claude (user's script), read with the reference's delivery
   ('C', "Glance.", 'claude', 'bounce', 0),                                      # 17
   ('M', "Oh, I love this already!", 'wide', 'flat', 0),                         # 18
   ('X', "Can I have that widget?", 'codex', 'flat', 0),                         # 19

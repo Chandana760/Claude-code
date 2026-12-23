@@ -12,6 +12,7 @@ from script import SCRIPT
 from dlg import take as dlg_take
 from v7takes import take as v7_take
 from v9takes import take as v9_take
+from sts import take as sts_take
 SAY = {   # what each voice is asked to say (v3 delivery tags are not spoken)
     0: "[curious] Claude, how many leads came in yesterday?",
     1: "[cheerfully] You had forty-two—",
@@ -120,7 +121,7 @@ def load(path, tempo=1.0, phone=False, maxgap=0.30):
 
 takes, report = [], []
 for i, l in enumerate(L):
-    p = v9_take(i) or v7_take(i)   # v9: Claude lines + 'I love this' scored against the reference (v9takes.py); v7: every line matched to the reference's measured delivery (v7takes.py)
+    p = sts_take(i) or v9_take(i) or v7_take(i)   # lines 9-22: the reference's reading re-voiced (sts.py);   # v9: Claude lines + 'I love this' scored against the reference (v9takes.py); v7: every line matched to the reference's measured delivery (v7takes.py)
     heard = stt(p)
     ok = words(heard) == words(l['text'])
     a = load(p, tempo=TEMPO.get(i, 1.0), phone=False, maxgap=MAXGAP.get(i, 0.30))
