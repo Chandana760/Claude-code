@@ -1,0 +1,1 @@
+{"language_code":"eng","language_probability":0.730286180973053,"text":"[sighs] Yes.","words":[{"text":"[sighs]","start":0.08,"end":0.5,"type":"audio_event","logprob":-0.01},{"text":" ","start":0.5,"end":0.62,"type":"spacing","logprob":0.0},{"text":"Yes.","start":0.62,"end":1.0,"type":"word","logprob":0.0}],"transcription_id":"1Oh36IBormzFnamdIfBv","audio_duration_secs":1.2}
