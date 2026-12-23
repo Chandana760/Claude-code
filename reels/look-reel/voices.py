@@ -11,6 +11,7 @@ SR, FPS = 44100, 24
 from script import SCRIPT
 from dlg import take as dlg_take
 from v7takes import take as v7_take
+from v9takes import take as v9_take
 SAY = {   # what each voice is asked to say (v3 delivery tags are not spoken)
     0: "[curious] Claude, how many leads came in yesterday?",
     1: "[cheerfully] You had forty-two—",
@@ -43,9 +44,9 @@ SKIP = {}   # a breath before "Glance." left out
 # a 2.6 s silent beat on the phone while the widget pops in before "You're on my home screen"; "I made a widget" runs
 # straight on into "It's connected..."; a beat while it turns into a chart; a beat on the phone after "Glance."
 PAUSE_BEFORE = {1: 0.76, 2: 0.12, 4: 0.12, 6: 0.12, 7: 1.0, 8: 0.66, 9: 1.0, 10: 0.62, 11: 2.6, 12: 0.62, 13: 0.3, 14: 1.4, 15: 0.58, 16: 0.95, 17: 0.58, 18: 1.75, 19: 0.98, 20: 0.64, 21: 1.2, 22: 0.6}   # gaps measured from the reference audio
-CUT = {1: 0.82, 3: 0.97, 5: 0.26}   # cut-off answers: seconds kept from the take (clipped right after the cut word, from word timings)
+CUT = {1: 1.00, 3: 1.37}   # cut-off answers: seconds kept from the take (clipped right after the cut word, from word timings)
 TEMPO = {}
-MAXGAP = {7: 0.5, 8: 0.3, 9: 0.6, 14: 0.6, 15: 0.4, 20: 0.35}
+MAXGAP = {7: 0.3, 8: 0.3, 9: 0.6, 14: 0.6, 15: 0.4, 20: 0.35}
 os.makedirs('vo', exist_ok=True)
 L = [dict(who=w, text=t, shot=sh, act=ac) for w, t, sh, ac, _ in SCRIPT]
 E = {'fps': FPS, 'lines': L}
@@ -119,7 +120,7 @@ def load(path, tempo=1.0, phone=False, maxgap=0.30):
 
 takes, report = [], []
 for i, l in enumerate(L):
-    p = v7_take(i)   # v7: every line matched to the reference's measured delivery (v7takes.py)
+    p = v9_take(i) or v7_take(i)   # v9: Claude lines + 'I love this' scored against the reference (v9takes.py); v7: every line matched to the reference's measured delivery (v7takes.py)
     heard = stt(p)
     ok = words(heard) == words(l['text'])
     a = load(p, tempo=TEMPO.get(i, 1.0), phone=False, maxgap=MAXGAP.get(i, 0.30))
