@@ -7,7 +7,7 @@ Two tries per line; the one heard right (speech-to-text) with Claude/Maya at the
 import json, os, numpy as np, parselmouth
 import prosody as P, v7takes as V7
 LINES = range(9, 23)
-WHO = {9: 'C', 10: 'M', 11: 'M', 12: 'C', 13: 'C', 14: 'M', 15: 'C', 16: 'C', 17: 'C', 18: 'M', 19: 'X', 20: 'C', 21: 'M', 22: 'C'}
+WHO = {9: 'C', 10: 'M', 11: 'M', 12: 'C', 13: 'C', 14: 'M', 15: 'C', 16: 'M', 17: 'C', 18: 'M', 19: 'X', 20: 'C', 21: 'M', 22: 'C'}
 WORDS = {9: "I noticed. Fine, I'll go where you actually look.", 10: "Where's that?", 11: "You're on my home screen.",
          12: "I made a widget.", 13: "It's connected to your lead tracker.", 14: "Wait, now it's a chart.",
          15: "You got numbers. Numbers get a chart.", 16: "What did you even use?", 17: "Glance.",

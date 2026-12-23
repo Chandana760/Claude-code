@@ -13,7 +13,7 @@ from dlg import take as dlg_take
 from v7takes import take as v7_take
 from v9takes import take as v9_take
 from sts import take as sts_take
-V11 = {int(k): p for k, p in json.load(open('vo/v11/pick.json')).items()}   # v11pick.py: picked by voice identity + reference delivery
+V12 = {int(k): p for k, p in json.load(open('vo/v12/pick.json')).items()}   # v12maya.py: Maya lines 10-21 + Claude line 13
 SAY = {   # what each voice is asked to say (v3 delivery tags are not spoken)
     0: "[curious] Claude, how many leads came in yesterday?",
     1: "[cheerfully] You had forty-two—",
@@ -41,7 +41,7 @@ SAY = {   # what each voice is asked to say (v3 delivery tags are not spoken)
 }
 # brisk morning back-and-forth: her next question cuts in right after each cut-off answer (reference)
 START, PAUSE, TAIL, MIN_SHOT = 0.44, 0.58, 1.8, 0.45
-SKIP = {}   # a breath before "Glance." left out
+SKIP = {11: 0.17, 16: 0.28}   # a breath before "Glance." left out
 # reference timing (its own audio, transcribed): cut-off answers are clipped short and her next question comes right in;
 # a 2.6 s silent beat on the phone while the widget pops in before "You're on my home screen"; "I made a widget" runs
 # straight on into "It's connected..."; a beat while it turns into a chart; a beat on the phone after "Glance."
@@ -122,7 +122,7 @@ def load(path, tempo=1.0, phone=False, maxgap=0.30):
 
 takes, report = [], []
 for i, l in enumerate(L):
-    p = V11.get(i) or sts_take(i) or v9_take(i) or v7_take(i)   # lines 9-22: the reference's reading re-voiced (sts.py);   # v9: Claude lines + 'I love this' scored against the reference (v9takes.py); v7: every line matched to the reference's measured delivery (v7takes.py)
+    p = V12.get(i) or sts_take(i) or v9_take(i) or v7_take(i)   # lines 9-22: the reference's reading re-voiced (sts.py);   # v9: Claude lines + 'I love this' scored against the reference (v9takes.py); v7: every line matched to the reference's measured delivery (v7takes.py)
     heard = stt(p)
     ok = words(heard) == words(l['text'])
     a = load(p, tempo=TEMPO.get(i, 1.0), phone=False, maxgap=MAXGAP.get(i, 0.30))
