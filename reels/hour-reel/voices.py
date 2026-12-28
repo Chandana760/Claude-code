@@ -1,3 +1,4 @@
+import os
 """Timeline for the 'one hour' reel: the picked take for every line (vo/pick.json, made by hvoice.py), at natural speed,
 each line starting after the same pause as in the reference (measured from its transcript). Every line levelled the same.
 Writes dialogue.wav and lines.json (t, d, 24 fps mouth envelope)."""
@@ -43,6 +44,8 @@ t = START
 for i, l in enumerate(L):
     if i: t = L[i - 1]['t'] + len(takes[i - 1]) / SR + PAUSE_BEFORE.get(i, 0.6)
     l['t'] = round(t, 3)
+if os.path.exists('vo/timeline_lock.json'):          # keep every line where it was (re-voiced lines fit their slot)
+    for l, lt in zip(L, json.load(open('vo/timeline_lock.json'))): l['t'] = lt
 TOTAL = round(L[-1]['t'] + len(takes[-1]) / SR + TAIL, 2)
 mix = np.zeros(int(TOTAL * SR) + 1, np.float32); rep = []
 for i, l in enumerate(L):
