@@ -1,0 +1,154 @@
+{
+ "1": [
+  {
+   "file": "vo/C_dcaa4a741c.mp3",
+   "text": "[innocent, curious] When?",
+   "stab": 0.0,
+   "heard": "When?",
+   "f0_p10": 103.71127473395528,
+   "f0_p90": 277.07200432002867,
+   "dur": 1.2919501133786848
+  },
+  {
+   "file": "vo/C_950c134d3e.mp3",
+   "text": "[innocent, curious] When?",
+   "stab": 0.5,
+   "heard": "When?",
+   "f0_p10": 78.29101621936638,
+   "f0_p90": 319.5344712280462,
+   "dur": 0.6650113378684808
+  },
+  {
+   "file": "vo/C_6da191b7f5.mp3",
+   "text": "[quick, innocent] When?",
+   "stab": 0.0,
+   "heard": "When?",
+   "f0_p10": 117.413045683115,
+   "f0_p90": 336.15624107684005,
+   "dur": 0.7433786848072562
+  },
+  {
+   "file": "vo/C_8b7cfedfd4.mp3",
+   "text": "[quick, innocent] When?",
+   "stab": 0.5,
+   "heard": "When?",
+   "f0_p10": 131.3604807028674,
+   "f0_p90": 242.21086255762256,
+   "dur": 0.7433786848072562
+  }
+ ],
+ "5": [
+  {
+   "file": "vo/C_73f054b082.mp3",
+   "text": "[very excited, overly cheerful] Making great progress! Nearly there!",
+   "stab": 0.0,
+   "heard": "Making great progress. Nearly there.",
+   "f0_p10": 119.82177278667,
+   "f0_p90": 299.3952049925732,
+   "dur": 3.3817460317460317
+  },
+  {
+   "file": "vo/C_3a86344363.mp3",
+   "text": "[very excited, overly cheerful] Making great progress! Nearly there!",
+   "stab": 0.5,
+   "heard": "Making great progress. Nearly there.",
+   "f0_p10": 137.31344475446082,
+   "f0_p90": 335.71532835530473,
+   "dur": 2.4935827664399093
+  },
+  {
+   "file": "vo/C_78ad716aaf.mp3",
+   "text": "[bright, chirpy, enthusiastic] Making great progress! Nearly there!",
+   "stab": 0.0,
+   "heard": "Making great progress. Nearly there.",
+   "f0_p10": 137.18729784638987,
+   "f0_p90": 268.36314830144033,
+   "dur": 2.676439909297052
+  },
+  {
+   "file": "vo/C_29cecd7bff.mp3",
+   "text": "[bright, chirpy, enthusiastic] Making great progress! Nearly there!",
+   "stab": 0.5,
+   "heard": "Making great progress. Nearly there.",
+   "f0_p10": 123.03834898220582,
+   "f0_p90": 268.8354220278642,
+   "dur": 2.4935827664399093
+  }
+ ],
+ "7": [
+  {
+   "file": "vo/C_1e99065955.mp3",
+   "text": "[losing confidence] Making progress.",
+   "stab": 0.0,
+   "heard": "Making progress.",
+   "f0_p10": 106.3386251170615,
+   "f0_p90": 199.28330554172067,
+   "dur": 2.336848072562358
+  },
+  {
+   "file": "vo/C_4839497e77.mp3",
+   "text": "[losing confidence] Making progress.",
+   "stab": 0.5,
+   "heard": "Making progress.",
+   "f0_p10": 100.96655214924355,
+   "f0_p90": 235.20817411988443,
+   "dur": 2.336848072562358
+  },
+  {
+   "file": "vo/C_022886e34c.mp3",
+   "text": "[deflating, less sure] Making... progress.",
+   "stab": 0.0,
+   "heard": "Making progress.",
+   "f0_p10": 86.15593924589835,
+   "f0_p90": 151.49541243386298,
+   "dur": 2.2584807256235826
+  },
+  {
+   "file": "vo/C_9140bb9846.mp3",
+   "text": "[deflating, less sure] Making... progress.",
+   "stab": 0.5,
+   "heard": "Making progress.",
+   "f0_p10": 82.87314614144938,
+   "f0_p90": 170.35692377760367,
+   "dur": 2.0233786848072564
+  }
+ ],
+ "9": [
+  {
+   "file": "vo/C_5c8abdef37.mp3",
+   "text": "[quietly, defeated] Making.",
+   "stab": 0.0,
+   "heard": "Making.",
+   "f0_p10": 85.66860231559556,
+   "f0_p90": 361.32439260233434,
+   "dur": 1.396439909297052
+  },
+  {
+   "file": "vo/C_d0ee0a4668.mp3",
+   "text": "[quietly, defeated] Making.",
+   "stab": 0.5,
+   "heard": "Making.",
+   "f0_p10": 98.84273127123075,
+   "f0_p90": 142.46699051366232,
+   "dur": 0.9784807256235828
+  },
+  {
+   "file": "vo/C_a2de9208cd.mp3",
+   "text": "[small voice, giving up] ...Making.",
+   "stab": 0.0,
+   "heard": "Making.",
+   "f0_p10": 66.42503498457569,
+   "f0_p90": 137.45752733219302,
+   "dur": 1.709909297052154
+  },
+  {
+   "file": "vo/C_0adbef97b5.mp3",
+   "text": "[small voice, giving up] ...Making.",
+   "stab": 0.5,
+   "heard": "Making.",
+   "f0_p10": 111.57170063905669,
+   "f0_p90": 175.8369990063612,
+   "dur": 0.9784807256235828
+  }
+ ]
+}

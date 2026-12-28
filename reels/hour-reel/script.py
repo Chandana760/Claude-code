@@ -8,6 +8,8 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 from lines_def import LINES as _DEF
 SCRIPT = [(w, t, sh, ('gesture' if i == 10 else 'flat'), 0) for i, (w, t, sh, _r, _e) in enumerate(_DEF)]
 SMILE_LINES = []
+SAD_LINES = {10: 0.6, 11: 0.5}          # her mouth turns down (reference: "Just say it's not fixed" / "Why do I always...")
+ARM_RAISE = (-0.02, -0.52, 1.12)        # hand lifts palm-up in front of her chest, left of centre (reference)
 DESK_LAYOUT = {   # reference wide: monitor at the left turned in toward her, mug centre-front, Claude at her left hand
   "Monitor":     ((-0.08, 0.00), 58, (1.22, 1.22, 1.22)),
   "Keyboard":    ((0.42, 0.04), 0, 1.25),

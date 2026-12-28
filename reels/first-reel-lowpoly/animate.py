@@ -464,7 +464,7 @@ def add_arm_poses():
             ob.shape_key_add(name="Basis", from_mix=False)
         basis = [v.co.copy() for v in ob.data.vertices]
         for name, target in (("Arm_Chin", chin_target),
-                             ("Arm_Raise", Vector((0.23, -0.50, 1.10))),
+                             ("Arm_Raise", Vector(bpy.context.scene.get("arm_raise", (0.23, -0.50, 1.10)))),
                              ("Arm_Drop", Vector(bpy.context.scene.get("arm_drop", (-0.30, -0.12, 0.40))))):
             kb = ob.shape_key_add(name=name, from_mix=False)
             mv = pose(target)
@@ -949,6 +949,7 @@ def animate():
     pupil_line = getattr(mod, "PUPIL_LINE", {}) if os.path.exists(sp) else {}
     global smile_lines
     smile_lines = getattr(mod, "SMILE_LINES", []) if os.path.exists(sp) else []
+    sad_lines = getattr(mod, "SAD_LINES", {}) if os.path.exists(sp) else {}   # line -> how far the mouth corners turn down
     global arm_drop_shots
     arm_drop_shots = getattr(mod, "ARM_DROP_SHOTS", []) if os.path.exists(sp) else []   # near arm out of frame (cheat)
     only = dict(getattr(mod, "SHOT_ONLY", {}) if os.path.exists(sp) else {})
@@ -1171,6 +1172,12 @@ def animate():
         mouth["Talk_O"].keyframe_insert("value", frame=f)
         if smile_lines and max([i for i, l in enumerate(LINES) if l["t"] - 0.05 <= t] or [0]) in smile_lines:
             smile = max(smile, 0.6)                  # warm smile at Navi (reference)
+        _li = max([i for i, l in enumerate(LINES) if l["t"] - 0.05 <= t] or [0])
+        if sad_lines and _li in sad_lines and LINES[_li]["who"] == "M":
+            mouth["Smile"].slider_min = -1.0             # negative smile: corners turn down (sad, reference)
+            smile = min(smile, -float(sad_lines[_li]) * ease((t - LINES[_li]["t"] + 0.05) / 0.4))
+        elif sad_lines and _li - 1 in sad_lines and LINES[_li]["who"] != "M" and smile <= 0:
+            smile = -float(sad_lines[_li - 1]) * (1 - ease((t - LINES[_li]["t"]) / 0.5))   # eases back after
         mouth["Smile"].value = smile
         mouth["Smile"].keyframe_insert("value", frame=f)
         if arm_keys:

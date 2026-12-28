@@ -1040,6 +1040,8 @@ def extra_cams(mod):
         sc["screen_glow"] = mod.SCREEN_GLOW
     if getattr(mod, "ARM_DROP", None):
         sc["arm_drop"] = list(mod.ARM_DROP)
+    if getattr(mod, "ARM_RAISE", None):                       # where her hand lifts to on a 'gesture' line
+        sc["arm_raise"] = list(mod.ARM_RAISE)
     if getattr(mod, "TYPING", None):
         sc["typing"] = [list(p) for p in mod.TYPING]
     if getattr(mod, "TORSO_DOWN", None):                      # jacket + top reach down into the desk (no gap under her)
