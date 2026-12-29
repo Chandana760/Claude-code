@@ -11,7 +11,7 @@ _ACT = {1: 'tilt', 15: 'tilt'}          # user: no small eyes -- Claude acts wit
 SCRIPT = [(w, t, sh, _ACT.get(i, 'neutral' if w == 'M' else 'flat'), 0) for i, (w, t, sh, _r, _e) in enumerate(_DEF)]
 SMILE_LINES = [19]                      # reference: she smiles at "Send it."
 DESK_LAYOUT = {   # reference wide: monitor at the left turned in toward her, mug centre-front, Claude at her left hand
-  "Monitor":     ((-0.17, 0.12), 44, (1.42, 1.42, 1.42)),   # left of her arm with a gap, screen fully seen (user + reference)
+  "Monitor":     ((-0.21, -0.06), 40, (1.18, 1.18, 1.18)),   # forward of her, left of the keyboard (reference)   # left of her arm with a gap, screen fully seen (user + reference)
   "Keyboard":    ((0.42, 0.04), 0, 1.25),
   "Mug":         ((0.30, -0.30), 0, (1.69, 1.69, 1.35)),
   "Mascot_Root": ((0.60, -0.20), None, None),
@@ -22,10 +22,10 @@ DESK_LAYOUT = {   # reference wide: monitor at the left turned in toward her, mu
 }
 RAIN = False
 SCREEN = [(0, 0.0, "dash_ref")]            # blue code on the monitor the whole reel (reference)
-SCREEN_GLOW = 1.8
+SCREEN_GLOW = 1.5
 MONITOR_LIGHT = (18.0, (0.55, 0.65, 1.0), (0.45, 0.45, 1.20))   # cool light from the screen toward her
 MUG_HANDLE_FIX = True
-MONITOR_SCREEN_DROP = 0.07
+MONITOR_SCREEN_DROP = 0.0
 SKY_STOPS = [(0.40, (0.020, 0.030, 0.060)), (0.62, (0.014, 0.022, 0.048)), (0.86, (0.008, 0.012, 0.030))]   # dark navy night (reference)
 CITY_GLOW = 4.0
 LIGHT_SET = {"Key_DeskWarm": (34, (1.15, -1.7, 2.2), (0.45, 0.25, 1.25)),
@@ -170,6 +170,7 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
     sc = bpy.context.scene
     _mug_hold(bpy, LINES, FPS, CUT_LEAD)
     _desk_props(bpy)
+    _blue_screen(bpy)
     _drift(bpy, LINES)
     ph = None               # her phone: matte flat slab (look reel phone, user-approved)
     if ph:
@@ -273,3 +274,21 @@ def _desk_props(bpy):
         return ob
     slab("DeskPhone", (0.075, 0.150, 0.009), (0.02, -0.24, 0.0005), 12, (0.012, 0.012, 0.016), 0.45)   # phone face down, left of the notepad (reference)
     slab("DeskPen", (0.008, 0.150, 0.008), (0.31, -0.29, 0.0040), -62, (0.02, 0.02, 0.025), 0.4)        # pen across the notepad (reference)
+
+
+def _blue_screen(bpy):
+    """Reference monitor: saturated blue page, light-blue bars top right, white bars lower left."""
+    import os
+    from PIL import Image, ImageDraw
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "screen", "state_000.png")
+    W, H = Image.open(p).size
+    im = Image.new("RGB", (W, H), (40, 58, 150)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, W, int(H * 0.12)), fill=(58, 80, 172))
+    d.rectangle((int(W * 0.42), int(H * 0.24), int(W * 0.92), int(H * 0.35)), fill=(120, 172, 250))
+    d.rectangle((int(W * 0.55), int(H * 0.41), int(W * 0.92), int(H * 0.50)), fill=(120, 172, 250))
+    d.rectangle((int(W * 0.06), int(H * 0.60), int(W * 0.52), int(H * 0.71)), fill=(232, 236, 248))
+    d.rectangle((int(W * 0.06), int(H * 0.77), int(W * 0.32), int(H * 0.86)), fill=(232, 236, 248))
+    im.save(p)
+    for img in bpy.data.images:
+        if img.filepath and "screen" in img.filepath:
+            img.reload()
