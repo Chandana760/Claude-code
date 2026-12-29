@@ -68,14 +68,14 @@ DESK_PROPS = {
                 [(1.0, 0.62, 0.20), (1.0, 0.85, 0.55), (1.0, 0.72, 0.36), (0.35, 0.60, 1.0), (1.0, 0.62, 0.20), (0.80, 0.30, 0.30)], 2.4), 0),   # warm yellow, white, red, blue (reference)
 }
 CAMS = {
-  "Cam_Wide":   ((0.40, -1.80, 1.48), (0.44, 0.30, 0.98), 38, 1.4),          # REF wide: her centre, monitor at the left, Claude right
+  "Cam_Wide":   ((0.40, -1.86, 1.50), (0.44, 0.30, 1.16), 38, 1.4),          # REF wide: her centre, monitor at the left, Claude right
   "Cam_Human":  ((0.44, -1.05, 1.36), (0.49, 0.50, 1.40), 46, 2.2),          # REF her close-up: face centre, headroom for the caption
-  "Cam_Mascot": ((0.56, -0.86, 0.85), (0.72, -0.16, 0.93), 36, 1.8),         # REF Claude close-up: low, her body big at the left, face cut at the top-left
+  "Cam_Mascot": ((0.58, -0.90, 0.97), (0.77, -0.16, 0.90), 38, 1.8),         # REF Claude close-up: low, her body big at the left, face cut at the top-left
 }
 SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
 # --- slow push-in on every shot (reference); consecutive lines on the same shot continue one push
 _SEGS = [l[2] for l in SCRIPT]
-_LENS = {"wide": (38, 41), "maya": (46, 49), "claude": (36, 38.5)}
+_LENS = {"wide": (38, 41), "maya": (46, 49), "claude": (38, 40.5)}
 CAM_MOVES = []
 _k = 0
 while _k < len(_SEGS):

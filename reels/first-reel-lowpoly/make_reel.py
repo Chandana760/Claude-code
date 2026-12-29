@@ -108,7 +108,15 @@ for i, l in enumerate(lines):
         pw, ph = tw + 64, LH * len(pg) + 28
         # Instagram-safe: below the Reels header, above the set (board / characters start lower)
         x0, y0 = cx - pw / 2, YS.get(i, CAP_Y)
-        d.rounded_rectangle((x0, y0, x0 + pw, y0 + ph), radius=CAP_R, fill=CAP_FILL)
+        if os.environ.get("CAP_SHADOW", "0") == "1":             # reference style: white bold text, soft shadow, no box
+            from PIL import ImageFilter
+            sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sd = ImageDraw.Draw(sh)
+            for r_i, r in enumerate(pg):
+                sd.text((cx, y0 + 16 + LH * r_i + LH / 2), r, font=FONT, fill=(0, 0, 0, 210), anchor="mm",
+                        stroke_width=3, stroke_fill=(0, 0, 0, 210))
+            img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(6))); d = ImageDraw.Draw(img)
+        else:
+            d.rounded_rectangle((x0, y0, x0 + pw, y0 + ph), radius=CAP_R, fill=CAP_FILL)
         for r_i, r in enumerate(pg):
             d.text((cx, y0 + 14 + LH * r_i + LH / 2), r, font=FONT, fill="white", anchor="mm")
         path = os.path.join(cap_dir, f"{k:02d}.png"); k += 1
