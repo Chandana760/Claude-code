@@ -11,7 +11,7 @@ _ACT = {1: 'tilt', 15: 'tilt'}          # user: no small eyes -- Claude acts wit
 SCRIPT = [(w, t, sh, _ACT.get(i, 'neutral' if w == 'M' else 'flat'), 0) for i, (w, t, sh, _r, _e) in enumerate(_DEF)]
 SMILE_LINES = [19]                      # reference: she smiles at "Send it."
 DESK_LAYOUT = {   # reference wide: monitor at the left turned in toward her, mug centre-front, Claude at her left hand
-  "Monitor":     ((-0.17, 0.08), 58, (1.22, 1.22, 1.22)),   # left of her arm with a gap, screen fully seen (user + reference)
+  "Monitor":     ((-0.20, 0.10), 34, (1.45, 1.45, 1.45)),   # left of her arm with a gap, screen fully seen (user + reference)
   "Keyboard":    ((0.42, 0.04), 0, 1.25),
   "Mug":         ((0.30, -0.30), 0, (1.69, 1.69, 1.35)),
   "Mascot_Root": ((0.68, -0.16), None, None),
@@ -21,8 +21,8 @@ DESK_LAYOUT = {   # reference wide: monitor at the left turned in toward her, mu
   "City_Near_LightsYellow": ((0.0, 2.0), None, None),
 }
 RAIN = False
-SCREEN = [(0, 0.0, "code")]            # blue code on the monitor the whole reel (reference)
-SCREEN_GLOW = 2.4
+SCREEN = [(0, 0.0, "dash_ref")]            # blue code on the monitor the whole reel (reference)
+SCREEN_GLOW = 4.2
 MONITOR_LIGHT = (18.0, (0.55, 0.65, 1.0), (0.45, 0.45, 1.20))   # cool light from the screen toward her
 MUG_HANDLE_FIX = True
 MONITOR_SCREEN_DROP = 0.07
@@ -61,7 +61,7 @@ TORSO_DOWN = 0.44
 DESK_EXTEND_FRONT = 0.30
 DESK_RAISE = -0.02
 DESK_EXTEND_RIGHT = 0.35
-HEAD_LINE_ROT = {i: (0.0, -0.04, 0.28) for i in range(len(SCRIPT))}   # face turned toward screen right, toward Claude (reference)
+HEAD_LINE_ROT = {i: (0.0, -0.04, -0.12) for i in range(len(SCRIPT))}   # slight turn to her right, like the reference (user)
 PUPIL_LINE = {i: (0.06, -0.02) for i in range(len(SCRIPT))}           # eyes toward Claude (reference)
 DESK_PROPS = {
   "DeskFront": ("panel", (0.075, -0.665, 0.34, 2.35, 0.68), 0),
@@ -69,14 +69,14 @@ DESK_PROPS = {
                 [(1.0, 0.62, 0.20), (1.0, 0.85, 0.55), (1.0, 0.72, 0.36), (0.35, 0.60, 1.0), (1.0, 0.62, 0.20), (0.80, 0.30, 0.30)], 2.4), 0),   # warm yellow, white, red, blue (reference)
 }
 CAMS = {
-  "Cam_Wide":   ((0.30, -1.95, 1.27), (0.36, 0.30, 1.08), 38, 1.4),          # REF wide: her centre, monitor at the left, Claude right
+  "Cam_Wide":   ((0.30, -1.95, 1.16), (0.36, 0.30, 0.97), 38, 1.4),          # REF wide: her centre, monitor at the left, Claude right
   "Cam_Human":  ((0.44, -1.05, 1.36), (0.49, 0.50, 1.40), 46, 2.2),          # REF her close-up: face centre, headroom for the caption
   "Cam_Mascot": ((0.58, -0.90, 0.97), (0.77, -0.16, 0.90), 38, 1.8),         # REF Claude close-up: low, her body big at the left, face cut at the top-left
 }
 SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
 # --- slow push-in on every shot (reference); consecutive lines on the same shot continue one push
 _SEGS = [l[2] for l in SCRIPT]
-_LENS = {"wide": (38, 41), "maya": (46, 49), "claude": (38, 40.5)}
+_LENS = {"wide": (38, 39.5), "maya": (50, 53), "claude": (38, 40.5)}
 CAM_MOVES = []
 _k = 0
 while _k < len(_SEGS):
@@ -222,9 +222,9 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
 # pushes in and pans right; "Write him a reply." creeps in; the last wide pulls back to show the whole desk.
 SHOT_DRIFT = {"maya": (((0.0, 0.05, 0.0), (0, 0, 0)), ((0.0, -0.03, 0.0), (0, 0, 0))),
               "claude": (((0.0, 0.04, 0.0), (0, 0, 0)), ((0.0, -0.03, 0.0), (0, 0, 0)))}
-LINE_DRIFT = {6: (((-0.08, -0.22, 0.03), (-0.05, 0, 0)), ((-0.07, -0.10, 0.0), (-0.07, 0, 0))),   # push in, monitor stays in frame (user)
-              17: (((0.0, -0.08, 0.0), (0, 0, 0)), ((0.0, 0.06, 0.0), (0, 0, 0))),
-              19: (((0.0, 0.0, 0.0), (0, 0, 0)), ((-0.12, -0.62, 0.02), (-0.02, 0, -0.03)))}
+LINE_DRIFT = {6: (((-0.04, -0.10, 0.0), (-0.03, 0, 0)), ((0.0, 0.0, 0.0), (0.0, 0, 0))),   # push in, monitor stays in frame (user)
+              17: (((0.0, -0.04, 0.0), (0, 0, 0)), ((0.0, 0.03, 0.0), (0, 0, 0))),
+              19: (((0.0, 0.0, 0.0), (0, 0, 0)), ((-0.10, -0.50, 0.0), (-0.02, 0, -0.02)))}
 
 
 def _drift(bpy, LINES):
