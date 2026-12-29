@@ -11,10 +11,11 @@ _ACT = {1: 'tilt', 15: 'tilt'}          # user: no small eyes -- Claude acts wit
 SCRIPT = [(w, t, sh, _ACT.get(i, 'neutral' if w == 'M' else 'flat'), 0) for i, (w, t, sh, _r, _e) in enumerate(_DEF)]
 SMILE_LINES = [19]                      # reference: she smiles at "Send it."
 DESK_LAYOUT = {   # reference wide: monitor at the left turned in toward her, mug centre-front, Claude at her left hand
-  "Monitor":     ((-0.24, 0.12), 58, (1.22, 1.22, 1.22)),   # back + left: clear of her arm (user)
+  "Monitor":     ((-0.17, 0.08), 58, (1.22, 1.22, 1.22)),   # left of her arm with a gap, screen fully seen (user + reference)
   "Keyboard":    ((0.42, 0.04), 0, 1.25),
   "Mug":         ((0.30, -0.30), 0, (1.69, 1.69, 1.35)),
   "Mascot_Root": ((0.68, -0.16), None, None),
+  "Plant":       ((1.04, 0.12), None, None),        # far right of the desk: seen as the last wide pulls back (reference)
   "City_Near_Buildings":    ((0.0, 2.0), None, None),
   "City_Near_LightsBlue":   ((0.0, 2.0), None, None),
   "City_Near_LightsYellow": ((0.0, 2.0), None, None),
@@ -43,7 +44,7 @@ PROP_COLORS = {"M_Char_Outfit": (0.13, 0.085, 0.36), "M_Char_Tee": (0.040, 0.036
                "M_Keycaps": (0.028, 0.028, 0.045), "M_KeycapsAccent": (0.05, 0.05, 0.08),
                "M_WarmWood": (0.13, 0.10, 0.10), "M_WarmWoodDark": (0.06, 0.05, 0.05), "M_DeskFront": (0.035, 0.028, 0.026),   # dark grey-brown desk (reference)
                "M_MonitorPlastic": (0.004, 0.004, 0.005)}
-DESK_HIDE = ["Window_Frame", "DeskLamp", "StickyNotes", "Plant"]
+DESK_HIDE = ["Window_Frame", "DeskLamp", "StickyNotes"]
 # Mug in both hands (met reel setup, user-approved) until "Write him a reply." (reference), then on the desk
 TYPING = ((-0.062, -0.534, 1.03), (0.038, -0.534, 1.03))   # both hands wrap the mug at her centre
 TYPING_REACH_ARMS = (0.65, 1.0)
@@ -68,7 +69,7 @@ DESK_PROPS = {
                 [(1.0, 0.62, 0.20), (1.0, 0.85, 0.55), (1.0, 0.72, 0.36), (0.35, 0.60, 1.0), (1.0, 0.62, 0.20), (0.80, 0.30, 0.30)], 2.4), 0),   # warm yellow, white, red, blue (reference)
 }
 CAMS = {
-  "Cam_Wide":   ((0.40, -1.86, 1.50), (0.44, 0.30, 1.16), 38, 1.4),          # REF wide: her centre, monitor at the left, Claude right
+  "Cam_Wide":   ((0.30, -1.95, 1.27), (0.36, 0.30, 1.08), 38, 1.4),          # REF wide: her centre, monitor at the left, Claude right
   "Cam_Human":  ((0.44, -1.05, 1.36), (0.49, 0.50, 1.40), 46, 2.2),          # REF her close-up: face centre, headroom for the caption
   "Cam_Mascot": ((0.58, -0.90, 0.97), (0.77, -0.16, 0.90), 38, 1.8),         # REF Claude close-up: low, her body big at the left, face cut at the top-left
 }
@@ -85,10 +86,10 @@ while _k < len(_SEGS):
     for _m in range(_k, _j + 1):
         CAM_MOVES.append((_m, _SEGS[_m], a + (b - a) * (_m - _k) / n, a + (b - a) * (_m - _k + 1) / n))
     _k = _j + 1
-SHOT_HIDE = {"Wall": ["claude"]}        # Claude close-up looks past the window edge: city + bokeh behind him (reference)
+SHOT_HIDE = {"Wall": ["claude"], "Plant": ["claude", "maya"]}        # Claude close-up looks past the window edge: city + bokeh behind him (reference)
 EXPOSURE = -0.55
 MUG_COLOR = (0.92, 0.92, 0.90)   # white mug (reference)
-PAPERS = [((0.30, -0.30), (0.20, 0.27), (0.92, 0.92, 0.90), -4),        # white sheet under the mug
+PAPERS = [((0.30, -0.30), (0.26, 0.17), (0.92, 0.92, 0.90), -3),        # white notepad centre-front (the mug goes on it later)
           ((0.40, -0.40), (0.075, 0.075), (1.0, 0.45, 0.12), 8),        # orange sticky beside it
           ((0.62, -0.50), (0.16, 0.11), (0.90, 0.90, 0.88), -10),       # notepad at the desk front (Claude close-up)
           ((0.70, -0.52), (0.075, 0.075), (1.0, 0.45, 0.12), 6)]
@@ -168,6 +169,8 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
     sys.path.insert(0, here)
     sc = bpy.context.scene
     _mug_hold(bpy, LINES, FPS, CUT_LEAD)
+    _desk_props(bpy)
+    _drift(bpy, LINES)
     ph = None               # her phone: matte flat slab (look reel phone, user-approved)
     if ph:
         for sl in ph.material_slots:
@@ -212,3 +215,57 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
     hd = bpy.data.objects.get("Human_Head")
     if hd:
         c.dof.focus_object = hd; c.dof.aperture_fstop = 2.2
+
+
+# --- camera moves through every shot (reference): each shot drifts from a start pose to an end pose
+# (offset of the camera position, offset of its aim), eased. Her and Claude's close-ups creep in; the first wide
+# pushes in and pans right; "Write him a reply." creeps in; the last wide pulls back to show the whole desk.
+SHOT_DRIFT = {"maya": (((0.0, 0.05, 0.0), (0, 0, 0)), ((0.0, -0.03, 0.0), (0, 0, 0))),
+              "claude": (((0.0, 0.04, 0.0), (0, 0, 0)), ((0.0, -0.03, 0.0), (0, 0, 0)))}
+LINE_DRIFT = {6: (((-0.08, -0.22, 0.03), (-0.05, 0, 0)), ((-0.07, -0.10, 0.0), (-0.07, 0, 0))),   # push in, monitor stays in frame (user)
+              17: (((0.0, -0.08, 0.0), (0, 0, 0)), ((0.0, 0.06, 0.0), (0, 0, 0))),
+              19: (((0.0, 0.0, 0.0), (0, 0, 0)), ((-0.12, -0.62, 0.02), (-0.02, 0, -0.03)))}
+
+
+def _drift(bpy, LINES):
+    from mathutils import Vector
+    sc = bpy.context.scene
+    ms = sorted(sc.timeline_markers, key=lambda m: m.frame)
+    last = sc.frame_end
+    for k, m in enumerate(ms):
+        i = int(m.name[:2]); shot = m.name[3:]; cam = m.camera
+        spec = CAMS.get(SHOT_CAM_NAMES.get(shot, ""))
+        mv = LINE_DRIFT.get(i) or SHOT_DRIFT.get(shot)
+        if not spec or not mv: continue
+        f0 = m.frame; f1 = (ms[k + 1].frame - 1) if k + 1 < len(ms) else last
+        for f, (dl, dt) in ((f0, mv[0]), (f1, mv[1])):
+            loc = Vector(spec[0]) + Vector(dl); tgt = Vector(spec[1]) + Vector(dt)
+            cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat("-Z", "Y").to_euler()
+            cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f)
+    for cam in {m.camera for m in ms}:
+        ad = cam.animation_data
+        if ad and ad.action:
+            import __main__
+            for fc in __main__.all_fcurves(ad.action):
+                for kp in fc.keyframe_points:
+                    kp.interpolation = "BEZIER"; kp.easing = "AUTO"
+
+
+def _desk_props(bpy):
+    import math
+    sc = bpy.context.scene
+    top = bpy.data.objects["Mascot_Root"].matrix_world.translation.z
+    def slab(name, size, loc, rz, col, rough=0.6):
+        w, d, h = size
+        me = bpy.data.meshes.new(name)
+        vs = [(sx * w / 2, sy * d / 2, sz * h) for sz in (0, 1) for sy in (-1, 1) for sx in (-1, 1)]
+        me.from_pydata(vs, [], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
+        ob = bpy.data.objects.new(name, me); sc.collection.objects.link(ob)
+        ob.location = (loc[0], loc[1], top + loc[2]); ob.rotation_euler = (0, 0, math.radians(rz))
+        mt = bpy.data.materials.new("M_" + name); mt.use_nodes = True
+        b = mt.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (*col, 1.0)
+        b.inputs["Roughness"].default_value = rough
+        me.materials.append(mt)
+        return ob
+    slab("DeskPhone", (0.075, 0.150, 0.009), (0.02, -0.24, 0.0005), 12, (0.012, 0.012, 0.016), 0.45)   # phone face down, left of the notepad (reference)
+    slab("DeskPen", (0.008, 0.150, 0.008), (0.31, -0.29, 0.0040), -62, (0.02, 0.02, 0.025), 0.4)        # pen across the notepad (reference)
