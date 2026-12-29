@@ -1311,7 +1311,7 @@ def animate():
             hop = tilt = squash = 0.0
             jx = jy = jr = 0.0
             rz = root_rz
-        else:
+        elif not (os.path.exists(sp) and getattr(mod, "MASCOT_EYES_FIXED", False)):   # episode: eyes never shrink (moves only)
             eye_z *= 1 - 0.18 * ce                    # eyes flex with the voice
             eye_z *= 1 - 0.72 * blink_amount(t, mascot_blinks, 0.16)   # blink: eyes squash to small squares
 

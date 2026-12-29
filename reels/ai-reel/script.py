@@ -7,14 +7,14 @@ Claude squints at "That's fair." and at the end of his reply (reference)."""
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 from lines_def import LINES as _DEF
-_ACT = {5: 'squint', 18: 'squint'}
-SCRIPT = [(w, t, sh, _ACT.get(i, 'flat'), 0) for i, (w, t, sh, _r, _e) in enumerate(_DEF)]
+_ACT = {1: 'tilt', 15: 'tilt'}          # user: no small eyes -- Claude acts with moves (hop, tilt, voice bounce)
+SCRIPT = [(w, t, sh, _ACT.get(i, 'neutral' if w == 'M' else 'flat'), 0) for i, (w, t, sh, _r, _e) in enumerate(_DEF)]
 SMILE_LINES = [19]                      # reference: she smiles at "Send it."
 DESK_LAYOUT = {   # reference wide: monitor at the left turned in toward her, mug centre-front, Claude at her left hand
   "Monitor":     ((-0.08, 0.00), 58, (1.22, 1.22, 1.22)),
   "Keyboard":    ((0.42, 0.04), 0, 1.25),
   "Mug":         ((0.30, -0.30), 0, (1.69, 1.69, 1.35)),
-  "Mascot_Root": ((0.72, -0.10), None, None),
+  "Mascot_Root": ((0.68, -0.16), None, None),
   "City_Near_Buildings":    ((0.0, 2.0), None, None),
   "City_Near_LightsBlue":   ((0.0, 2.0), None, None),
   "City_Near_LightsYellow": ((0.0, 2.0), None, None),
@@ -36,7 +36,9 @@ LIGHT_COLORS = {"Key_DeskWarm": (1.0, 0.72, 0.55), "Key_MayaWarm": (1.0, 0.66, 0
 LIGHT_SIZE = {"Key_DeskWarm": 2.2, "Key_MayaWarm": 1.4}
 MASCOT_ROT_Z = -13                  # Claude faces the wide camera from her left
 MASCOT_SHOT_ROT = {"claude": 0}
-MASCOT_SHOT_POS = {"claude": (0.88, -0.22)}   # close-up: Claude cheated to his right so her soft shoulder sits at the left edge (reference)   # close-up: square to his camera (reference)
+MASCOT_ALIVE = True                     # hops as each line starts, bounces with his voice
+MASCOT_EYES_FIXED = True                # user: his eyes never shrink
+MASCOT_SHOT_POS = {}   # close-up: Claude cheated to his right so her soft shoulder sits at the left edge (reference)   # close-up: square to his camera (reference)
 PROP_COLORS = {"M_Char_Outfit": (0.13, 0.085, 0.36), "M_Char_Tee": (0.040, 0.036, 0.020),   # her lavender jacket + dark top (standard look)
                "M_Keycaps": (0.028, 0.028, 0.045), "M_KeycapsAccent": (0.05, 0.05, 0.08),
                "M_WarmWood": (0.13, 0.10, 0.10), "M_WarmWoodDark": (0.06, 0.05, 0.05), "M_DeskFront": (0.035, 0.028, 0.026),   # dark grey-brown desk (reference)
@@ -45,7 +47,7 @@ DESK_HIDE = ["Window_Frame", "DeskLamp", "StickyNotes", "Plant"]
 # Mug in both hands (met reel setup, user-approved) until "Write him a reply." (reference), then on the desk
 TYPING = ((-0.062, -0.534, 1.03), (0.038, -0.534, 1.03))   # both hands wrap the mug at her centre
 TYPING_REACH_ARMS = (0.65, 1.0)
-HANDS_DOWN = ((-0.07, -0.56, 0.875), (0.09, -0.56, 0.875))  # after she puts it down: hands rest on the desk
+HANDS_DOWN = ((-0.10, -0.46, 0.80), (0.12, -0.46, 0.80))  # after she puts it down: hands rest on the desk
 ELBOWS = ((-0.27, -0.22, 0.87), (0.27, -0.21, 0.83))
 MUG_HELD_UNTIL = 17
 MUG_HELD_SCALE = 0.66
@@ -58,22 +60,22 @@ TORSO_DOWN = 0.44
 DESK_EXTEND_FRONT = 0.30
 DESK_RAISE = -0.02
 DESK_EXTEND_RIGHT = 0.35
-HEAD_LINE_ROT = {i: (0.0, -0.04, -0.10) for i in range(len(SCRIPT))}   # face a touch toward screen left (reference)
-PUPIL_LINE = {i: (-0.05, -0.03) for i in range(len(SCRIPT))}           # eyes down-left, toward the screen (reference)
+HEAD_LINE_ROT = {i: (0.0, -0.04, 0.28) for i in range(len(SCRIPT))}   # face turned toward screen right, toward Claude (reference)
+PUPIL_LINE = {i: (0.06, -0.02) for i in range(len(SCRIPT))}           # eyes toward Claude (reference)
 DESK_PROPS = {
   "DeskFront": ("panel", (0.075, -0.665, 0.34, 2.35, 0.68), 0),
   "CityBokeh": ("bokeh", (0.0, 2.6, 0.0, 44, (-1.6, 2.6), (0.45, 2.6),
                 [(1.0, 0.62, 0.20), (1.0, 0.85, 0.55), (1.0, 0.72, 0.36), (0.35, 0.60, 1.0), (1.0, 0.62, 0.20), (0.80, 0.30, 0.30)], 2.4), 0),   # warm yellow, white, red, blue (reference)
 }
 CAMS = {
-  "Cam_Wide":   ((0.36, -2.05, 1.26), (0.40, 0.30, 1.05), 38, 1.4),          # REF wide: her centre, monitor at the left, Claude right
-  "Cam_Human":  ((0.40, -1.05, 1.34), (0.45, 0.50, 1.43), 46, 2.2),          # REF her close-up: face centre, headroom for the caption
-  "Cam_Mascot": ((0.84, -1.45, 1.00), (0.86, -0.22, 0.87), 70, 1.6),         # REF Claude close-up: her soft shoulder at the left
+  "Cam_Wide":   ((0.40, -1.80, 1.48), (0.44, 0.30, 0.98), 38, 1.4),          # REF wide: her centre, monitor at the left, Claude right
+  "Cam_Human":  ((0.44, -1.05, 1.36), (0.49, 0.50, 1.40), 46, 2.2),          # REF her close-up: face centre, headroom for the caption
+  "Cam_Mascot": ((0.56, -0.86, 0.85), (0.72, -0.16, 0.93), 36, 1.8),         # REF Claude close-up: low, her body big at the left, face cut at the top-left
 }
 SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
 # --- slow push-in on every shot (reference); consecutive lines on the same shot continue one push
 _SEGS = [l[2] for l in SCRIPT]
-_LENS = {"wide": (38, 41), "maya": (46, 49), "claude": (70, 74)}
+_LENS = {"wide": (38, 41), "maya": (46, 49), "claude": (36, 38.5)}
 CAM_MOVES = []
 _k = 0
 while _k < len(_SEGS):
@@ -83,7 +85,7 @@ while _k < len(_SEGS):
     for _m in range(_k, _j + 1):
         CAM_MOVES.append((_m, _SEGS[_m], a + (b - a) * (_m - _k) / n, a + (b - a) * (_m - _k + 1) / n))
     _k = _j + 1
-SHOT_HIDE = {"Mug": ["claude"]}
+SHOT_HIDE = {"Wall": ["claude"]}        # Claude close-up looks past the window edge: city + bokeh behind him (reference)
 EXPOSURE = -0.55
 MUG_COLOR = (0.92, 0.92, 0.90)   # white mug (reference)
 PAPERS = [((0.30, -0.30), (0.20, 0.27), (0.92, 0.92, 0.90), -4),        # white sheet under the mug
