@@ -1401,6 +1401,12 @@ def render(out_dir, step, start, end):
         if os.path.exists(path):
             continue
         sc.frame_set(f)
+        _ms = [m for m in sc.timeline_markers if m.frame <= f and m.camera]
+        cam = max(_ms, key=lambda m: m.frame).camera if _ms else sc.camera
+        if cam.name != getattr(render, "_last_cam", None):   # the first render after a camera change comes out
+            bpy.ops.render.render(write_still=False)         # stale (props drawn from the old view): warm it up
+            render._last_cam = cam.name
+            sc.frame_set(f)                                  # re-evaluate after the warm-up (only this clears it)
         sc.render.filepath = path
         bpy.ops.render.render(write_still=True)
         print(f"frame {f}/{end}", flush=True)

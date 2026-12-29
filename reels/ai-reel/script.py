@@ -71,7 +71,7 @@ DESK_PROPS = {
 CAMS = {
   "Cam_Wide":   ((0.30, -1.95, 1.16), (0.34, 0.30, 0.99), 42, 1.4),          # REF wide: her centre, monitor at the left, Claude right
   "Cam_Human":  ((0.44, -1.05, 1.36), (0.49, 0.50, 1.40), 46, 2.2),          # REF her close-up: face centre, headroom for the caption
-  "Cam_Mascot": ((0.44, -0.94, 0.96), (0.65, -0.20, 0.86), 38, 1.8),         # REF Claude close-up: low, her body big at the left, face cut at the top-left
+  "Cam_Mascot": ((0.40, -0.94, 0.96), (0.58, -0.20, 0.86), 38, 1.8),         # REF Claude close-up: low, her body big at the left, face cut at the top-left
 }
 SHOT_CAM_NAMES = {"wide": "Cam_Wide", "maya": "Cam_Human", "claude": "Cam_Mascot"}
 # --- slow push-in on every shot (reference); consecutive lines on the same shot continue one push
