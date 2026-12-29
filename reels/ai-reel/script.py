@@ -220,8 +220,8 @@ def POST_BUILD(bpy, LINES, FPS, CUT_LEAD):
 # --- camera moves through every shot (reference): each shot drifts from a start pose to an end pose
 # (offset of the camera position, offset of its aim), eased. Her and Claude's close-ups creep in; the first wide
 # pushes in and pans right; "Write him a reply." creeps in; the last wide pulls back to show the whole desk.
-SHOT_DRIFT = {"maya": (((0.0, 0.05, 0.0), (0, 0, 0)), ((0.0, -0.03, 0.0), (0, 0, 0))),
-              "claude": (((0.0, 0.04, 0.0), (0, 0, 0)), ((0.0, -0.03, 0.0), (0, 0, 0)))}
+SHOT_DRIFT = {"maya": ((-0.03, (0, 0, 0)), (0.04, (0, 0, 0))),      # a number: creep straight along the view (framing holds)
+              "claude": ((-0.03, (0, 0, 0)), (0.04, (0, 0, 0)))}
 LINE_DRIFT = {6: (((-0.04, -0.10, 0.0), (-0.03, 0, 0)), ((0.0, 0.0, 0.0), (0.0, 0, 0))),   # push in, monitor stays in frame (user)
               17: (((0.0, -0.04, 0.0), (0, 0, 0)), ((0.0, 0.03, 0.0), (0, 0, 0))),
               19: (((0.0, 0.0, 0.0), (0, 0, 0)), ((-0.10, -0.50, 0.0), (-0.02, 0, -0.02)))}
@@ -239,7 +239,11 @@ def _drift(bpy, LINES):
         if not spec or not mv: continue
         f0 = m.frame; f1 = (ms[k + 1].frame - 1) if k + 1 < len(ms) else last
         for f, (dl, dt) in ((f0, mv[0]), (f1, mv[1])):
-            loc = Vector(spec[0]) + Vector(dl); tgt = Vector(spec[1]) + Vector(dt)
+            tgt = Vector(spec[1]) + Vector(dt)
+            if isinstance(dl, (int, float)):
+                loc = Vector(spec[0]) + (Vector(spec[1]) - Vector(spec[0])).normalized() * dl
+            else:
+                loc = Vector(spec[0]) + Vector(dl)
             cam.location = loc; cam.rotation_euler = (tgt - loc).to_track_quat("-Z", "Y").to_euler()
             cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f)
     for cam in {m.camera for m in ms}:
