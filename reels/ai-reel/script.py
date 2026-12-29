@@ -11,7 +11,7 @@ _ACT = {1: 'tilt', 15: 'tilt'}          # user: no small eyes -- Claude acts wit
 SCRIPT = [(w, t, sh, _ACT.get(i, 'neutral' if w == 'M' else 'flat'), 0) for i, (w, t, sh, _r, _e) in enumerate(_DEF)]
 SMILE_LINES = [19]                      # reference: she smiles at "Send it."
 DESK_LAYOUT = {   # reference wide: monitor at the left turned in toward her, mug centre-front, Claude at her left hand
-  "Monitor":     ((-0.08, 0.00), 58, (1.22, 1.22, 1.22)),
+  "Monitor":     ((-0.24, 0.12), 58, (1.22, 1.22, 1.22)),   # back + left: clear of her arm (user)
   "Keyboard":    ((0.42, 0.04), 0, 1.25),
   "Mug":         ((0.30, -0.30), 0, (1.69, 1.69, 1.35)),
   "Mascot_Root": ((0.68, -0.16), None, None),
