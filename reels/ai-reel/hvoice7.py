@@ -24,6 +24,7 @@ def refmatch(i, e):
     s, d = e
     return 2.0 * d.get('corr', 0) - 1.5 * abs(math.log(d['dur'] / d['ref'])) + 1.0 * d['ident'] if 'ref' in d else s
 res = {}
+if __name__ != "__main__": DIRS = {}
 for i, texts in DIRS.items():
     who, text, _, r, ex = LINES[i]
     cand = []

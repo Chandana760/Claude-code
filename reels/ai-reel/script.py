@@ -11,7 +11,7 @@ _ACT = {1: 'tilt', 15: 'tilt'}          # user: no small eyes -- Claude acts wit
 SCRIPT = [(w, t, sh, _ACT.get(i, 'neutral' if w == 'M' else 'flat'), 0) for i, (w, t, sh, _r, _e) in enumerate(_DEF)]
 SMILE_LINES = [19]                      # reference: she smiles at "Send it."
 DESK_LAYOUT = {   # reference wide: monitor at the left turned in toward her, mug centre-front, Claude at her left hand
-  "Monitor":     ((-0.20, 0.10), 34, (1.45, 1.45, 1.45)),   # left of her arm with a gap, screen fully seen (user + reference)
+  "Monitor":     ((-0.17, 0.12), 44, (1.42, 1.42, 1.42)),   # left of her arm with a gap, screen fully seen (user + reference)
   "Keyboard":    ((0.42, 0.04), 0, 1.25),
   "Mug":         ((0.30, -0.30), 0, (1.69, 1.69, 1.35)),
   "Mascot_Root": ((0.60, -0.20), None, None),
@@ -22,7 +22,7 @@ DESK_LAYOUT = {   # reference wide: monitor at the left turned in toward her, mu
 }
 RAIN = False
 SCREEN = [(0, 0.0, "dash_ref")]            # blue code on the monitor the whole reel (reference)
-SCREEN_GLOW = 4.2
+SCREEN_GLOW = 1.8
 MONITOR_LIGHT = (18.0, (0.55, 0.65, 1.0), (0.45, 0.45, 1.20))   # cool light from the screen toward her
 MUG_HANDLE_FIX = True
 MONITOR_SCREEN_DROP = 0.07
